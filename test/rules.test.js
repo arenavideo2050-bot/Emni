@@ -68,6 +68,16 @@ t('শুরুতে ১৬ + ১৬ গুটি, মাঝের সারি
   assert.deepStrictEqual(s, { 1: 16, 2: 16 });
   for (let c = 0; c < 5; c++) assert.strictEqual(B.START[B.idx(2, c)], 0);
 });
+t('উপরে খেলোয়াড় ২, নিচে খেলোয়াড় ১ (স্ক্রিনশটের সাজানো)', () => {
+  assert.strictEqual(B.START[2], 2, 'উপরের সারি খেলোয়াড় ২-এর');
+  assert.strictEqual(B.START[22], 1, 'নিচের সারি খেলোয়াড় ১-এর');
+  B.TERM.TOP.forEach((p) => assert.strictEqual(B.START[p], 2));
+  B.TERM.BOTTOM.forEach((p) => assert.strictEqual(B.START[p], 1));
+});
+t('খেলোয়াড় ১-এর কোণা-ঘর থেকে লাফ শুরুর সুযোগ নেই (প্রতিরক্ষামূলক)', () => {
+  assert.strictEqual(B.allCaptures(B.START, 1).length, 0);
+  assert.strictEqual(B.allCaptures(B.START, 2).length, 0);
+});
 t('প্রথম চালে কেউ কাটতে পারে না', () => {
   assert.strictEqual(B.allCaptures(B.START, 1).length, 0);
   assert.strictEqual(B.allCaptures(B.START, 2).length, 0);

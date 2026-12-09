@@ -4,8 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
 <title>ষোল গুটি — Sixteen Soldiers</title>
-<meta name="description" content="ষোল গুটি (Sixteen Soldiers / Sholo Guti) — বাংলার চিরচেনা বোর্ড খেলা। এক ফোনেই দুইজন খেলুন, ইন্টারনেট ছাড়াও চলে।" />
-<meta name="theme-color" content="#120d09" />
+<meta name="description" content="ষোল গুটি (Sixteen Soldiers) — দুইজন এক ফোনেই, দাবার ঘড়ির মতো টাইমার সহ। ইন্টারনেট ছাড়াও চলে।" />
+<meta name="theme-color" content="#1d1730" />
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="icon" href="./icons/icon-192.png" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
@@ -17,64 +17,77 @@
 </head>
 <body>
 
-<div class="grain" aria-hidden="true"></div>
+<main class="screen" id="screen">
 
-<header class="hdr">
-  <div class="brand">
-    <span class="logo" aria-hidden="true">
-      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="16" cy="9" r="5" fill="#f6a12b"/><circle cx="16" cy="23" r="5" fill="#2ec4a6"/><path d="M16 9v14" stroke="#f4e2c4" stroke-width="1.6" opacity=".55"/></svg>
-    </span>
-    <span class="brand-txt">ষোল গুটি<small>Sixteen Soldiers</small></span>
-  </div>
-  <div class="hdr-actions">
-    <button class="icon-btn" id="muteBtn" aria-label="শব্দ চালু/বন্ধ" title="শব্দ">🔊</button>
-    <button class="icon-btn" id="shareBtn" aria-label="লিংক শেয়ার" title="লিংক শেয়ার">🔗</button>
-    <button class="icon-btn" id="installBtn" aria-label="অ্যাপ ইনস্টল" title="ইনস্টল">⬇</button>
-    <button class="icon-btn" id="helpBtn" aria-label="নিয়ম" title="নিয়ম">?</button>
-  </div>
-</header>
-
-<main class="wrap">
-
-  <!-- স্কোরবোর্ড -->
-  <section class="score" aria-live="polite">
-    <div class="pl p1" id="pl1">
-      <span class="pl-dot"></span>
-      <span class="pl-name">খেলোয়াড় ১</span>
-      <span class="pl-count" id="count1">১৬</span>
+  <!-- উপরের প্লেয়ার বার (খেলোয়াড় ২) -->
+  <header class="pbar" id="bar2">
+    <div class="pbar-inner">
+      <button class="round-btn" id="backBtn" aria-label="শুরুতে ফিরুন">←</button>
+      <div class="pcard">
+        <span class="pname" id="name2">খেলোয়াড় ২</span>
+        <span class="avatar" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="100%" height="100%">
+            <circle cx="24" cy="24" r="24" fill="#33405f"/>
+            <circle cx="24" cy="19" r="9.5" fill="#f6d7b8"/>
+            <path d="M13 40c1.6-8 6-12 11-12s9.4 4 11 12z" fill="#e2545d"/>
+            <path d="M13.5 19c0-7 4.7-11.5 10.5-11.5S34.5 12 34.5 19c-1.8-3.6-5.2-5.4-10.5-5.4S15.3 15.4 13.5 19z" fill="#6b3f22"/>
+          </svg>
+        </span>
+        <span class="pscore">Score: <b id="score2">0</b></span>
+      </div>
+      <span class="clock" id="clock2" aria-label="খেলোয়াড় ২-এর সময়">৫:০০</span>
+      <button class="round-btn" id="restartBtn" aria-label="নতুন খেলা">⟳</button>
     </div>
-    <div class="turn" id="turnBox">
-      <span id="turnText">খেলোয়াড় ১-এর চাল</span>
-      <span class="turn-sub" id="turnSub">গুটি বেছে নিন</span>
-    </div>
-    <div class="pl p2" id="pl2">
-      <span class="pl-count" id="count2">১৬</span>
-      <span class="pl-name">খেলোয়াড় ২</span>
-      <span class="pl-dot"></span>
-    </div>
-  </section>
+    <div class="pcard2-sub" id="sub2">সময় বাকি</div>
+  </header>
 
   <!-- বোর্ড -->
-  <div class="boardwrap">
-    <svg id="board" viewBox="-0.62 -2.62 5.24 9.24" role="application"
-         aria-label="ষোল গুটির বোর্ড। গুটি বেছে নিয়ে খালি ঘরে চাপুন।"></svg>
-    <div class="board-glow" aria-hidden="true"></div>
+  <div class="board-area">
+    <div class="board-frame">
+      <svg id="board" viewBox="-0.68 -2.78 5.36 9.56" role="application"
+           aria-label="ষোল গুটির বোর্ড। গুটি বেছে নিয়ে খালি ঘরে চাপুন।"></svg>
+    </div>
   </div>
 
-  <!-- টুলবার -->
+  <!-- মাঝের লেখা -->
+  <div class="moves" id="movesLabel">Total Moves: 0</div>
+
+  <!-- নিচের প্লেয়ার বার (খেলোয়াড় ১) -->
+  <footer class="pbar bottom" id="bar1">
+    <div class="pbar-inner">
+      <div class="pcard">
+        <span class="pname" id="name1">খেলোয়াড় ১</span>
+        <span class="avatar" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="100%" height="100%">
+            <circle cx="24" cy="24" r="24" fill="#2f4b3c"/>
+            <circle cx="24" cy="19" r="9.5" fill="#f6d7b8"/>
+            <path d="M13 40c1.6-8 6-12 11-12s9.4 4 11 12z" fill="#f6a12b"/>
+            <path d="M13.5 18.4c.4-6.6 4.8-10.9 10.5-10.9s10.1 4.3 10.5 10.9c-2.2-4-5.6-6-10.5-6s-8.3 2-10.5 6z" fill="#3c2a1c"/>
+          </svg>
+        </span>
+        <span class="pscore">Score: <b id="score1">0</b></span>
+      </div>
+      <span class="clock" id="clock1" aria-label="খেলোয়াড় ১-এর সময়">৫:০০</span>
+    </div>
+    <div class="pcard2-sub" id="sub1">আপনার চাল</div>
+  </footer>
+
+  <!-- ছোট টুলবার -->
   <nav class="toolbar">
-    <button class="tbtn" id="undoBtn">↶ <span>আনডু</span></button>
-    <button class="tbtn" id="newBtn">⟳ <span>নতুন খেলা</span></button>
-    <button class="tbtn" id="chainBtn" hidden>✋ <span>এখানেই থামুন</span></button>
-    <span class="ply" id="plyLabel">চাল ০</span>
+    <button class="chip-btn" id="undoBtn">↶ আনডু</button>
+    <button class="chip-btn" id="newBtn">নতুন খেলা</button>
+    <button class="chip-btn" id="chainBtn" hidden>✋ থামুন</button>
+    <span class="grow"></span>
+    <button class="chip-btn" id="timeBtn">⏱ <span id="timeLabel">৫ মিনিট</span></button>
+    <button class="chip-btn icon" id="muteBtn" aria-label="শব্দ">🔊</button>
   </nav>
 
-  <p class="hint" id="hint">গুটি চেপে ধরে খালি ঘরে ছাড়ুন — বা ট্যাপ করুন।</p>
+  <p class="hint" id="hint">গুটিতে ট্যাপ করে খালি ঘরে ট্যাপ করুন</p>
 </main>
 
-<!-- নিচের শিট: নিয়ম / ইনস্টল / ফলাফল / সেটআপ -->
+<!-- শিট (নিয়ম / ফলাফল / সেটিংস) -->
 <div class="sheet-backdrop" id="backdrop" hidden></div>
-<section class="sheet" id="sheet" hidden aria-modal="true" role="dialog">
+<section class="sheet" id="sheet" hidden role="dialog" aria-modal="true">
   <button class="sheet-x" id="sheetX" aria-label="বন্ধ">✕</button>
   <div class="sheet-body" id="sheetBody"></div>
 </section>
