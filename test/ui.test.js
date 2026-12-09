@@ -8,9 +8,9 @@ const ROOT = path.join(__dirname, '..', 'docs');
 const results = [];
 const check = (name, cond, extra) => results.push({ name, ok: !!cond, extra });
 
-function loadPage() {
+function loadPage(url, seed) {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  const dom = new JSDOM(html, { url: 'http://localhost:4173/index.html', runScripts: 'outside-only', pretendToBeVisual: true });
+  const dom = new JSDOM(html, { url: url || 'http://localhost:4173/index.html', runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window;
   const errors = [];
   w.addEventListener('error', (e) => errors.push(e.message));
@@ -26,9 +26,8 @@ function loadPage() {
     createOscillator() { return { type: '', frequency: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() { return { connect() {} }; }, start() {}, stop() {} }; }
     createGain() { return { gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() { return { connect() {} }; } }; }
   };
-  const svgprotos = ['SVGElement'];
-  // boardEl.viewBox / getBoundingClientRect polyfill
-  const origCreate = w.document.createElementNS.bind(w.document);
+  // স্ক্রিপ্ট চালানোর আগে localStorage-এ পুরনো সেভ বসানো (ফিক্স যাচাইয়ের জন্য)
+  if (seed) { try { seed(w); } catch (e) { errors.push('seed: ' + e.message); } }
   for (const s of ['board.js', 'game.js']) {
     const code = fs.readFileSync(path.join(ROOT, 'js', s), 'utf8');
     try { w.eval(code); } catch (e) { errors.push(s + ': ' + e.message); }
@@ -50,6 +49,7 @@ check('প্রথমে খেলোয়াড় ১ (নিচের ব�
 check('Total Moves: 0 লেখা', d.querySelector('#movesLabel').textContent.includes('০'), d.querySelector('#movesLabel').textContent);
 check('ঘড়ি ৫:০০ দেখায়', d.querySelector('#clock1').textContent === '৫:০০', d.querySelector('#clock1').textContent);
 check('প্রথমবার শিট বন্ধ থাকে (রোজ খেলার জন্য ঝামেলা নেই)', d.querySelector('#sheet').hidden);
+check('নতুন খেলায় ঘড়ি চালু থাকে (আগে ফ্রেশ লোডে ঘড়ি থেমেই ছিল)', w.__guti.running === true, 'running=' + w.__guti.running);
 
 /* ---------- ট্যাপ করে চাল দেওয়া ---------- */
 const g = w.__guti.game;
@@ -120,6 +120,7 @@ check('চেইন থামানো যায়', !w.__guti.game.chain && w.
   check('নতুন খেলা শুরু হয়', w.__guti.game.ply === 0 && w.GutiBoard.score(w.__guti.game.board)[1] === 16);
   check('নতুন খেলায় ৩২ গুটি', d.querySelectorAll('.piece').length === 32);
   check('নতুন খেলায় ঘড়ি আবার ৫:০০', d.querySelector('#clock1').textContent === '৫:০০', d.querySelector('#clock1').textContent);
+  check('নতুন খেলায় ঘড়ি আবার চালু', w.__guti.running === true, 'running=' + w.__guti.running);
 
   /* ---------- শব্দ বন্ধ/চালু ---------- */
   const mute = d.querySelector('#muteBtn');
@@ -146,6 +147,21 @@ check('চেইন থামানো যায়', !w.__guti.game.chain && w.
   check('সময় শেষ হলে খেলা শেষ', !!G2.game.result, JSON.stringify(G2.game.result));
   check('সময় শেষে প্রতিপক্ষ জেতে', G2.game.result && G2.game.result.winner === 2, JSON.stringify(G2.game.result));
 
+  /* ---------- ফ্ল্যাগ পড়ে আনডু: সময় ও ঘড়ি ফিরে আসে ---------- */
+  let G4 = G.newGame();
+  G4.board = new Array(37).fill(0);
+  G4.board[0] = 1; G4.board[24] = 2; G4.turn = 1;
+  G2.game = G4;
+  G2.minutes = 3;                       // ৩:০০, ঘড়ি চালু
+  G2.play(0, 1);                        // এক চাল — সময়সহ স্ন্যাপশট হিস্টরিতে যায়
+  G2.timeLeft[2] = 0;                   // খেলোয়াড় ২-এর সময় শেষ
+  G2.startClock(); G2.tick();
+  check('সময় শেষে ফ্ল্যাগ পড়েছে', !!G2.game.result && G2.game.result.winner === 1, JSON.stringify(G2.game.result));
+  d.querySelector('#undoBtn').click();
+  check('আনডুতে ফ্ল্যাগের ফলাফল উধাও', !G2.game.result, JSON.stringify(G2.game.result));
+  check('আনডুতে হারানো সময় ফিরে এসেছে', G2.timeLeft[2] > 100000, String(G2.timeLeft[2]));
+  check('আনডুতে ঘড়ি আবার চালু', G2.running === true, 'running=' + G2.running);
+
   /* ---------- নিয়ম, ব্যাক ও টাইম-শিট ---------- */
   d.querySelector('#backBtn').click();
   check('ব্যাক শিট খোলে', d.querySelector('#sheetBody').textContent.includes('ষোল গুটি'));
@@ -158,6 +174,45 @@ check('চেইন থামানো যায়', !w.__guti.game.chain && w.
   check('১০ মিনিট বেছে নেওয়া যায়', w.__guti.minutes === 10 && d.querySelector('#timeLabel').textContent.includes('১০'));
   d.querySelector('#clock1').textContent = '৫:০০';
   d.querySelector('#sheetX').click();
+
+  /* ---------- সেভ ও শর্টকাট (?new=1) ---------- */
+  const seedBoard = () => {
+    const b = new Array(37).fill(0);
+    b[0] = 1; b[24] = 2;
+    return b;
+  };
+  const seedMid = (w2) => {
+    w2.localStorage.setItem('sholo-guti.v2', JSON.stringify({
+      g: { board: seedBoard(), turn: 2, chain: null, ply: 9, result: null, lastMove: null },
+      t: { 1: 120000, 2: 120000 }, h: [],
+    }));
+  };
+  const seedDone = (w2) => {
+    w2.localStorage.setItem('sholo-guti.v2', JSON.stringify({
+      g: { board: seedBoard(), turn: 2, chain: null, ply: 40, result: { winner: 1, reason: 'শেষ' }, lastMove: null },
+      t: { 1: 60000, 2: 60000 }, h: [],
+    }));
+  };
+
+  // কন্ট্রোল: সেভ থাকলে খেলা ফিরে আসে, ঘড়িসহ
+  const pRes = loadPage('http://localhost:4174/index.html', seedMid);
+  check('সেভ থাকলে খেলা ফিরে আসে', pRes.w.__guti.game.ply === 9, 'ply=' + pRes.w.__guti.game.ply);
+  check('ফিরে আসা খেলার ঘড়ি সময়সহ ২:০০', pRes.d.querySelector('#clock1').textContent === '২:০০', pRes.d.querySelector('#clock1').textContent);
+  check('ফিরে আসা খেলায় ঘড়ি চালু', pRes.w.__guti.running === true, 'running=' + pRes.w.__guti.running);
+  check('ফিরে আসা পাতায় স্ক্রিপ্ট এরর নেই', pRes.errors.length === 0, pRes.errors.join(' | '));
+
+  // PWA শর্টকাট ?new=1 — সেভ থাকলেও নতুন খেলা
+  const pNew = loadPage('http://localhost:4175/index.html?new=1', seedMid);
+  check('?new=1-এ সেভ থাকলেও নতুন খেলা শুরু হয়', pNew.w.__guti.game.ply === 0, 'ply=' + pNew.w.__guti.game.ply);
+  check('?new=1 নতুন খেলায় ঘড়ি চালু', pNew.w.__guti.running === true, 'running=' + pNew.w.__guti.running);
+  check('?new=1 পাতায় স্ক্রিপ্ট এরর নেই', pNew.errors.length === 0, pNew.errors.join(' | '));
+
+  // শেষ হওয়া খেলার সেভ reload-এ পুরনো বোর্ড দেখাবে না — নতুন খেলা হবে
+  const pDone = loadPage('http://localhost:4176/index.html', seedDone);
+  check('শেষ হওয়া খেলার সেভ দিয়ে নতুন খেলা শুরু হয়',
+    pDone.w.__guti.game.ply === 0 && !pDone.w.__guti.game.result,
+    'ply=' + pDone.w.__guti.game.ply + ' result=' + JSON.stringify(pDone.w.__guti.game.result));
+  check('নতুন খেলায় ঘড়ি চালু', pDone.w.__guti.running === true, 'running=' + pDone.w.__guti.running);
 
   /* ---------- ফলাফল ---------- */
   const failed = results.filter((r) => !r.ok);
