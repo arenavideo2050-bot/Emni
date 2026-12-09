@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>এক ক্লিকে পাসওয়ার্ড উদ্ধার — নিবল</title>
+<meta name="theme-color" content="#0b1220" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" href="./icons/icon-192.png" />
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<link rel="stylesheet" href="./css/style.css" />
+<style>
+  .wiz-step { position: relative; }
+  .wiz-step.done { border-color: rgba(53,224,176,.45); background: rgba(53,224,176,.06); }
+  .wiz-step.skip { opacity: .62; }
+  .wiz-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+  .wiz-num {
+    width: 34px; height: 34px; flex: 0 0 auto; border-radius: 11px;
+    display: grid; place-items: center; font-weight: 700; font-size: 15px;
+    color: #06231b; background: linear-gradient(140deg, var(--brand), #58d6f0);
+  }
+  .wiz-step.done .wiz-num { background: var(--brand); }
+  .wiz-step.skip .wiz-num { background: rgba(255,255,255,.12); color: var(--txt-dim); }
+  ol.mini { margin: 0 0 10px; padding-left: 20px; color: var(--txt-dim); font-size: 14.6px; }
+  ol.mini li { margin-bottom: 5px; }
+  ol.mini b { color: var(--txt); }
+  .sticky-progress {
+    position: sticky; top: 54px; z-index: 30;
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; margin: 0 0 12px;
+    background: rgba(12,19,32,.92); border: 1px solid var(--line);
+    border-radius: 14px; backdrop-filter: blur(12px);
+    font-size: 13px; color: var(--txt-dim);
+  }
+  .sticky-progress .meter { flex: 1; }
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="./index.html"><span class="dot-logo" aria-hidden="true"></span>নিবল</a>
+  <span class="spacer"></span>
+  <span class="net-pill" data-net-pill>…</span>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>এক ক্লিকে<br /><span class="grad">পাসওয়ার্ড উদ্ধার</span></h1>
+    <p>৩টা ছোট প্রশ্নের উত্তর দিন — আপনার পরিস্থিতিতে যেগুলো কাজ করবে ঠিক সেগুলোই ধাপে ধাপে দেখাবে, আর এক জায়গাতেই পাসওয়ার্ড সেভ করে রাখতে পারবেন।</p>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-bottom:12px">আপনার পরিস্থিতি</h2>
+    <label class="field">
+      <span class="lbl">১. ওই ওয়াইফাইতে এখন কোনো ডিভাইস যুক্ত আছে?</span>
+      <select data-q="phone">
+        <option value="yes">হ্যাঁ, এই ফোনটাই এখন যুক্ত</option>
+        <option value="other">অন্য কোনো ফোন/ল্যাপটপ যুক্ত আছে</option>
+        <option value="no">না, কোনো ভাবেই যুক্ত করা যাচ্ছে না</option>
+      </select>
+    </label>
+    <label class="field">
+      <span class="lbl">২. রাউটারটা কি আপনার হাতের নাগালে?</span>
+      <select data-q="router">
+        <option value="yes">হ্যাঁ, ঘরে আছে (স্টিকার/বাটন দেখতে পাচ্ছি)</option>
+        <option value="no">না, রাউটার ধরতে পারছি না</option>
+      </select>
+    </label>
+    <label class="field">
+      <span class="lbl">৩. রাউটারের অ্যাডমিন পাসওয়ার্ড মনে আছে?</span>
+      <select data-q="admin">
+        <option value="yes">হ্যাঁ, admin প্যানেলে ঢুকতে পারি</option>
+        <option value="try">জানি না, চেষ্টা করিনি</option>
+        <option value="no">না, একদমই মনে নেই</option>
+      </select>
+    </label>
+    <button class="btn block" data-run>আমার ধাপগুলো দেখাও</button>
+    <p class="muted" style="margin:10px 0 0">কিছুই কোথাও পাঠানো হয় না — সব উত্তর আপনার ফোনেই থাকে।</p>
+  </section>
+
+  <div data-wizard class="hidden">
+    <div class="sticky-progress">
+      <span data-progress>0 / 0</span>
+      <div class="meter"><i data-bar></i></div>
+    </div>
+    <div data-steps></div>
+  </div>
+
+  <!-- পাসওয়ার্ড সেভ প্যানেল -->
+  <section class="card hidden" data-savepanel hidden>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+      <h2 style="margin:0;flex:1">পেয়ে গেছেন? এখানেই সেভ করুন</h2>
+      <button class="btn sm ghost" data-close aria-label="বন্ধ">✕</button>
+    </div>
+    <form data-form>
+      <label class="field">
+        <span class="lbl">ওয়াইফাইয়ের নাম (SSID)</span>
+        <input type="text" data-ssid autocomplete="off" placeholder="যেমন: Home_5G" />
+      </label>
+      <label class="field">
+        <span class="lbl">পাসওয়ার্ড</span>
+        <input type="text" data-pw autocomplete="off" placeholder="উদ্ধার করা পাসওয়ার্ড" />
+      </label>
+      <button class="btn block" type="submit">নোটবুকে সেভ করুন</button>
+    </form>
+    <div data-success hidden></div>
+    <p class="muted" style="margin-top:10px">সেভ হয় শুধু এই ফোনের ব্রাউজারে — পরে <a href="./vault.html">নোটবুক</a> থেকে দেখতে, QR বানাতে বা ব্যাকআপ নিতে পারবেন।</p>
+  </section>
+
+  <section class="card">
+    <h2>কেন "হ্যাক" করা যায় না</h2>
+    <p>ওয়াইফাইয়ের আসল পাসওয়ার্ড আপনার ফোনে থাকে না — ফোন শুধু একটা এনক্রিপ্টেড হিসাব রাখে। পাসওয়ার্ডটা থাকে <b>রাউটারের ভেতরে</b>। তাই একমাত্র উপায় তিনটে:</p>
+    <ul class="steps">
+      <li><b>রাউটার নিজে বলে দিক</b><p>মালিক হিসেবে অ্যাডমিন পেজে লগইন করলে পাসওয়ার্ড দেখা যায় বা বদলে দেওয়া যায়।</p></li>
+      <li><b>যে ডিভাইসে পাসওয়ার্ডটা সেভ আছে</b><p>ফোনের Share/QR বা পিসির "Show password" — এখানেই পাসওয়ার্ডটা প্লেইন টেক্সটে থাকে।</p></li>
+      <li><b>ফ্যাক্টরি ডিফল্ট</b><p>স্টিকারের পাসওয়ার্ড, অথবা রিসেট করে স্টিকারের অবস্থায় ফেরানো।</p></li>
+    </ul>
+    <div class="note warn" style="margin-top:12px"><b>অন্যের ওয়াইফাই হলে:</b> অনুমতি ছাড়া ঢোকা বাংলাদেশে সাইবার সিকিউরিটি অ্যাক্ট ২০১৮-এ শাস্তিযোগ্য। এই উইজার্ড আপনার নিজের/পরিবারের নেটওয়ার্কের জন্য।</div>
+  </section>
+
+  <footer class="footer">
+    <p>আটকে গেলে <a href="./start.html">সহজ ৩-প্রশ্নের গাইড</a> বা <a href="./defaults.html">ডিফল্ট পাসওয়ার্ড তালিকা</a> দেখুন।</p>
+  </footer>
+</main>
+
+<script src="./vendor/qrcode.js"></script>
+<script src="./js/common.js"></script>
+<script src="./js/wizard.js"></script>
+<script>
+(function () {
+  const root = document.querySelector('[data-wizard]');
+  const panel = document.querySelector('[data-savepanel]');
+  let st = null;
+
+  document.querySelector('[data-run]').addEventListener('click', () => {
+    const params = new URLSearchParams();
+    document.querySelectorAll('[data-q]').forEach((el) => params.set(el.dataset.q, el.value));
+    const qs = params.toString();
+    // URL-এ রাখলে রিফ্রেশ করলেও অবস্থা থাকে (কোনো ব্যক্তিগত তথ্য নেই)
+    history.replaceState(null, '', './wizard.html?' + qs);
+    st = APP.wizardState();
+    if (!APP.mountWizard(root, st, { scope: document })) { APP.toast('উইজার্ড লোড হয়নি'); return; }
+    panel.hidden = false;
+    panel.classList.remove('hidden');
+    root.classList.remove('hidden');
+    root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelector('[data-run]').textContent = 'উত্তর বদলে আবার দেখান';
+  });
+
+  // আগের উত্তরের ভিত্তিতে সিলেক্ট আগে থেকে সেট করা থাকে (হালকা সুবিধা)
+  const pref = APP.qs('phone');
+  if (pref) {
+    document.querySelectorAll('[data-q]').forEach((el) => {
+      const v = APP.qs(el.dataset.q);
+      if (v) el.value = v;
+    });
+  }
+
+  APP.boot();
+})();
+</script>
+</body>
+</html>

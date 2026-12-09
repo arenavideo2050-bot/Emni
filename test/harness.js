@@ -238,6 +238,59 @@ function check(name, cond, extra) {
     w.close();
   }
 
+
+  /* ---------- wizard ---------- */
+  {
+    const { w, d, errs } = await load('wizard.html');
+    check('wizard: no script errors', errs.length === 0, errs.join(' ; '));
+    // পরিস্থিতি: ফোনে যুক্ত + admin মনে নেই + রাউটার হাতে
+    d.querySelector('[data-q="phone"]').value = 'yes';
+    d.querySelector('[data-q="router"]').value = 'yes';
+    d.querySelector('[data-q="admin"]').value = 'no';
+    d.querySelector('[data-run]').click();
+    await new Promise((r) => setTimeout(r, 30));
+    const steps = [...d.querySelectorAll('.wiz-step')];
+    check('wizard renders steps', steps.length >= 5, 'steps=' + steps.length);
+    check('wizard first step is share', steps[0].dataset.step === 'share', steps[0].dataset.step);
+    check('wizard shows admin reset warning', d.querySelector('[data-warn-admin]') !== null || d.body.textContent.includes('অ্যাডমিন পাসওয়ার্ডও ভুলে গেছেন'));
+    // ব্র্যান্ড সিলেক্ট → gw বদলায়
+    const adminCard = d.querySelector('[data-step="admin"]');
+    const sel = adminCard.querySelector('[data-brand]');
+    sel.value = '4';
+    sel.dispatchEvent(new w.Event('change'));
+    check('wizard brand updates gateway', adminCard.querySelector('[data-gw]').textContent.includes('192.168.31.1'), adminCard.querySelector('[data-gw]').textContent);
+    // "পেয়েছি" → save panel খোলে → সেভ
+    adminCard.querySelector('[data-act="done"]').click();
+    const panel = d.querySelector('[data-savepanel]');
+    check('wizard save panel visible', !panel.hidden);
+    panel.querySelector('[data-ssid]').value = 'বাসা_5G';
+    panel.querySelector('[data-pw]').value = 'Recovered#2024';
+    panel.querySelector('[data-form]').dispatchEvent(new w.Event('submit', { cancelable: true, bubbles: true }));
+    await new Promise((r) => setTimeout(r, 30));
+    const keys = w.APP.store.keys();
+    check('wizard saves to vault', keys.length === 1 && keys[0].password === 'Recovered#2024', JSON.stringify(keys));
+    check('wizard success card with QR', panel.querySelector('[data-qr]') && panel.querySelector('[data-qr]').width > 40);
+    check('wizard step marked done', d.querySelector('[data-step="admin"]').classList.contains('done'));
+    // "পারিনি" → skip ক্লাস
+    d.querySelector('[data-step="sticker"] [data-act="skip"]').click();
+    check('wizard skip marks step', d.querySelector('[data-step="sticker"]').classList.contains('skip'));
+    // পরিস্থিতি বদলালে ধাপ বদলায়: phone=no হলে share বাদ
+    const w2 = await load('wizard.html');
+    w2.d.querySelector('[data-q="phone"]').value = 'no';
+    w2.d.querySelector('[data-run]').click();
+    await new Promise((r) => setTimeout(r, 20));
+    const ids = [...w2.d.querySelectorAll('.wiz-step')].map((s) => s.dataset.step);
+    check('wizard drops share step when phone=no', !ids.includes('share') && ids.includes('admin'), ids.join(','));
+    w2.w.close();
+    w.close();
+  }
+  {
+    const { w, errs } = await load('index.html');
+    check('index: no script errors (wizard wired)', errs.length === 0, errs.join(' ; '));
+    check('index: wizard CTA present', !!w.document.querySelector('a.row[href="./wizard.html"]'));
+    w.close();
+  }
+
   const fails = results.filter((r) => !r.ok);
   console.log(results.length + ' checks, ' + fails.length + ' failed');
   fails.forEach((f) => console.log('FAIL:', f.name, '=>', f.extra));

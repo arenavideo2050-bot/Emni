@@ -1,10 +1,10 @@
 /* nibbl service worker — অফলাইন ক্যাশ */
-const VERSION = 'nibbl-v1';
+const VERSION = 'nibbl-v2';
 const CORE = [
-  './', './index.html', './start.html', './router.html', './android.html',
+  './', './index.html', './wizard.html', './start.html', './router.html', './android.html',
   './qr.html', './defaults.html', './reset.html', './vault.html',
   './strength.html', './diagnose.html', './install.html', './about.html',
-  './css/style.css', './js/common.js', './vendor/jsqr.js', './vendor/qrcode.js',
+  './css/style.css', './js/common.js', './js/wizard.js', './vendor/jsqr.js', './vendor/qrcode.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
 ];
 
