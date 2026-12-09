@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<title>ষোল গুটি — Sixteen Soldiers</title>
+<meta name="description" content="ষোল গুটি (Sixteen Soldiers / Sholo Guti) — বাংলার চিরচেনা বোর্ড খেলা। এক ফোনেই দুইজন খেলুন, ইন্টারনেট ছাড়াও চলে।" />
+<meta name="theme-color" content="#120d09" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" href="./icons/icon-192.png" />
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="ষোল গুটি" />
+<link rel="stylesheet" href="./css/game.css" />
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+
+<header class="hdr">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="16" cy="9" r="5" fill="#f6a12b"/><circle cx="16" cy="23" r="5" fill="#2ec4a6"/><path d="M16 9v14" stroke="#f4e2c4" stroke-width="1.6" opacity=".55"/></svg>
+    </span>
+    <span class="brand-txt">ষোল গুটি<small>Sixteen Soldiers</small></span>
+  </div>
+  <div class="hdr-actions">
+    <button class="icon-btn" id="muteBtn" aria-label="শব্দ চালু/বন্ধ" title="শব্দ">🔊</button>
+    <button class="icon-btn" id="shareBtn" aria-label="লিংক শেয়ার" title="লিংক শেয়ার">🔗</button>
+    <button class="icon-btn" id="installBtn" aria-label="অ্যাপ ইনস্টল" title="ইনস্টল">⬇</button>
+    <button class="icon-btn" id="helpBtn" aria-label="নিয়ম" title="নিয়ম">?</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- স্কোরবোর্ড -->
+  <section class="score" aria-live="polite">
+    <div class="pl p1" id="pl1">
+      <span class="pl-dot"></span>
+      <span class="pl-name">খেলোয়াড় ১</span>
+      <span class="pl-count" id="count1">১৬</span>
+    </div>
+    <div class="turn" id="turnBox">
+      <span id="turnText">খেলোয়াড় ১-এর চাল</span>
+      <span class="turn-sub" id="turnSub">গুটি বেছে নিন</span>
+    </div>
+    <div class="pl p2" id="pl2">
+      <span class="pl-count" id="count2">১৬</span>
+      <span class="pl-name">খেলোয়াড় ২</span>
+      <span class="pl-dot"></span>
+    </div>
+  </section>
+
+  <!-- বোর্ড -->
+  <div class="boardwrap">
+    <svg id="board" viewBox="-0.62 -2.62 5.24 9.24" role="application"
+         aria-label="ষোল গুটির বোর্ড। গুটি বেছে নিয়ে খালি ঘরে চাপুন।"></svg>
+    <div class="board-glow" aria-hidden="true"></div>
+  </div>
+
+  <!-- টুলবার -->
+  <nav class="toolbar">
+    <button class="tbtn" id="undoBtn">↶ <span>আনডু</span></button>
+    <button class="tbtn" id="newBtn">⟳ <span>নতুন খেলা</span></button>
+    <button class="tbtn" id="chainBtn" hidden>✋ <span>এখানেই থামুন</span></button>
+    <span class="ply" id="plyLabel">চাল ০</span>
+  </nav>
+
+  <p class="hint" id="hint">গুটি চেপে ধরে খালি ঘরে ছাড়ুন — বা ট্যাপ করুন।</p>
+</main>
+
+<!-- নিচের শিট: নিয়ম / ইনস্টল / ফলাফল / সেটআপ -->
+<div class="sheet-backdrop" id="backdrop" hidden></div>
+<section class="sheet" id="sheet" hidden aria-modal="true" role="dialog">
+  <button class="sheet-x" id="sheetX" aria-label="বন্ধ">✕</button>
+  <div class="sheet-body" id="sheetBody"></div>
+</section>
+
+<script src="./js/board.js"></script>
+<script src="./js/game.js"></script>
+</body>
+</html>

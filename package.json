@@ -1,0 +1,16 @@
+{
+  "name": "sholo-guti",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ষোল গুটি (Sixteen Soldiers) — বাংলা বোর্ড খেলা, PWA",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node test/run.js",
+    "serve": "node server.js"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "jsdom": "^31.0.1"
+  }
+}
