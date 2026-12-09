@@ -1,10 +1,7 @@
 /**
- * nibbl — "নেটওয়ার্ক নিবল"
- * নিজের ওয়াইফাই পাসওয়ার্ড ফিরে পাওয়ার ছোট সার্ভার।
- *
- * - স্ট্যাটিক ফাইল সার্ভ করে (app/ ফোল্ডার)
- * - কোনো ডাটাবেস নেই, কোনো ডেটা কোথাও পাঠায় না
- * - 0.0.0.0-এ বাইন্ড করে যাতে Arena প্রিভিউ/লোকাল নেটওয়ার্ক থেকে দেখা যায়
+ * ষোল গুটি — ছোট স্ট্যাটিক সার্ভার (কোনো ডিপেন্ডেন্সি নেই)
+ * app/ ফোল্ডারের ফাইলগুলো সার্ভ করে। 0.0.0.0-এ বাইন্ড করে,
+ * তাই একই ওয়াইফাইতে থাকা ফোন থেকেও http://<পিসির-IP>:4173 খোলা যাবে।
  */
 const http = require('http');
 const fs = require('fs');
@@ -22,65 +19,41 @@ const MIME = {
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
-  '.jpg': 'image/jpeg',
   '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2',
   '.txt': 'text/plain; charset=utf-8',
-  '.md': 'text/markdown; charset=utf-8',
 };
 
-function safeJoin(root, urlPath) {
-  const decoded = decodeURIComponent(urlPath.split('?')[0]);
-  const clean = decoded.replace(/\/+$/, '') || '/index.html';
-  const resolved = path.resolve(root, '.' + clean);
-  if (!resolved.startsWith(root)) return null;
-  return resolved;
+function resolveFile(urlPath) {
+  const clean = decodeURIComponent(urlPath.split('?')[0]) || '/';
+  const target = path.resolve(ROOT, '.' + clean);
+  if (!target.startsWith(ROOT)) return null;               // path traversal বন্ধ
+  if (fs.existsSync(target) && fs.statSync(target).isDirectory()) {
+    const i = path.join(target, 'index.html');
+    return fs.existsSync(i) ? i : null;
+  }
+  if (fs.existsSync(target)) return target;
+  const asIndex = path.join(target, 'index.html');
+  return fs.existsSync(asIndex) ? asIndex : null;
 }
 
-const server = http.createServer((req, res) => {
+http.createServer((req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405, { Allow: 'GET, HEAD' });
-    return res.end('Method Not Allowed');
+    return res.end('405');
   }
-
-  let filePath = safeJoin(ROOT, req.url === '/' ? '/index.html' : req.url);
-  if (!filePath) {
-    res.writeHead(403);
-    return res.end('Forbidden');
+  const file = resolveFile(req.url === '/' ? '/index.html' : req.url);
+  if (!file) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('৪০৪ — পাতাটা নেই');
   }
-
-  // SPA-ish fallback: /install -> /install/index.html, unknown -> 404 page
-  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-    const asIndex = path.join(filePath, 'index.html');
-    if (fs.existsSync(asIndex)) {
-      filePath = asIndex;
-    } else {
-      const notFound = path.join(ROOT, '404.html');
-      res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-      return res.end(fs.existsSync(notFound) ? fs.readFileSync(notFound) : '404');
-    }
-  }
-
-  const ext = path.extname(filePath).toLowerCase();
-  const headers = {
+  const ext = path.extname(file).toLowerCase();
+  res.writeHead(200, {
     'Content-Type': MIME[ext] || 'application/octet-stream',
-    'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600',
+    'Cache-Control': ext === '.html' || ext === '.js' ? 'no-cache' : 'public, max-age=86400',
     'X-Content-Type-Options': 'nosniff',
-  };
-
-  // Service worker ও manifest কে সর্বদা সার্ভ করা যায় যাতে ফোনে ইনস্টল হয়
-  if (ext === '.js' || ext === '.webmanifest') headers['Cache-Control'] = 'no-cache';
-
-  res.writeHead(200, headers);
+  });
   if (req.method === 'HEAD') return res.end();
-  fs.createReadStream(filePath)
-    .on('error', () => {
-      res.writeHead(500);
-      res.end('Internal Server Error');
-    })
-    .pipe(res);
-});
-
-server.listen(PORT, HOST, () => {
-  console.log(`nibbl server running at http://${HOST}:${PORT}`);
+  fs.createReadStream(file).on('error', () => res.end()).pipe(res);
+}).listen(PORT, HOST, () => {
+  console.log(`ষোল গুটি চলছে → http://localhost:${PORT}  (লোকাল নেটওয়ার্কেও খোলা যাবে)`);
 });

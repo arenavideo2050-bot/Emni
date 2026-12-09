@@ -1,11 +1,11 @@
-/* nibbl service worker — অফলাইন ক্যাশ */
-const VERSION = 'nibbl-v2';
+/* ষোল গুটি — অফলাইন ক্যাশ (একবার খুললেই ইন্টারনেট ছাড়া চলবে) */
+const VERSION = 'sholo-guti-v1';
 const CORE = [
-  './', './index.html', './wizard.html', './start.html', './router.html', './android.html',
-  './qr.html', './defaults.html', './reset.html', './vault.html',
-  './strength.html', './diagnose.html', './install.html', './about.html',
-  './css/style.css', './js/common.js', './js/wizard.js', './vendor/jsqr.js', './vendor/qrcode.js',
-  './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
+  './', './index.html',
+  './css/game.css',
+  './js/board.js', './js/game.js',
+  './manifest.webmanifest',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png',
 ];
 
 self.addEventListener('install', (e) => {
@@ -16,9 +16,9 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
@@ -26,7 +26,6 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
 
-  // HTML: network first, cache fallback (অফলাইনে কাজ করবে)
   if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
     e.respondWith(
       fetch(req).then((res) => {
@@ -38,7 +37,6 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // বাকি অ্যাসেট: cache first
   e.respondWith(
     caches.match(req).then((hit) =>
       hit || fetch(req).then((res) => {

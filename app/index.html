@@ -2,117 +2,83 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>নিবল — নিজের ওয়াইফাই পাসওয়ার্ড ফিরে পাওয়ার অ্যাপ</title>
-<meta name="description" content="নিজের রাউটারের ওয়াইফাই পাসওয়ার্ড ভুলে গেছেন? বাংলায় ধাপে ধাপে গাইড, QR স্ক্যানার ও লোকাল পাসওয়ার্ড নোটবুক — সব ডেটা শুধু আপনার ফোনে।" />
-<meta name="theme-color" content="#0b1220" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<title>ষোল গুটি — Sixteen Soldiers</title>
+<meta name="description" content="ষোল গুটি (Sixteen Soldiers / Sholo Guti) — বাংলার চিরচেনা বোর্ড খেলা। এক ফোনেই দুইজন খেলুন, ইন্টারনেট ছাড়াও চলে।" />
+<meta name="theme-color" content="#120d09" />
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="icon" href="./icons/icon-192.png" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="নিবল" />
-<link rel="stylesheet" href="./css/style.css" />
+<meta name="apple-mobile-web-app-title" content="ষোল গুটি" />
+<link rel="stylesheet" href="./css/game.css" />
 </head>
 <body>
-<div class="aurora" aria-hidden="true"></div>
 
-<header class="topbar">
-  <a class="brand" href="./index.html"><span class="dot-logo" aria-hidden="true"></span>নিবল</a>
-  <span class="spacer"></span>
-  <span class="net-pill" data-net-pill>…</span>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="hdr">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="28" height="28"><circle cx="16" cy="9" r="5" fill="#f6a12b"/><circle cx="16" cy="23" r="5" fill="#2ec4a6"/><path d="M16 9v14" stroke="#f4e2c4" stroke-width="1.6" opacity=".55"/></svg>
+    </span>
+    <span class="brand-txt">ষোল গুটি<small>Sixteen Soldiers</small></span>
+  </div>
+  <div class="hdr-actions">
+    <button class="icon-btn" id="muteBtn" aria-label="শব্দ চালু/বন্ধ" title="শব্দ">🔊</button>
+    <button class="icon-btn" id="installBtn" aria-label="অ্যাপ ইনস্টল" title="ইনস্টল">⬇</button>
+    <button class="icon-btn" id="helpBtn" aria-label="নিয়ম" title="নিয়ম">?</button>
+  </div>
 </header>
 
 <main class="wrap">
-  <section class="hero">
-    <h1>নিজের ওয়াইফাইয়ের<br /><span class="grad">পাসওয়ার্ড ফিরে পান</span></h1>
-    <p>পাসওয়ার্ড ভুলে গেছেন, নতুন ফোনে কানেক্ট করতে পারছেন না, বা বন্ধুরা আসলে পাসওয়ার্ড চাইছে? নিচের যেকোনো একটা রাস্তা বেছে নিন — সবই আপনার নিজের নেটওয়ার্কের জন্য, কোনো ডেটা কোথাও যায় না।</p>
-  </section>
 
-  <div class="btn-row" style="margin: 0 0 16px">
-    <a class="btn block" href="./wizard.html">⚡ এক ক্লিকে পাসওয়ার্ড উদ্ধার</a>
-  </div>
-
-  <div class="rows">
-    <a class="row" href="./wizard.html">
-      <span class="ico" aria-hidden="true">⚡</span>
-      <span class="txt"><b>এক ক্লিকে উদ্ধার (স্টেপ-বাই-স্টেপ)</b><small>৩টা প্রশ্নের উত্তর দিন — আপনার জন্য কাজ করবে এমন ধাপগুলোই দেখাবে</small></span>
-      <span class="chev" aria-hidden="true">›</span>
-    </a>
-    <a class="row" href="./start.html">
-      <span class="ico" aria-hidden="true">🧭</span>
-      <span class="txt"><b>কোথা থেকে শুরু করব?</b><small>৩টি প্রশ্নের উত্তর দিন — আপনার জন্য সঠিক ধাপটা বলে দেবে</small></span>
-      <span class="chev" aria-hidden="true">›</span>
-    </a>
-    <a class="row" href="./router.html">
-      <span class="ico" aria-hidden="true">⚙️</span>
-      <span class="txt"><b>রাউটারে লগইন করে দেখুন</b><small>রাউটারের অ্যাডমিন পেজে ঢুকে পাসওয়ার্ড পড়া ও বদলানো</small></span>
-      <span class="chev" aria-hidden="true">›</span>
-    </a>
-    <a class="row" href="./qr.html">
-      <span class="ico" aria-hidden="true">📷</span>
-      <span class="txt"><b>QR কোড স্ক্যান করুন</b><small>রাউটারের গায়ের স্টিকারে বা আগের ফোনের শেয়ার করা QR</small></span>
-      <span class="chev" aria-hidden="true">›</span>
-    </a>
-    <a class="row" href="./android.html">
-      <span class="ico" aria-hidden="true">📱</span>
-      <span class="txt"><b>Android ফোন থেকে সরাসরি</b><small>স্টক Android ১০+ ও Samsung-এ সেভ করা পাসওয়ার্ড দেখা</small></span>
-      <span class="chev" aria-hidden="true">›</span>
-    </a>
-    <a class="row" href="./defaults.html">
-      <span class="ico" aria-hidden="true">🔑</span>
-      <span class="txt"><b>ডিফল্ট পাসওয়ার্ড খুঁজুন</b><small>নির্মাতা ও মডেল অনুযায়ী ফ্যাক্টরি পাসওয়ার্ডের তালিকা</small></span>
-      <span class="chev" aria-hidden="true">›</span>
-    </a>
-    <a class="row" href="./vault.html">
-      <span class="ico" aria-hidden="true">🗂️</span>
-      <span class="txt"><b>পাসওয়ার্ড নোটবুক <span class="chip" data-key-count></span></b><small>আপনার সেভ করা পাসওয়ার্ড — শুধু এই ফোনেই থাকে</small></span>
-      <span class="chev" aria-hidden="true">›</span>
-    </a>
-  </div>
-
-  <div class="spacer-y"></div>
-
-  <section class="card">
-    <h2>গুরুত্বপূর্ণ কথা</h2>
-    <div class="note warn">
-      <b>এই অ্যাপটি শুধু নিজের নেটওয়ার্কের জন্য।</b> অন্যের ওয়াইফাইয়ের পাসওয়ার্ড বের করা বা তাতে ঢোকা বাংলাদেশে <b>সাইবার সিকিউরিটি অ্যাক্ট ২০১৮</b> অনুযায়ী শাস্তিযোগ্য অপরাধ (সর্বোচ্চ ৫ বছর কারাদণ্ড/জরিমানা)। কারও অনুমতি ছাড়া ঢুকবেন না।
+  <!-- স্কোরবোর্ড -->
+  <section class="score" aria-live="polite">
+    <div class="pl p1" id="pl1">
+      <span class="pl-dot"></span>
+      <span class="pl-name">খেলোয়াড় ১</span>
+      <span class="pl-count" id="count1">১৬</span>
     </div>
-    <p>এই অ্যাপ কোনো পাসওয়ার্ড "ভাঙে" না, কোনো প্যাকেট আটকায় না। এটা শুধু সেসব বৈধ পথ দেখায় যেগুলো আপনার নিজের রাউটারে নিজের পাসওয়ার্ড ফিরে পেতে সাহায্য করে।</p>
-  </section>
-
-  <section class="card tight">
-    <h2>কীভাবে কাজ করে</h2>
-    <ul class="steps">
-      <li><b>আপনার ফোন বা রাউটার — কে পাসওয়ার্ডটা জানে</b><p>আগের ফোনে সেভ করা, রাউটারের স্টিকারে ছাপা, রাউটারের অ্যাডমিন পেজ বা ইন্টারনেট প্রোভাইডার — এই চার জায়গার কোনোটায় পাসওয়ার্ড থাকে। আমরা এক এক করে দেখব।</p></li>
-      <li><b>পড়ুন বা রিসেট করুন</b><p>দুটোই সম্ভব। রিসেট করলে রাউটার নতুন করে সেট করতে হবে — তাই আগে পড়ার চেষ্টা করুন, ছবি তুলে রাখুন।</p></li>
-      <li><b>নিরাপদে সংরক্ষণ করুন</b><p>নোটবুকে রাখুন, তবে মনে রাখুন এটা এই ব্রাউজারেই সেভ হয় — ফোন এক্সপোর্ট/মুছলে হারিয়ে যাবে।</p></li>
-    </ul>
-  </section>
-
-  <section class="card">
-    <h2>সিকিউরিটি চেক করুন</h2>
-    <p>পাসওয়ার্ড পেয়ে গেলে ২ মিনিটে দেখে নিন আপনার নেটওয়ার্কটা কতটা নিরাপদ — ভুলে যাওয়ার ঝুঁকি কমাতে সাহায্য করবে।</p>
-    <div class="btn-row">
-      <a class="btn subtle" href="./diagnose.html">নেটওয়ার্ক যাচাই</a>
-      <a class="btn ghost" href="./strength.html">পাসওয়ার্ড শক্তি</a>
+    <div class="turn" id="turnBox">
+      <span id="turnText">খেলোয়াড় ১-এর চাল</span>
+      <span class="turn-sub" id="turnSub">গুটি বেছে নিন</span>
+    </div>
+    <div class="pl p2" id="pl2">
+      <span class="pl-count" id="count2">১৬</span>
+      <span class="pl-name">খেলোয়াড় ২</span>
+      <span class="pl-dot"></span>
     </div>
   </section>
 
-  <footer class="footer">
-    <p><b>নিবল</b> — নিজের নেটওয়ার্কের জন্য একটা বাংলা হেল্পার। কোনো অ্যাকাউন্ট নেই, কোনো ট্র্যাকিং নেই, কোনো সার্ভারে ডেটা যায় না। সব কিছু আপনার ব্রাউজারেই চলে।</p>
-    <p><a href="./install.html">ফোনে অ্যাপ হিসেবে ইনস্টল করুন</a> · <a href="./about.html">অ্যাপ সম্পর্কে ও সীমাবদ্ধতা</a></p>
-  </footer>
+  <!-- বোর্ড -->
+  <div class="boardwrap">
+    <svg id="board" viewBox="-0.62 -2.62 5.24 9.24" role="application"
+         aria-label="ষোল গুটির বোর্ড। গুটি বেছে নিয়ে খালি ঘরে চাপুন।"></svg>
+    <div class="board-glow" aria-hidden="true"></div>
+  </div>
+
+  <!-- টুলবার -->
+  <nav class="toolbar">
+    <button class="tbtn" id="undoBtn">↶ <span>আনডু</span></button>
+    <button class="tbtn" id="newBtn">⟳ <span>নতুন খেলা</span></button>
+    <button class="tbtn" id="chainBtn" hidden>✋ <span>এখানেই থামুন</span></button>
+    <span class="ply" id="plyLabel">চাল ০</span>
+  </nav>
+
+  <p class="hint" id="hint">গুটি চেপে ধরে খালি ঘরে ছাড়ুন — বা ট্যাপ করুন।</p>
 </main>
 
-<div id="installBar">
-  <div class="txt"><b>হোম স্ক্রিনে যোগ করুন</b>ইন্টারনেট ছাড়াও অ্যাপটা খুলবে</div>
-  <button class="btn sm subtle" data-install>ইনস্টল</button>
-  <button class="btn sm ghost" data-dismiss aria-label="বন্ধ">✕</button>
-</div>
+<!-- নিচের শিট: নিয়ম / ইনস্টল / ফলাফল / সেটআপ -->
+<div class="sheet-backdrop" id="backdrop" hidden></div>
+<section class="sheet" id="sheet" hidden aria-modal="true" role="dialog">
+  <button class="sheet-x" id="sheetX" aria-label="বন্ধ">✕</button>
+  <div class="sheet-body" id="sheetBody"></div>
+</section>
 
-<script src="./js/common.js"></script>
-<script>APP.boot();</script>
+<script src="./js/board.js"></script>
+<script src="./js/game.js"></script>
 </body>
 </html>

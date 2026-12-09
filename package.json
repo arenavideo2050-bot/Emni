@@ -1,18 +1,14 @@
 {
-  "name": "wifi-password-recovery-bn",
+  "name": "sholo-guti",
   "version": "1.0.0",
   "private": true,
-  "description": "নিজের ওয়াইফাই পাসওয়ার্ড ফিরে পাওয়ার বাংলা অ্যাপ (PWA)",
+  "description": "ষোল গুটি (Sixteen Soldiers) — বাংলা বোর্ড খেলা, PWA",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "test": "node test/harness.js"
+    "test": "node test/run.js"
   },
   "license": "MIT",
-  "dependencies": {
-    "jsqr": "^1.4.0",
-    "qrcode-generator": "^1.4.4"
-  },
   "devDependencies": {
     "jsdom": "^31.0.1"
   }
