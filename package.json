@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "test": "node test/run.js"
+    "test": "node test/run.js",
+    "serve": "node server.js"
   },
   "license": "MIT",
   "devDependencies": {

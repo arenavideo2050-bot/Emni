@@ -1,7 +1,7 @@
 /* নিয়ম ও বোর্ডের ইউনিট টেস্ট — node test/run.js দিয়ে চলে */
 'use strict';
 const assert = require('assert');
-const B = require('../app/js/board.js');
+const B = require('../docs/js/board.js');
 
 const results = [];
 function t(name, fn) {

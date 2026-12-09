@@ -576,6 +576,9 @@
   if (isIOS || standalone) $('#installBtn').hidden = isIOS ? false : true;
   else if (!deferredPrompt) $('#installBtn').hidden = false;
 
+  const shareBtn = $('#shareBtn');
+  if (shareBtn) shareBtn.addEventListener('click', shareInstall);
+
   $('#installBtn').addEventListener('click', async () => {
     if (deferredPrompt) {
       deferredPrompt.prompt();
@@ -603,6 +606,21 @@
     `);
     sheetBody.querySelector('[data-close]').addEventListener('click', closeSheet);
   });
+
+  /* ---------------- ইনস্টল লিংক শেয়ার ---------------- */
+  async function shareInstall() {
+    const url = location.origin + location.pathname.replace(/[^/]*$/, '');
+    const data = { title: 'ষোল গুটি', text: 'ষোল গুটি খেলাটা ফোনে বসাও — দুইজন এক ফোনেই খেলা যায়:', url };
+    if (navigator.share) {
+      try { await navigator.share(data); return; } catch (e) { /* বাতিল */ }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      hint.textContent = 'লিংক কপি হয়েছে — বন্ধুকে পাঠান: ' + url;
+    } catch (e) {
+      hint.textContent = url;
+    }
+  }
 
   /* ---------------- প্রথমবার ---------------- */
   function boot() {

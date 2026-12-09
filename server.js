@@ -1,13 +1,13 @@
 /**
  * ষোল গুটি — ছোট স্ট্যাটিক সার্ভার (কোনো ডিপেন্ডেন্সি নেই)
- * app/ ফোল্ডারের ফাইলগুলো সার্ভ করে। 0.0.0.0-এ বাইন্ড করে,
+ * docs/ ফোল্ডারের ফাইলগুলো সার্ভ করে (GitHub Pages-ও এই ফোল্ডারটাই সার্ভ করে)। 0.0.0.0-এ বাইন্ড করে,
  * তাই একই ওয়াইফাইতে থাকা ফোন থেকেও http://<পিসির-IP>:4173 খোলা যাবে।
  */
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.join(__dirname, 'app');
+const ROOT = path.join(__dirname, 'docs');
 const PORT = Number(process.env.PORT || 4173);
 const HOST = process.env.HOST || '0.0.0.0';
 

@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
 
-const ROOT = path.join(__dirname, '..', 'app');
+const ROOT = path.join(__dirname, '..', 'docs');
 const results = [];
 const check = (name, cond, extra) => results.push({ name, ok: !!cond, extra });
 
