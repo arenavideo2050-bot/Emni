@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>কোথা থেকে শুরু? — নিবল</title>
+<meta name="theme-color" content="#0b1220" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" href="./icons/icon-192.png" />
+<link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="./index.html"><span class="dot-logo" aria-hidden="true"></span>নিবল</a>
+  <span class="spacer"></span>
+  <span class="net-pill" data-net-pill>…</span>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>৩টা প্রশ্ন —<br /><span class="grad">আপনার সঠিক পথ</span></h1>
+    <p>পরিস্থিতি বলুন, আমরা সবচেয়ে সহজ ও নিরাপদ রাস্তাটা দেখিয়ে দিচ্ছি।</p>
+  </section>
+
+  <section class="card" id="quiz">
+    <label class="field">
+      <span class="lbl">১. এখন পরিস্থিতি কী?</span>
+      <select id="a1">
+        <option value="current">এই ফোনটা এখন ওই ওয়াইফাইতে যুক্ত আছে</option>
+        <option value="old">আগের ফোনে যুক্ত ছিল, পাসওয়ার্ডটা হারিয়ে গেছে</option>
+        <option value="new">নতুন ডিভাইস দিয়ে যুক্ত হতে চাই</option>
+        <option value="none">কোনো ডিভাইসেই যুক্ত নেই, পাসওয়ার্ডও জানি না</option>
+      </select>
+    </label>
+    <label class="field">
+      <span class="lbl">২. রাউটারের স্টিকার/QR কোড কি দেখা যায়?</span>
+      <select id="a2">
+        <option value="yes">হ্যাঁ, রাউটারের গায়ে স্টিকার আছে</option>
+        <option value="unknown">রাউটার কোথায়/কী জানি না</option>
+        <option value="no">না, স্টিকার নেই বা মুছে গেছে</option>
+      </select>
+    </label>
+    <label class="field">
+      <span class="lbl">৩. রাউটারের অ্যাডমিন পাসওয়ার্ড মনে আছে?</span>
+      <select id="a3">
+        <option value="yes">হ্যাঁ, admin প্যানেলে ঢুকতে পারি</option>
+        <option value="try">চেষ্টা করিনি / মনে নেই</option>
+        <option value="no">না, একদমই মনে নেই</option>
+      </select>
+    </label>
+    <button class="btn block" id="go">আমার পথ দেখাও</button>
+  </section>
+
+  <section class="card hidden" id="result"></section>
+
+  <section class="card">
+    <h2>মনে রাখবেন</h2>
+    <div class="note danger">কারও অনুমতি ছাড়া অন্য কারও ওয়াইফাইয়ে ঢোকা বাংলাদেশের সাইবার সিকিউরিটি অ্যাক্ট ২০১৮-এর আওতায় শাস্তিযোগ্য। এই গাইডগুলো শুধু নিজের বা আপনার পরিবারের নেটওয়ার্কের জন্য।</div>
+  </section>
+
+  <footer class="footer"><p>উত্তরগুলো কোথাও সেভ হয় না।</p></footer>
+</main>
+
+<div id="installBar">
+  <div class="txt"><b>হোম স্ক্রিনে যোগ করুন</b>ইন্টারনেট ছাড়াও অ্যাপটা খুলবে</div>
+  <button class="btn sm subtle" data-install>ইনস্টল</button>
+  <button class="btn sm ghost" data-dismiss aria-label="বন্ধ">✕</button>
+</div>
+
+<script src="./js/common.js"></script>
+<script>
+(function () {
+  document.getElementById('go').addEventListener('click', () => {
+    const a1 = document.getElementById('a1').value;
+    const a2 = document.getElementById('a2').value;
+    const a3 = document.getElementById('a3').value;
+
+    let path = [];
+
+    if (a1 === 'current') {
+      path = [
+        { t: 'Settings → Wi-Fi → Share / QR', h: 'এই ফোনেই পাসওয়ার্ড সেভ আছে। Wi-Fi সেটিংসে নেটওয়ার্কে ট্যাপ করে Share/QR দেখান — পাসওয়ার্ড লেখাও থাকে।', href: 'android.html', hrefT: 'Android ধাপ' },
+        { t: 'QR স্ক্রিনশট → স্ক্যান', h: 'পাসওয়ার্ড লেখায় না দেখালে স্ক্রিনশট নিয়ে অ্যাপের স্ক্যানারে চালান।', href: 'qr.html', hrefT: 'QR স্ক্যানার' },
+        { t: 'রাউটার অ্যাডমিন', h: 'অবশ্যই সেরা উপায় — অ্যাডমিন প্যানেলের Wireless পেজে পাসওয়ার্ড দেখা যায়।', href: 'router.html', hrefT: 'রাউটার গাইড' },
+      ];
+    } else if (a1 === 'old') {
+      path = [
+        { t: 'পুরোনো ফোন এখনো আছে?', h: 'থাকলে সেটাতে Wi-Fi → Share/QR দেখিয়ে অ্যাপের স্ক্যানার দিয়ে পড়ুন — সবচেয়ে সহজ।', href: 'qr.html', hrefT: 'QR স্ক্যানার' },
+        { t: 'Google অ্যাকাউন্টের Wi-Fi সিঙ্ক', h: 'পুরোনো Android ফোনে Google-এ সিঙ্ক চালু থাকলে নতুন ফোনে কানেক্ট করার সময় আগের নেটওয়ার্কের পাসওয়ার্ড নিজে থেকেই আসতে পারে (একই Google অ্যাকাউন্ট হলে)।' },
+        { t: 'রাউটারের অ্যাডমিন', h: 'a3-এর উত্তর অনুযায়ী অ্যাডমিনে ঢুকে পাসওয়ার্ড দেখা বা বদলানো।', href: 'router.html', hrefT: 'রাউটার গাইড' },
+      ];
+    } else if (a1 === 'new') {
+      path = [
+        { t: 'রাউটার স্টিকারের QR স্ক্যান', h: 'নতুন ফোনে ক্যামেরা দিয়ে স্টিকারের QR দেখালেই কানেক্টের অপশন আসতে পারে।', href: 'qr.html', hrefT: 'স্ক্যানার' },
+        { t: 'QR শেয়ার করে নিন', h: 'যে ডিভাইসে ইতিমধ্যে যুক্ত আছে, সেখানে Share QR দেখান — নতুন ফোন স্ক্যান করলেই যুক্ত হবে, পাসওয়ার্ড টাইপ ছাড়াই।', href: 'qr.html', hrefT: 'QR' },
+      ];
+    } else {
+      path = [
+        { t: 'স্টিকারের QR/পাসওয়ার্ড', h: a2 === 'yes' ? 'রাউটারের গায়ের স্টিকারে WiFi Password/Key লেখা থাকে — QR থাকলে স্ক্যান করুন, না থাকলে পাসওয়ার্ডটা পড়ুন।' : 'স্টিকার না থাকলে রাউটারের মডেল জেনে ডিফল্ট পাসওয়ার্ড তালিকায় দেখুন।', href: a2 === 'yes' ? 'qr.html' : 'defaults.html', hrefT: a2 === 'yes' ? 'QR স্ক্যানার' : 'ডিফল্ট তালিকা' },
+        { t: 'অ্যাডমিনে ঢোকার চেষ্টা', h: 'ব্রাউজারে 192.168.0.1 / 192.168.1.1 খুলে admin/admin দিয়ে চেষ্টা করুন (নিজের রাউটারে)।', href: 'router.html', hrefT: 'রাউটার গাইড' },
+        { t: a3 === 'no' ? 'শেষ উপায়: রিসেট' : 'এডভান্সড: ISP-কে ফোন', h: a3 === 'no' ? 'অ্যাডমিন পাসওয়ার্ডও না মিললে রাউটার রিসেট — তবে ISP সেটিংস আগে জোগাড় করুন।' : 'ISP-র দেওয়া ONU হলে ওরা রিমোটে পাসওয়ার্ড রিসেট/জানিয়ে দিতে পারে।', href: 'reset.html', hrefT: 'রিসেট গাইড' },
+      ];
+    }
+
+    // স্টিকার আছে কিন্তু অ্যাডমিন জানা নেই — রিসেটের আগে সতর্কতা
+    const extra = (a3 === 'no' && a1 === 'none')
+      ? '<div class="note warn" style="margin-top:10px">রিসেটের আগে অবশ্যই ISP-র PPPoE/লগইন তথ্য জোগাড় করুন, নাহলে ইন্টারনেট ফিরিয়ে আনতে সমস্যা হবে।</div>'
+      : '';
+
+    const box = document.getElementById('result');
+    box.classList.remove('hidden');
+    box.innerHTML = `
+      <h2>আপনার জন্য পথ</h2>
+      <ul class="steps">
+        ${path.map((p) => `<li><b>${APP.esc(p.t)}</b><p>${APP.esc(p.h)}</p>
+          ${p.href ? `<p style="margin-top:4px"><a href="./${p.href}">${APP.esc(p.hrefT)} →</a></p>` : ''}</li>`).join('')}
+      </ul>
+      ${extra}
+      <div class="btn-row" style="margin-top:12px">
+        <a class="btn subtle" href="./vault.html">পেয়ে গেলে নোটবুকে রাখুন</a>
+      </div>
+    `;
+    box.scrollIntoView({ behavior: 'smooth' });
+    APP.store.markSeen('start');
+  });
+
+  APP.boot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "id": "nibbl-wifi-recovery",
+  "name": "নেটওয়ার্ক নিবল — নিজের ওয়াইফাই পাসওয়ার্ড",
+  "short_name": "নিবল",
+  "description": "নিজের রাউটারের ওয়াইফাই পাসওয়ার্ড ফিরে পাওয়ার বাংলা ধাপে ধাপে গাইড, QR স্ক্যানার ও পাসওয়ার্ড নোটবুক — সব ডেটা শুধু আপনার ফোনেই থাকে।",
+  "lang": "bn",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "QR থেকে পাসওয়ার্ড পড়ুন", "short_name": "QR স্ক্যান", "url": "./qr.html" },
+    { "name": "পাসওয়ার্ড জাতীয় গোপনীয়তা", "short_name": "ডায়াগনোসিস", "url": "./diagnose.html" },
+    { "name": "রাউটার লগইন", "short_name": "লগইন", "url": "./router.html" }
+  ]
+}

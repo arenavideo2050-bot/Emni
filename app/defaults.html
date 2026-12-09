@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ডিফল্ট পাসওয়ার্ড তালিকা — নিবল</title>
+<meta name="theme-color" content="#0b1220" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" href="./icons/icon-192.png" />
+<link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="./index.html"><span class="dot-logo" aria-hidden="true"></span>নিবল</a>
+  <span class="spacer"></span>
+  <span class="net-pill" data-net-pill>…</span>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>রাউটারের<br /><span class="grad">ডিফল্ট পাসওয়ার্ড</span></h1>
+    <p>যদি কেউ কখনো পাসওয়ার্ড বদল না করে থাকে, তাহলে রাউটার এখনো কারখানার পাসওয়ার্ডেই চলছে। নিচে খুঁজে নিন — সাথে স্টিকারের নিয়মগুলোও দেওয়া আছে।</p>
+  </section>
+
+  <section class="card">
+    <label class="field">
+      <span class="lbl">ব্র্যান্ড বা মডেল লিখুন</span>
+      <input type="search" id="q" placeholder="যেমন: TP-Link, ZTE, Archer C6, Huawei…" autocomplete="off" />
+    </label>
+    <div class="chips" id="brandChips"></div>
+  </section>
+
+  <section class="card">
+    <div class="muted" id="count"></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ব্র্যান্ড / মডেল</th><th>লগইন</th><th>ডিফল্ট পাসওয়ার্ড</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin-top:10px">লগইন পাসওয়ার্ড = রাউটারের অ্যাডমিন প্যানেলে ঢোকার পাসওয়ার্ড। ওয়াইফাই পাসওয়ার্ড সাধারণত স্টিকারে আলাদা করে লেখা থাকে।</p>
+  </section>
+
+  <section class="card">
+    <h2>স্টিকার না থাকলে পাসওয়ার্ড অনুমান</h2>
+    <p>অনেক প্রোভাইডার ও নির্মাতা নির্দিষ্ট নিয়মে পাসওয়ার্ড বসায়। স্টিকারের লেখাটা না পড়তে পারলে নিচের নিয়মগুলো নিয়ে চেষ্টা করা যায় (শুধু নিজের রাউটারে):</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>নির্মাতা</th><th>নিয়ম</th></tr></thead>
+        <tbody>
+          <tr><td>TP-Link (কিছু মডেল)</td><td>WPA-এর জন্য স্টিকারের PIN বা ৮-ডিজিট নম্বর</td></tr>
+          <tr><td>Tenda</td><td>কিছু মডেলে পাসওয়ার্ড = নেটওয়ার্কের নাম (SSID)</td></tr>
+          <tr><td>Huawei (কিছু ONT)</td><td>স্টিকারে WiFi Key / WLAN Key হিসেবে ছাপা</td></tr>
+          <tr><td>ZTE ONT</td><td>স্টিকারে "WLAN Password" বা "Wi-Fi Key"</td></tr>
+          <tr><td>MikroTik</td><td>ইউজার admin, পাসওয়ার্ড ফাঁকা</td></tr>
+          <tr><td>Xiaomi</td><td>প্রথম সেটআপে নিজেই পাসওয়ার্ড দিতে হয়, ডিফল্ট থাকে না</td></tr>
+          <tr><td>ISP-দেওয়া ONU</td><td>স্টিকারে ISP-র নিজের লেবেল — Wi-Fi name/key দুটোই থাকে</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note warn"><b>পাসওয়ার্ড বদলে ফেলুন।</b> ডিফল্ট পাসওয়ার্ড দিয়ে চলা মানে আপনার ওয়াইফাই মোটামুটি খোলা — প্রতিবেশীও জানে। <a href="./strength.html">নতুন শক্ত পাসওয়ার্ড বানান</a>।</div>
+  </section>
+
+  <footer class="footer">
+    <p>তালিকাটা সাধারণ তথ্যের জন্য, সব মডেলের সব ফার্মওয়্যার কভার করে না। আপনার রাউটারের নিচের স্টিকারই সবচেয়ে নির্ভরযোগ্য সূত্র।</p>
+  </footer>
+</main>
+
+<div id="installBar">
+  <div class="txt"><b>হোম স্ক্রিনে যোগ করুন</b>ইন্টারনেট ছাড়াও অ্যাপটা খুলবে</div>
+  <button class="btn sm subtle" data-install>ইনস্টল</button>
+  <button class="btn sm ghost" data-dismiss aria-label="বন্ধ">✕</button>
+</div>
+
+<script src="./js/common.js"></script>
+<script>
+(function () {
+  const data = [
+    { b: 'TP-Link', m: 'Archer C20 / C50 / C60 / C6', u: 'admin', p: 'admin (নতুনে সেটআপে নিজে সেট)' },
+    { b: 'TP-Link', m: 'TL-WR740N / WR841N / WR940N', u: 'admin', p: 'admin' },
+    { b: 'TP-Link', m: 'TL-WR845N / WR850N', u: 'admin', p: 'admin' },
+    { b: 'TP-Link', m: 'Deco (Mesh)', u: '—', p: 'অ্যাপের মাধ্যমে সেট' },
+    { b: 'D-Link', m: 'DIR-615 / DIR-816 / DIR-825', u: 'admin', p: 'admin' },
+    { b: 'D-Link', m: 'DSL-2750U', u: 'admin', p: 'admin' },
+    { b: 'Tenda', m: 'F3 / F6 / W311R / AC6', u: '—', p: 'স্টিকারের Wi-Fi Password' },
+    { b: 'Netis', m: 'WF2419 / WF2409', u: 'admin', p: 'admin' },
+    { b: 'Mercusys', m: 'MW300R / MW301R / AC10', u: 'admin', p: 'admin' },
+    { b: 'TotoLink', m: 'N150RT / N300RT', u: 'admin', p: 'admin' },
+    { b: 'Cudy', m: 'WR100 / WR300', u: 'admin', p: 'admin' },
+    { b: 'Netgear', m: 'WGR614 / R6120', u: 'admin', p: 'password' },
+    { b: 'Asus', m: 'RT-N12 / RT-AC58U', u: 'admin', p: 'admin' },
+    { b: 'Linksys', m: 'E1200 / E2500', u: 'admin', p: 'admin' },
+    { b: 'Zyxel', m: 'NBG-418N / কয়েকটি ONU', u: 'admin', p: '1234' },
+    { b: 'Huawei', m: 'HG8245H / HG8546M / ONU', u: 'admin', p: 'স্টিকারের WiFi Key / admin' },
+    { b: 'Huawei', m: 'EchoLife / AN5506', u: 'admin', p: 'admin / স্টিকারে' },
+    { b: 'ZTE', m: 'F609 / F660 / F670 ONT', u: 'admin', p: 'স্টিকারের WLAN Password' },
+    { b: 'Syrotech', m: 'ONU / GPON', u: 'admin', p: 'admin / স্টিকারে' },
+    { b: 'VSOL', m: 'V2801 / ONU', u: 'admin', p: 'admin / স্টিকারে' },
+    { b: 'Fiberhome', m: 'AN5506 / HG6543', u: 'admin', p: 'স্টিকারে' },
+    { b: 'MikroTik', m: 'hAP lite / hEX', u: 'admin', p: '(ফাঁকা)' },
+    { b: 'Xiaomi', m: 'Mi Router 3 / 4A / AX3000', u: '—', p: 'সেটআপে নিজে সেট' },
+  ];
+
+  const rowsEl = document.getElementById('rows');
+  const q = document.getElementById('q');
+  const count = document.getElementById('count');
+  const chips = document.getElementById('brandChips');
+
+  const brands = [...new Set(data.map((d) => d.b))];
+  chips.innerHTML = brands.map((b) => `<button class="chip" data-b="${APP.esc(b)}">${APP.esc(b)}</button>`).join('');
+
+  function render(filter) {
+    const f = (filter || '').trim().toLowerCase();
+    const list = f ? data.filter((d) => (d.b + ' ' + d.m + ' ' + d.p).toLowerCase().includes(f)) : data;
+    rowsEl.innerHTML = list.length
+      ? list.map((d) => `<tr><td><b>${APP.esc(d.b)}</b><br /><span class="muted">${APP.esc(d.m)}</span></td><td>${APP.esc(d.u)}</td><td>${APP.esc(d.p)}</td></tr>`).join('')
+      : '<tr><td colspan="3" class="muted">কিছু পাওয়া যায়নি — স্টিকারের দিকেই তাকান</td></tr>';
+    count.textContent = list.length + 'টি মডেল দেখানো হচ্ছে';
+  }
+
+  q.addEventListener('input', () => render(q.value));
+  chips.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-b]');
+    if (!b) return;
+    q.value = b.dataset.b;
+    render(q.value);
+    q.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  render('');
+  APP.boot();
+})();
+</script>
+</body>
+</html>

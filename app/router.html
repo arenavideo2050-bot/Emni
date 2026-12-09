@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>রাউটার লগইন — নিবল</title>
+<meta name="theme-color" content="#0b1220" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" href="./icons/icon-192.png" />
+<link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="./index.html"><span class="dot-logo" aria-hidden="true"></span>নিবল</a>
+  <span class="spacer"></span>
+  <span class="net-pill" data-net-pill>…</span>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>রাউটারে লগইন করে<br /><span class="grad">পাসওয়ার্ড দেখুন</span></h1>
+    <p>রাউটারের অ্যাডমিন পেজে নিজের টাইপ-করা পাসওয়ার্ড দেখতে ফোনের ব্রাউজারে <b>পারমিশন</b> লাগে না — শুধু IP অ্যাড্রেস আর রাউটারের লগইন জানলেই হয়।</p>
+  </section>
+
+  <section class="card">
+    <h2>১. রাউটারের ঠিকানা</h2>
+    <p>নিচের তালিকা থেকে আপনার রাউটারের ব্র্যান্ড বেছে নিন, ঠিকানা নিজে থেকেই বসে যাবে। না জানলে ২-৩টা সাধারণ ঠিকানা চালিয়ে দেখুন।</p>
+    <label class="field">
+      <span class="lbl">রাউটারের ব্র্যান্ড (ঐচ্ছিক)</span>
+      <select id="brand">
+        <option value="">— ব্র্যান্ড বেছে নিন —</option>
+      </select>
+    </label>
+    <label class="field">
+      <span class="lbl">গেটওয়ে / অ্যাডমিন ঠিকানা</span>
+      <div class="field-row">
+        <input type="text" id="gw" inputmode="url" autocomplete="off" spellcheck="false" value="192.168.1.1" aria-label="রাউটারের IP ঠিকানা" />
+        <button class="btn sm ghost" id="openBtn">খুলুন</button>
+      </div>
+    </label>
+    <div class="note info">
+      <b>মোবাইল ডেটা বন্ধ করুন।</b> রাউটারে ঢুকতে ফোনটা অবশ্যই সেই ওয়াইফাইতে কানেক্ট থাকতে হবে। তারপর ব্রাউজার নতুন ট্যাবে খুলবে — সেখানে লগইন করুন, <b>Wireless / WLAN / Wi-Fi Settings</b> পেজে গেলেই পাসওয়ার্ডটা দেখা যাবে।
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>২. লগইন পাসওয়ার্ড</h2>
+    <p>“admin / admin”, “admin / password” — এই দুটোই বেশিরভাগ রাউটারের ফ্যাক্টরি লগইন। না মিললে রাউটারের নিচের স্টিকারে দেখুন।</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ব্র্যান্ড</th><th>ঠিকানা</th><th>লগইন / পাসওয়ার্ড</th></tr></thead>
+        <tbody id="loginTable"></tbody>
+      </table>
+    </div>
+    <div class="spacer-y"></div>
+    <div class="note warn">
+      রাউটারের লগইনও যদি ভুলে গিয়ে থাকেন, তাহলে রাউটার <b>রিসেট</b> করা ছাড়া উপায় নেই — <a href="./reset.html">রিসেট গাইড</a> দেখুন। রিসেট করলে ইন্টারনেট প্রোভাইডারের (ISP) সেটিংসও মুছে যায়, তাই আগে ISP-কে ফোন করুন।
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>৩. অ্যাডমিন পেজে পাসওয়ার্ড কোথায়?</h2>
+    <ul class="steps">
+      <li><b>লগইনের পর Wireless / WLAN / Wi-Fi মেনুতে যান</b><p>পাসওয়ার্ড ফিল্ডে সাধারণত ডট (••••) দেখায়। ফিল্ডের ডানে চোখের আইকন থাকলে চাপুন, নাহলে ফিল্ডে ক্লিক করে Ctrl+A → দেখুন; কোনোটাই না হলে পাসওয়ার্ড বদলে নতুন একটা দিন।</p></li>
+      <li><b>Chrome-এর "Save password" দিয়ে</b><p>লগইনের সময় Chrome "Save password?" জিজ্ঞেস করলে সেভ দিন। পরে Chrome সেটিংস → পাসওয়ার্ড ম্যানেজার → এই সাইট → চোখের আইকনে আসল পাসওয়ার্ড দেখা যাবে।</p></li>
+      <li><b>WPS-এর PIN নয়, নাম্বার আলাদা</b><p>স্টিকারে ৮ সংখ্যার PIN-টা WPS-এর, ওটা সাধারণত ওয়াইফাই পাসওয়ার্ড নয় — তবে পুরোনো রাউটারে দুটো একই থাকতে পারে।</p></li>
+    </ul>
+  </section>
+
+  <section class="card tight">
+    <h2>সাধারণ ঠিকানা</h2>
+    <div class="rows" id="gwRows"></div>
+  </section>
+
+  <footer class="footer">
+    <p>টিপস: রাউটারের ভাষা ইংরেজি না বুঝলে Chrome-এ পেজটা খুলে <b>Translate</b> দিয়ে বাংলায় নিয়ে নিন।</p>
+  </footer>
+</main>
+
+<div id="installBar">
+  <div class="txt"><b>হোম স্ক্রিনে যোগ করুন</b>ইন্টারনেট ছাড়াও অ্যাপটা খুলবে</div>
+  <button class="btn sm subtle" data-install>ইনস্টল</button>
+  <button class="btn sm ghost" data-dismiss aria-label="বন্ধ">✕</button>
+</div>
+
+<script src="./js/common.js"></script>
+<script>
+(function () {
+  // ছোট ব্র্যান্ড ডেটা: ঠিকানা + ডিফল্ট লগইন
+  const brands = [
+    { n: 'TP-Link', ip: '192.168.0.1', u: 'admin', p: 'admin' },
+    { n: 'TP-Link (নতুন Archer)', ip: '192.168.1.1', u: 'admin', p: 'স্টিকারে' },
+    { n: 'D-Link', ip: '192.168.0.1', u: 'admin', p: 'admin' },
+    { n: 'Tenda', ip: '192.168.0.1', u: '—', p: 'স্টিকারে' },
+    { n: 'Mercusys', ip: '192.168.1.1', u: 'admin', p: 'admin' },
+    { n: 'Netis', ip: '192.168.1.1', u: 'admin', p: 'admin' },
+    { n: 'Huawei ONU/রাউটার', ip: '192.168.100.1', u: 'admin', p: 'admin / স্টিকারে' },
+    { n: 'ZTE ONU', ip: '192.168.1.1', u: 'admin', p: 'admin / স্টিকারে' },
+    { n: 'Xiaomi Mi Router', ip: '192.168.31.1', u: '—', p: 'অ্যাপে সেট' },
+    { n: 'Asus', ip: '192.168.1.1', u: 'admin', p: 'admin' },
+    { n: 'Netgear', ip: '192.168.1.1', u: 'admin', p: 'password' },
+    { n: 'Linksys', ip: '192.168.1.1', u: '—', p: 'admin' },
+    { n: 'TotoLink', ip: '192.168.0.1', u: 'admin', p: 'admin' },
+    { n: 'Cudy', ip: '192.168.10.1', u: 'admin', p: 'admin' },
+    { n: 'Zyxel', ip: '192.168.1.1', u: 'admin', p: '1234 / স্টিকারে' },
+    { n: 'MikroTik', ip: '192.168.88.1', u: 'admin', p: 'খালি' },
+    { n: 'Syrotech / VSOL ONU', ip: '192.168.1.1', u: 'admin', p: 'admin / স্টিকারে' },
+  ];
+
+  const sel = document.getElementById('brand');
+  const gw = document.getElementById('gw');
+  brands.forEach((b, i) => {
+    const o = document.createElement('option');
+    o.value = String(i);
+    o.textContent = b.n + ' — ' + b.ip;
+    sel.appendChild(o);
+  });
+
+  sel.addEventListener('change', () => {
+    const b = brands[Number(sel.value)];
+    if (b) { gw.value = b.ip; highlight(b.ip); }
+  });
+
+  document.getElementById('openBtn').addEventListener('click', () => {
+    const v = gw.value.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    if (!/^[a-z0-9.\-]+(:\d+)?$/i.test(v)) { APP.toast('ঠিকানাটা ঠিক নেই'); return; }
+    window.open('http://' + v, '_blank', 'noopener');
+    APP.store.markSeen('router');
+  });
+  gw.addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('openBtn').click(); });
+
+  // টেবিল
+  const tbody = document.getElementById('loginTable');
+  tbody.innerHTML = brands.map((b) =>
+    `<tr><td>${APP.esc(b.n)}</td><td class="mono">${APP.esc(b.ip)}</td><td>${APP.esc(b.u)} / ${APP.esc(b.p)}</td></tr>`
+  ).join('');
+
+  // ঠিকানা রো
+  const rows = document.getElementById('gwRows');
+  rows.innerHTML = APP.routerLoginHint().map((h) =>
+    `<a class="row" href="#" data-ip="${APP.esc(h.ip)}">
+      <span class="ico" aria-hidden="true">🌐</span>
+      <span class="txt"><b class="mono">${APP.esc(h.ip)}</b><small>${APP.esc(h.who)}</small></span>
+      <span class="chev" aria-hidden="true">›</span>
+    </a>`
+  ).join('');
+
+  rows.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-ip]');
+    if (!a) return;
+    e.preventDefault();
+    gw.value = a.dataset.ip;
+    highlight(a.dataset.ip);
+    window.open('http://' + a.dataset.ip, '_blank', 'noopener');
+  });
+
+  function highlight(ip) {
+    rows.querySelectorAll('[data-ip]').forEach((el) => {
+      el.style.borderColor = el.dataset.ip === ip ? 'var(--brand)' : '';
+    });
+  }
+
+  APP.boot();
+})();
+</script>
+</body>
+</html>

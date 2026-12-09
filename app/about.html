@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>অ্যাপ সম্পর্কে — নিবল</title>
+<meta name="theme-color" content="#0b1220" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" href="./icons/icon-192.png" />
+<link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="./index.html"><span class="dot-logo" aria-hidden="true"></span>নিবল</a>
+  <span class="spacer"></span>
+  <span class="net-pill" data-net-pill>…</span>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>নিবল<br /><span class="grad">কী করে, কী করে না</span></h1>
+    <p>স্পষ্ট করে বলে রাখা ভালো — কী প্রত্যাশা করা উচিত আর কী নয়।</p>
+  </section>
+
+  <section class="card">
+    <h2>যা করে</h2>
+    <ul class="steps">
+      <li><b>নিজের ওয়াইফাই পাসওয়ার্ড ফেরানোর রাস্তা দেখায়</b><p>ফোনের সেভ করা পাসওয়ার্ড, QR কোড, রাউটার অ্যাডমিন পেজ, ডিফল্ট পাসওয়ার্ড, শেষ উপায় হিসেবে রিসেট।</p></li>
+      <li><b>QR থেকে পাসওয়ার্ড পড়ে</b><p>ক্যামেরা বা স্ক্রিনশট থেকে WIFI: ফরম্যাটের QR পড়ে নেটওয়ার্কের নাম ও পাসওয়ার্ড আলাদা করে দেখায়। প্রসেসিং পুরোটাই ডিভাইসে।</p></li>
+      <li><b>নিজের ওয়াইফাইয়ের QR বানায়</b><p>গেস্টকে পাসওয়ার্ড না বলেই কানেক্ট করানোর জন্য।</p></li>
+      <li><b>নিজের নেটওয়ার্কের নিরাপত্তা যাচাই করে</b><p>চেকলিস্ট-ভিত্তিক স্কোর, পাসওয়ার্ড শক্তি ও শক্ত পাসওয়ার্ড জেনারেটর।</p></li>
+      <li><b>নিজের পাসওয়ার্ড নোটবুক রাখে</b><p>শুধু এই ডিভাইসের ব্রাউজার স্টোরেজে — এক্সপোর্ট/ইমপোর্ট ব্যাকআপ সহ।</p></li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>যা করে না</h2>
+    <div class="note danger">
+      <ul style="margin:0;padding-left:18px">
+        <li>কোনো পাসওয়ার্ড ভাঙে না বা অনুমান করে না।</li>
+        <li>ওয়াইফাই প্যাকেট আটকায়/স্নিফ করে না, হ্যান্ডশেক ক্যাপচার করে না।</li>
+        <li>অন্যের নেটওয়ার্কে ঢোকার কোনো উপায় দেয় না।</li>
+        <li>আপনার ডেটা কোনো সার্ভারে পাঠায় না — কোনো অ্যানালিটিক্স, ট্র্যাকিং বা অ্যাকাউন্ট নেই।</li>
+      </ul>
+    </div>
+    <p>এই সীমাগুলো সচেতন সিদ্ধান্ত — অন্যের নেটওয়ার্কে অনধিকার প্রবেশ বাংলাদেশের সাইবার সিকিউরিটি অ্যাক্ট ২০১৮ (ধারা ৩৫–৩৬ প্রযোজ্য হতে পারে) অনুযায়ী শাস্তিযোগ্য।</p>
+  </section>
+
+  <section class="card">
+    <h2>প্রাইভেসি</h2>
+    <dl class="kv">
+      <dt>সেভ করা পাসওয়ার্ড</dt><dd>শুধু ব্রাউজার localStorage</dd>
+      <dt>স্ক্যান করা ছবি</dt><dd>কোনো আপলোড নেই</dd>
+      <dt>Third-party স্ক্রিপ্ট</dt><dd>শুধু jsQR ও qrcode-generator (বান্ডল করা)</dd>
+      <dt>সার্ভার</dt><dd>শুধু স্ট্যাটিক ফাইল</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>ডেটা মুছতে হলে</h2>
+    <p>ব্রাউজারের সেটিংস → সাইট ডেটা → এই সাইটের ডেটা মুছুন। অথবা অ্যাপের <a href="./vault.html">নোটবুকের</a> “সব মুছুন” বাটন।</p>
+  </section>
+
+  <footer class="footer"><p>MIT লাইসেন্স। কোনো ওয়ারেন্টি নেই — গুরুত্বপূর্ণ সেটিং বদলানোর আগে ফলো-আপের ছবি তুলে রাখুন।</p></footer>
+</main>
+
+<script src="./js/common.js"></script>
+<script>APP.boot();</script>
+</body>
+</html>

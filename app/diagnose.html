@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>নেটওয়ার্ক যাচাই — নিবল</title>
+<meta name="theme-color" content="#0b1220" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" href="./icons/icon-192.png" />
+<link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="./index.html"><span class="dot-logo" aria-hidden="true"></span>নিবল</a>
+  <span class="spacer"></span>
+  <span class="net-pill" data-net-pill>…</span>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>আপনার নেটওয়ার্ক<br /><span class="grad">কতটা নিরাপদ?</span></h1>
+    <p>নিচের প্রশ্নগুলোর উত্তর দিন। অ্যাপ একটা স্কোর দেবে আর ঠিক কোন জিনিসটা আগে ঠিক করা দরকার তা বলে দেবে — সব হিসাব আপনার ফোনেই।</p>
+  </section>
+
+  <section class="card">
+    <label class="field">
+      <span class="lbl">১. আপনার ওয়াইফাইয়ের নিরাপত্তার ধরন</span>
+      <select id="q1">
+        <option value="3">WPA3 / WPA2 (রাউটারের সেটিংয়ে WPA2-Personal বা WPA3)</option>
+        <option value="2">WPA (পুরোনো কিন্তু এখনো ব্যবহৃত)</option>
+        <option value="0">WEP / খোলা নেটওয়ার্ক / জানি না</option>
+      </select>
+    </label>
+    <label class="field">
+      <span class="lbl">২. পাসওয়ার্ডটা কি এখনো কারখানার ডিফল্ট?</span>
+      <select id="q2">
+        <option value="3">না, নিজের একটা শক্ত পাসওয়ার্ড দিয়েছি</option>
+        <option value="1">মনে নেই — কখনো বদলানো হয়েছে কি না জানি না</option>
+        <option value="0">হ্যাঁ, স্টিকারের পাসওয়ার্ডই ব্যবহার করছি</option>
+      </select>
+    </label>
+    <label class="field">
+      <span class="lbl">৩. WPS (রাউটারে "WPS" বাটন/PIN) চালু আছে?</span>
+      <select id="q3">
+        <option value="2">বন্ধ করা আছে / এই ফিচার নেই</option>
+        <option value="0">চালু আছে / জানি না</option>
+      </select>
+    </label>
+    <label class="field">
+      <span class="lbl">৪. রাউটারের ফার্মওয়্যার/সফটওয়্যার আপডেট করা?</span>
+      <select id="q4">
+        <option value="2">হ্যাঁ / সম্প্রতি আপডেট করেছি</option>
+        <option value="1">জানি না</option>
+        <option value="0">না, কখনো আপডেট করিনি</option>
+      </select>
+    </label>
+    <label class="field">
+      <span class="lbl">৫. অচেনা ডিভাইস কানেক্ট আছে কি?</span>
+      <select id="q5">
+        <option value="2">না, সব ডিভাইস চিনি</option>
+        <option value="1">জানি না / দেখা হয়নি</option>
+        <option value="0">হ্যাঁ, অচেনা কিছু দেখেছি</option>
+      </select>
+    </label>
+    <button class="btn block" id="run">স্কোর দেখুন</button>
+  </section>
+
+  <section class="card hidden" id="out"></section>
+
+  <section class="card">
+    <h2>অচেনা ডিভাইস দেখবেন কীভাবে?</h2>
+    <ul class="steps">
+      <li><b>রাউটারের ডিভাইস লিস্ট</b><p>অ্যাডমিন প্যানেলে <b>DHCP Client List</b> বা <b>Connected Devices</b> মেনুতে সব ডিভাইসের নাম ও MAC দেখায়।</p></li>
+      <li><b>মোবাইল অ্যাপ</b><p>TP-Link Tether, Tenda, Huawei AI Life — ব্র্যান্ডের অ্যাপে ডিভাইস লিস্ট সহজে দেখা যায়।</p></li>
+      <li><b>অচেনা পেলে</b><p>পাসওয়ার্ড বদলে দিন (WPA2/WPA3), তারপর ওই ডিভাইস ব্লক করুন ও রাউটার রিস্টার্ট দিন।</p></li>
+    </ul>
+  </section>
+
+  <footer class="footer">
+    <p>এই স্কোর একটা সরল চেকলিস্ট-ভিত্তিক অনুমান, পেশাদার পেনিট্রেশন টেস্ট নয়।</p>
+  </footer>
+</main>
+
+<div id="installBar">
+  <div class="txt"><b>হোম স্ক্রিনে যোগ করুন</b>ইন্টারনেট ছাড়াও অ্যাপটা খুলবে</div>
+  <button class="btn sm subtle" data-install>ইনস্টল</button>
+  <button class="btn sm ghost" data-dismiss aria-label="বন্ধ">✕</button>
+</div>
+
+<script src="./js/common.js"></script>
+<script>
+(function () {
+  const ids = ['q1', 'q2', 'q3', 'q4', 'q5'];
+  document.getElementById('run').addEventListener('click', () => {
+    const vals = ids.map((id) => Number(document.getElementById(id).value));
+    const gained = vals.reduce((a, b) => a + b, 0);
+    const max = 12;
+    const pct = Math.round((gained / max) * 100);
+    const verdict = pct >= 85 ? ['দুর্দান্ত', 'var(--ok)'] : pct >= 60 ? ['মোটামুটি ভালো', 'var(--warn)'] : pct >= 35 ? ['ঝুঁকিপূর্ণ', '#ff9f6b'] : ['খুব ঝুঁকিপূর্ণ', 'var(--danger)'];
+
+    const fixes = [];
+    if (vals[0] < 3) fixes.push({ t: 'নিরাপত্তা WPA2/WPA3 করুন', h: 'রাউটার অ্যাডমিন → Wireless Security → WPA2-Personal (AES) বেছে নিন। WEP/ওপেন একেবারেই ব্যবহার করবেন না।', href: 'router.html', hrefT: 'রাউটার গাইড' });
+    if (vals[1] < 3) fixes.push({ t: 'নতুন শক্ত পাসওয়ার্ড দিন', h: 'ডিফল্ট পাসওয়ার্ড সবাই জানে। ১৪+ অক্ষরের আলাদা পাসওয়ার্ড বানান।', href: 'strength.html', hrefT: 'জেনারেটর' });
+    if (vals[2] < 2) fixes.push({ t: 'WPS বন্ধ করুন', h: 'WPS-এর PIN অনুমান করা সহজ। অ্যাডমিন → Wireless → WPS → Disable।' });
+    if (vals[3] < 2) fixes.push({ t: 'ফার্মওয়্যার আপডেট করুন', h: 'রাউটারের অ্যাডমিনে Firmware Upgrade মেনু খুঁজুন, বা নির্মাতার সাইট থেকে মডেল অনুযায়ী ফাইল নামিয়ে আপডেট দিন।' });
+    if (vals[4] < 2) fixes.push({ t: 'কানেক্টেড ডিভাইস চেক করুন', h: 'DHCP Client List-এ অচেনা কিছু থাকলে পাসওয়ার্ড বদলিয়ে ডিভাইসটা ব্লক করুন।' });
+
+    const out = document.getElementById('out');
+    out.classList.remove('hidden');
+    out.innerHTML = `
+      <h2 style="margin-bottom:4px">আপনার স্কোর</h2>
+      <div style="display:flex;align-items:baseline;gap:10px;margin:6px 0 12px">
+        <span style="font-size:42px;font-weight:700;color:${verdict[1]}">${pct}</span>
+        <span class="muted">/ ১০০ · <b style="color:${verdict[1]}">${verdict[0]}</b></span>
+      </div>
+      <div class="meter" style="margin-bottom:16px"><i style="width:${pct}%;background:${verdict[1]}"></i></div>
+      <h3 style="margin-bottom:8px">${fixes.length ? 'এখন যা করবেন' : 'কিছু করার নেই — ভালো আছেন'}</h3>
+      <div class="rows">
+        ${fixes.map((f, i) => `<div class="row" style="align-items:flex-start">
+          <span class="ico" aria-hidden="true">${i + 1}</span>
+          <span class="txt"><b>${APP.esc(f.t)}</b><small>${APP.esc(f.h)}</small>
+          ${f.href ? `<small><a href="./${f.href}">${APP.esc(f.hrefT)} →</a></small>` : ''}</span>
+        </div>`).join('') || '<div class="note ok">WPA2/WPA3, নিজের পাসওয়ার্ড, WPS বন্ধ, আপডেটেড ফার্মওয়্যার — এটাই আদর্শ। ছয় মাসে একবার পাসওয়ার্ড বদলানো ভালো অভ্যাস।</div>'}
+      </div>
+    `;
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    APP.store.markSeen('diagnose');
+  });
+
+  APP.boot();
+})();
+</script>
+</body>
+</html>

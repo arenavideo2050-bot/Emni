@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>রাউটার রিসেট গাইড — নিবল</title>
+<meta name="theme-color" content="#0b1220" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" href="./icons/icon-192.png" />
+<link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="./index.html"><span class="dot-logo" aria-hidden="true"></span>নিবল</a>
+  <span class="spacer"></span>
+  <span class="net-pill" data-net-pill>…</span>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>রাউটার রিসেট —<br /><span class="grad">শেষ উপায়</span></h1>
+    <p>রাউটারের অ্যাডমিন পাসওয়ার্ডও ভুলে গেছেন? তাহলে ফ্যাক্টরি রিসেটই একমাত্র উপায়। কিন্তু এতে ইন্টারনেট প্রোভাইডারের (ISP) সেটিংস মুছে যাবে — তাই আগে নিচের চেকলিস্টটা পড়ুন।</p>
+  </section>
+
+  <section class="card">
+    <div class="note danger">
+      <b>রিসেট করার আগে:</b> রিসেট করলে রাউটারের সব সেটিং (ISP-র PPPoE ইউজার/পাসওয়ার্ড, Wi-Fi নাম-পাসওয়ার্ড, পোর্ট ফরওয়ার্ডিং) মুছে যায়। যদি <b>PPPoE ইউজারনেম/পাসওয়ার্ড</b> আপনার কাছে না থাকে, ইন্টারনেট ফিরিয়ে আনতে ISP-কে ফোন করতে হবে।
+    </div>
+    <label class="check" style="margin-top:12px">
+      <input type="checkbox" id="c1" />
+      <span>ISP-র দেওয়া PPPoE/লগইন তথ্য আমার কাছে আছে, অথবা ISP-কে ফোন করতে পারব।</span>
+    </label>
+    <div class="spacer-y"></div>
+    <label class="check">
+      <input type="checkbox" id="c2" />
+      <span>রাউটারের নিচের স্টিকারের ছবি তুলে রেখেছি (মডেল ও ফ্যাক্টরি পাসওয়ার্ড)।</span>
+    </label>
+    <div class="spacer-y"></div>
+    <label class="check">
+      <input type="checkbox" id="c3" />
+      <span>রাউটারটা আমার নিজের/পরিবারের — অন্যের নেটওয়ার্ক নয়।</span>
+    </label>
+    <div class="spacer-y"></div>
+    <button class="btn block" id="go" disabled>ধাপগুলো দেখান</button>
+    <div class="spacer-y"></div>
+    <a class="btn ghost block" href="./router.html">আগে লগইন পাসওয়ার্ড দিয়ে চেষ্টা করি</a>
+  </section>
+
+  <div id="steps" class="hidden">
+    <section class="card">
+      <h2>ফ্যাক্টরি রিসেটের ধাপ</h2>
+      <ul class="steps">
+        <li><b>রাউটারের ছবি তুলুন</b><p>পেছনের স্টিকার, কেবলগুলো কীভাবে লাগানো আছে — ছবি তুলে রাখুন যাতে ফেরাতে সুবিধা হয়।</p></li>
+        <li><b>রাউটার চালু থাকা অবস্থায় Reset বাটন খুঁজুন</b><p>সাধারণত পেছনে ছোট গর্তের ভেতর থাকে, লেখা "Reset" বা "RST"। পেন দিয়ে চাপতে হয়।</p></li>
+        <li><b>১০-১৫ সেকেন্ড চেপে ধরে রাখুন</b><p>সব বাতি একসাথে জ্বলে ওঠা বা নিভে যাওয়া মানে রিসেট হয়েছে। চেপে ধরা ছেড়ে দিন, রাউটার ১-২ মিনিট নিজে রিস্টার্ট হবে।</p></li>
+        <li><b>স্টিকারের Wi-Fi নামে কানেক্ট করুন</b><p>রিসেটের পরে পুরোনো নাম/পাসওয়ার্ড আর কাজ করবে না — স্টিকারের নাম/পাসওয়ার্ড ব্যবহার করুন (অনেক সময় পাসওয়ার্ড ছাড়াই খোলে)।</p></li>
+        <li><b>রাউটার অ্যাডমিনে ঢুকুন</b><p><a href="./router.html">রাউটার লগইন</a> — স্টিকারের ডিফল্ট ইউজার/পাসওয়ার্ড দিয়ে।</p></li>
+        <li><b>ISP-র সেটিংস বসান</b><p>WAN/Internet সেটিংয়ে PPPoE বেছে ISP-র ইউজারনেম-পাসওয়ার্ড দিন (অথবা ISP-কে ফোন করুন)। এরপর Wi-Fi নাম ও নতুন শক্ত পাসওয়ার্ড সেট করুন।</p></li>
+        <li><b>নতুন পাসওয়ার্ড সেভ করুন</b><p><a href="./vault.html">নোটবুকে</a> রাখুন, আর রাউটারের পেছনে ছোট্ট কাগজে লিখে লাগিয়ে দিন।</p></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>ব্র্যান্ড অনুযায়ী বাটন</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ব্র্যান্ড</th><th>Reset বাটন</th><th>চেপে রাখার সময়</th></tr></thead>
+          <tbody>
+            <tr><td>TP-Link / Mercusys</td><td>পেছনে গর্তে "Reset"</td><td>১০ সেকেন্ড</td></tr>
+            <tr><td>D-Link</td><td>পেছনে "Reset" গর্ত</td><td>১০–১৫ সেকেন্ড</td></tr>
+            <tr><td>Tenda / Netis</td><td>পেছনে/পাশে "RST"</td><td>৮–১০ সেকেন্ড</td></tr>
+            <tr><td>Huawei ONT</td><td>পেছনে "Reset" (কিছু ONT-তে ISP লক করা)</td><td>১০ সেকেন্ড</td></tr>
+            <tr><td>ZTE ONT</td><td>পেছনে "Reset"</td><td>১০ সেকেন্ড</td></tr>
+            <tr><td>Samsung / Xiaomi</td><td>নিচে/পেছনে ছোট পিন গর্ত</td><td>৫–১০ সেকেন্ড</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note warn" style="margin-top:12px">কোনো ONU/মডেমে ISP-র রিমোট ম্যানেজমেন্ট চালু থাকে — রিসেটের পর ISP আবার নিজে থেকে সেটিং বসিয়ে দিতে পারে, আবার নাও পারে। নিশ্চিত না হলে আগে ISP-কে ফোন করুন।</div>
+    </section>
+  </div>
+
+  <footer class="footer">
+    <p>রিসেট সফটওয়্যার দিয়ে "পাসওয়ার্ড ভাঙা" নয় — এটা রাউটারকে কারখানার অবস্থায় ফেরানো, যেটা মালিক হিসেবে আপনার বৈধ অধিকার।</p>
+  </footer>
+</main>
+
+<div id="installBar">
+  <div class="txt"><b>হোম স্ক্রিনে যোগ করুন</b>ইন্টারনেট ছাড়াও অ্যাপটা খুলবে</div>
+  <button class="btn sm subtle" data-install>ইনস্টল</button>
+  <button class="btn sm ghost" data-dismiss aria-label="বন্ধ">✕</button>
+</div>
+
+<script src="./js/common.js"></script>
+<script>
+(function () {
+  const boxes = ['c1', 'c2', 'c3'].map((id) => document.getElementById(id));
+  const go = document.getElementById('go');
+  function upd() { go.disabled = !boxes.every((b) => b.checked); }
+  boxes.forEach((b) => b.addEventListener('change', upd));
+  go.addEventListener('click', () => {
+    document.getElementById('steps').classList.remove('hidden');
+    APP.store.markSeen('reset');
+    document.getElementById('steps').scrollIntoView({ behavior: 'smooth' });
+  });
+  APP.boot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>QR স্ক্যান — নিবল</title>
+<meta name="theme-color" content="#0b1220" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" href="./icons/icon-192.png" />
+<link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="./index.html"><span class="dot-logo" aria-hidden="true"></span>নিবল</a>
+  <span class="spacer"></span>
+  <span class="net-pill" data-net-pill>…</span>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>QR কোড থেকে<br /><span class="grad">ওয়াইফাই পাসওয়ার্ড</span></h1>
+    <p>বন্ধুর ফোনের স্ক্রিনে দেখানো QR, রাউটারের স্টিকারের QR, বা আগের ফোনে নেওয়া স্ক্রিনশট — যেকোনোটা স্ক্যান করুন। ছবি প্রসেসিং পুরোটাই আপনার ফোনে হয়।</p>
+  </section>
+
+  <section class="card">
+    <div id="videoWrap" class="hidden">
+      <video id="video" playsinline muted></video>
+      <div class="scan-frame" aria-hidden="true"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="camBtn">📷 ক্যামেরা চালু করুন</button>
+      <button class="btn ghost" id="stopBtn" hidden>বন্ধ করুন</button>
+    </div>
+    <div class="spacer-y"></div>
+    <div class="btn-row">
+      <button class="btn subtle" id="shotBtn">🖼️ স্ক্রিনশট / ছবি থেকে পড়ুন</button>
+    </div>
+    <input type="file" id="file" accept="image/*" class="hidden" />
+    <p class="muted" style="margin-top:10px">ক্যামেরা অনুমতি না দিলে বা HTTPS না থাকলে ছবি আপলোড পথটা কাজ করবে।</p>
+  </section>
+
+  <section class="card hidden" id="result">
+    <h2 id="resTitle">ফলাফল</h2>
+    <div id="resBody"></div>
+  </section>
+
+  <section class="card tight">
+    <div class="btn-row">
+      <button class="btn ghost" id="makeBtn">🔁 QR বানান</button>
+      <button class="btn ghost" id="manualBtn">⌨️ কোড টেক্সট পেস্ট করুন</button>
+    </div>
+    <div id="manualWrap" class="hidden">
+      <div class="spacer-y"></div>
+      <label class="field">
+        <span class="lbl">QR-এর ভেতরের লেখা (WIFI: দিয়ে শুরু)</span>
+        <textarea id="manualText" placeholder="WIFI:T:WPA;S:MyWifi;P:mypassword;;" spellcheck="false"></textarea>
+      </label>
+      <button class="btn block" id="manualGo">পড়ুন</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>কোথায় QR পাবেন?</h2>
+    <ul class="steps">
+      <li><b>রাউটারের নিচে/পেছনের স্টিকারে</b><p>বেশিরভাগ নতুন রাউটারে ওয়াইফাই পাসওয়ার্ডের QR ছাপা থাকে। ফোনের ক্যামেরা দিয়ে সেটাই স্ক্যান করুন।</p></li>
+      <li><b>যে ফোনটা আগে কানেক্টেড</b><p>Wi-Fi সেটিংস → Share / QR code → স্ক্রিনশট নিন → এখানে "ছবি থেকে পড়ুন"।</p></li>
+      <li><b>বন্ধুর ফোনে</b><p>তিনি Share QR দেখালে আপনার ক্যামেরা দিয়ে স্ক্যান করুন।</p></li>
+    </ul>
+  </section>
+
+  <footer class="footer">
+    <p>স্ক্যান করা ছবি কোথাও আপলোড হয় না — সব প্রসেসিং ব্রাউজারেই (offline) হয়।</p>
+  </footer>
+</main>
+
+<div id="installBar">
+  <div class="txt"><b>হোম স্ক্রিনে যোগ করুন</b>ইন্টারনেট ছাড়াও অ্যাপটা খুলবে</div>
+  <button class="btn sm subtle" data-install>ইনস্টল</button>
+  <button class="btn sm ghost" data-dismiss aria-label="বন্ধ">✕</button>
+</div>
+
+<script src="./vendor/jsqr.js"></script>
+<script src="./vendor/qrcode.js"></script>
+<script src="./js/common.js"></script>
+<script>
+(function () {
+  const video = document.getElementById('video');
+  const videoWrap = document.getElementById('videoWrap');
+  const camBtn = document.getElementById('camBtn');
+  const stopBtn = document.getElementById('stopBtn');
+  const shotBtn = document.getElementById('shotBtn');
+  const fileInput = document.getElementById('file');
+  const result = document.getElementById('result');
+  const resTitle = document.getElementById('resTitle');
+  const resBody = document.getElementById('resBody');
+
+  let stream = null, raf = 0, detector = null;
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+  /* ---------- ফলাফল দেখানো ---------- */
+  function showRaw(text) {
+    result.classList.remove('hidden');
+    const wifi = APP.parseWifiQR(text);
+    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    if (wifi) {
+      APP.store.markSeen('qr');
+      resTitle.textContent = 'ওয়াইফাই পাসওয়ার্ড পাওয়া গেছে';
+      const typeLabel = { WPA: 'WPA/WPA2/WPA3', WEP: 'WEP (পুরোনো, অনিরাপদ)', nopass: 'ওপেন — পাসওয়ার্ড নেই' }[wifi.type] || wifi.type;
+      const pwBlock = wifi.password
+        ? `<div class="secret blurred" id="secret"><code id="pw">${APP.esc(wifi.password)}</code>
+             <button class="btn sm ghost" id="reveal">দেখান</button>
+           </div>`
+        : '<div class="note warn">এই নেটওয়ার্কে পাসওয়ার্ড নেই (ওপেন নেটওয়ার্ক)।</div>';
+      resBody.innerHTML = `
+        <dl class="kv" style="margin-bottom:12px">
+          <dt>নেটওয়ার্কের নাম (SSID)</dt><dd>${APP.esc(wifi.ssid || '—')}</dd>
+          <dt>নিরাপত্তা</dt><dd>${APP.esc(typeLabel)}</dd>
+          <dt>লুকানো নেটওয়ার্ক</dt><dd>${wifi.hidden ? 'হ্যাঁ' : 'না'}</dd>
+        </dl>
+        ${pwBlock}
+        <div class="spacer-y"></div>
+        <div class="btn-row">
+          ${wifi.password ? '<button class="btn" id="copyPw">কপি করুন</button><button class="btn subtle" id="savePw">নোটবুকে রাখুন</button>' : ''}
+          <button class="btn ghost" id="showQr">QR হিসেবে দেখান</button>
+        </div>
+        <div class="muted" style="margin-top:10px">এই পাসওয়ার্ড শুধু নিজের নেটওয়ার্কে ব্যবহার করুন।</div>
+        <div id="qrOut"></div>
+      `;
+
+      const reveal = document.getElementById('reveal');
+      if (reveal) reveal.addEventListener('click', () => {
+        const box = document.getElementById('secret');
+        const hidden = box.classList.toggle('blurred');
+        reveal.textContent = hidden ? 'দেখান' : 'লুকান';
+      });
+      const copyPw = document.getElementById('copyPw');
+      if (copyPw) copyPw.addEventListener('click', () => APP.copy(wifi.password, 'পাসওয়ার্ড কপি হয়েছে'));
+      const savePw = document.getElementById('savePw');
+      if (savePw) savePw.addEventListener('click', () => {
+        if (!wifi.password) { APP.toast('পাসওয়ার্ড নেই'); return; }
+        APP.store.addKey({ ssid: wifi.ssid, password: wifi.password, type: wifi.type, source: 'QR স্ক্যান' });
+        savePw.disabled = true;
+        savePw.textContent = 'সেভ হয়েছে ✓';
+        APP.toast('নোটবুকে সেভ হয়েছে');
+      });
+      const showQr = document.getElementById('showQr');
+      if (showQr) showQr.addEventListener('click', () => {
+        const out = document.getElementById('qrOut');
+        if (out.dataset.on) { out.innerHTML = ''; delete out.dataset.on; return; }
+        out.innerHTML = '<div class="qr-box"><canvas id="qrCanvas"></canvas></div><p class="muted center">এই QR স্ক্যান করলে পাসওয়ার্ড সেট হয়ে যাবে</p>';
+        APP.renderQR(document.getElementById('qrCanvas'), text, 260);
+        out.dataset.on = '1';
+      });
+      return;
+    }
+
+    // WIFI QR নয় — অন্য কিছু
+    resTitle.textContent = 'QR পড়া গেছে, তবে এটা ওয়াইফাই কোড নয়';
+    const maybePw = APP.extractPasswordish(text);
+    resBody.innerHTML = `
+      <div class="note info">${maybePw ? 'এই কোডে সম্ভাব্য পাসওয়ার্ড-জাতীয় লেখা পাওয়া গেছে নিচে।' : 'এটা অন্য ধরনের QR (লিংক, ওয়েব ঠিকানা ইত্যাদি)। ওয়াইফাই শেয়ার QR সাধারণত <code>WIFI:</code> দিয়ে শুরু হয়।'}</div>
+      ${maybePw ? `<div class="secret"><code>${APP.esc(maybePw)}</code><button class="btn sm ghost" id="copyMaybe">কপি</button></div><div class="spacer-y"></div>` : ''}
+      <dl class="kv"><dt>কাঁচা টেক্সট</dt><dd class="mono" style="max-width:60vw">${APP.esc(text.slice(0, 300))}</dd></dl>
+      <div class="spacer-y"></div>
+      <div class="muted">রাউটারের স্টিকারে সাধারণত লগইন পাসওয়ার্ডও ছাপা থাকে — <a href="./router.html">রাউটার গাইড</a> দেখুন।</div>
+    `;
+    const cm = document.getElementById('copyMaybe');
+    if (cm) cm.addEventListener('click', () => APP.copy(maybePw));
+  }
+
+  /* ---------- ক্যামেরা ---------- */
+  async function startCam() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      APP.toast('এই ব্রাউজারে ক্যামেরা চালু করা যাচ্ছে না — ছবি আপলোড করুন');
+      return;
+    }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false,
+      });
+      video.srcObject = stream;
+      await video.play();
+      videoWrap.classList.remove('hidden');
+      camBtn.hidden = true;
+      stopBtn.hidden = false;
+      APP.store.markSeen('qr');
+      tick();
+    } catch (e) {
+      APP.toast('ক্যামেরা অনুমতি মেলেনি — ছবি আপলোড দিয়ে চেষ্টা করুন');
+    }
+  }
+
+  function stopCam() {
+    cancelAnimationFrame(raf);
+    if (stream) stream.getTracks().forEach((t) => t.stop());
+    stream = null;
+    videoWrap.classList.add('hidden');
+    camBtn.hidden = false;
+    stopBtn.hidden = true;
+  }
+
+  async function tick() {
+    if (!stream) return;
+    if (video.readyState >= 2) {
+      const w = video.videoWidth, h = video.videoHeight;
+      if (w && h) {
+        // স্ক্যানের জন্য ছোট রেজোলিউশনই যথেষ্ট ও দ্রুত
+        const scale = Math.min(1, 640 / Math.max(w, h));
+        canvas.width = Math.round(w * scale);
+        canvas.height = Math.round(h * scale);
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const found = scanCanvas(canvas);
+        if (found) {
+          if (navigator.vibrate) navigator.vibrate(60);
+          stopCam();
+          showRaw(found);
+          return;
+        }
+      }
+    }
+    raf = requestAnimationFrame(tick);
+  }
+
+  function scanCanvas(cv) {
+    const data = ctx.getImageData(0, 0, cv.width, cv.height);
+    const code = window.jsQR(data.data, data.width, data.height, { inversionAttempts: 'dontInvert' });
+    return code && code.data ? code.data : null;
+  }
+
+  camBtn.addEventListener('click', startCam);
+  stopBtn.addEventListener('click', stopCam);
+
+  /* ---------- ছবি থেকে ---------- */
+  shotBtn.addEventListener('click', () => fileInput.click());
+
+  fileInput.addEventListener('change', async () => {
+    const f = fileInput.files && fileInput.files[0];
+    fileInput.value = '';
+    if (!f) return;
+    shotBtn.disabled = true;
+    shotBtn.textContent = 'পড়া হচ্ছে…';
+    try {
+      const bitmap = await createImageBitmap(f);
+      const scale = Math.min(1, 1400 / Math.max(bitmap.width, bitmap.height));
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      let found = scanCanvas(canvas);
+      if (!found) {
+        // কখনো কখনো কনট্রাস্ট ঠিক করতে গরেস্কেল করে আবার চেষ্টা
+        const d = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < d.data.length; i += 4) {
+          const g = 0.299 * d.data[i] + 0.587 * d.data[i + 1] + 0.114 * d.data[i + 2];
+          d.data[i] = d.data[i + 1] = d.data[i + 2] = g > 128 ? 255 : 0;
+        }
+        const code = window.jsQR(d.data, d.width, d.height);
+        found = code && code.data ? code.data : null;
+      }
+      if (found) showRaw(found);
+      else APP.toast('ছবিতে QR পাওয়া যায়নি — একটু ক্লিয়ার ছবি চেষ্টা করুন');
+    } catch (e) {
+      APP.toast('ছবি পড়া যায়নি');
+    } finally {
+      shotBtn.disabled = false;
+      shotBtn.textContent = '🖼️ স্ক্রিনশট / ছবি থেকে পড়ুন';
+    }
+  });
+
+  /* ---------- ম্যানুয়াল টেক্সট ---------- */
+  document.getElementById('manualBtn').addEventListener('click', () => {
+    document.getElementById('manualWrap').classList.toggle('hidden');
+  });
+  document.getElementById('manualGo').addEventListener('click', () => {
+    const t = document.getElementById('manualText').value.trim();
+    if (!t) { APP.toast('কিছু লিখুন'); return; }
+    showRaw(t);
+  });
+
+  /* ---------- QR বানানো ---------- */
+  document.getElementById('makeBtn').addEventListener('click', () => {
+    result.classList.remove('hidden');
+    resTitle.textContent = 'নিজের ওয়াইফাইয়ের QR বানান';
+    resBody.innerHTML = `
+      <p>নেটওয়ার্কের নাম আর পাসওয়ার্ড দিয়ে QR বানান — বন্ধুকে দেখালে সে এক ক্লিকে কানেক্ট করতে পারবে, পাসওয়ার্ড টাইপ না করেই।</p>
+      <label class="field"><span class="lbl">নেটওয়ার্কের নাম (SSID)</span><input type="text" id="mkSsid" autocomplete="off" placeholder="আমার ওয়াইফাই" /></label>
+      <label class="field"><span class="lbl">পাসওয়ার্ড</span><input type="text" id="mkPw" autocomplete="off" placeholder="••••••••" /></label>
+      <label class="field"><span class="lbl">নিরাপত্তার ধরন</span>
+        <select id="mkType"><option value="WPA">WPA/WPA2/WPA3</option><option value="WEP">WEP</option><option value="nopass">পাসওয়ার্ড নেই</option></select>
+      </label>
+      <button class="btn block" id="mkGo">QR বানান</button>
+      <div id="mkOut"></div>
+      <div class="note warn" style="margin-top:12px">QR দেখানোর সময় খেয়াল রাখুন কে দেখছে — স্ক্রিনের ছবি তুললে পাসওয়ার্ড চলে যায়।</div>
+    `;
+    document.getElementById('mkGo').addEventListener('click', () => {
+      const ssid = document.getElementById('mkSsid').value.trim();
+      const pw = document.getElementById('mkPw').value;
+      const type = document.getElementById('mkType').value;
+      if (!ssid) { APP.toast('নেটওয়ার্কের নাম দিন'); return; }
+      if (type !== 'nopass' && pw.length < 8) { APP.toast('WPA পাসওয়ার্ড অন্তত ৮ অক্ষরের হয়'); return; }
+      const text = APP.wifiToQR(ssid, pw, type);
+      document.getElementById('mkOut').innerHTML =
+        '<div class="qr-box"><canvas id="mkCanvas"></canvas><div class="qr-name">' + APP.esc(ssid) + '</div></div>' +
+        (pw ? '<div class="btn-row"><button class="btn subtle" id="mkSave">নোটবুকে সেভ</button></div>' : '');
+      APP.renderQR(document.getElementById('mkCanvas'), text, 280);
+      const mkSave = document.getElementById('mkSave');
+      if (mkSave) mkSave.addEventListener('click', () => {
+        APP.store.addKey({ ssid, password: pw, type, source: 'QR তৈরি' });
+        mkSave.disabled = true;
+        mkSave.textContent = 'সেভ হয়েছে ✓';
+      });
+    });
+  });
+
+  window.addEventListener('pagehide', stopCam);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); });
+
+  APP.boot();
+})();
+</script>
+</body>
+</html>
