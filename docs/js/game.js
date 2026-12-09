@@ -36,7 +36,9 @@
   let running = false;
   let lastTick = 0;
   let tickHandle = 0;
-  let lastTapAt = 0;
+  let lastTapAt = null;        // শেষ ট্যাপের ঘর (ডাবল-ফায়ার বন্ধের জন্য)
+  let lastTapTime = 0;
+  let chopTimer = 0;           // কাটা-অ্যানিমেশনের টাইমার
 
   /* ---------------- শব্দ ---------------- */
   let actx = null;
@@ -183,7 +185,8 @@
     }
 
     if (animate === 'chop') {
-      setTimeout(() => { chopped = []; render(); }, 380);
+      clearTimeout(chopTimer);
+      chopTimer = setTimeout(() => { chopped = []; chopTimer = 0; render(); }, 380);
     }
   }
 
@@ -266,9 +269,16 @@
     clearInterval(tickHandle);
     tickHandle = 0;
     updateClocks();
+    // নতুন খেলা / ফ্রেশ লোডে ঘড়ি এখনই চালু হয় (আগে এখানে ঘড়ি থেমেই থাকত)
+    if (minutes && !game.result) startClock();
   }
 
   /* ---------------- ইনপুট ---------------- */
+  /* আনডুর জন্য পূর্ণ স্ন্যাপশট — শুধু বোর্ড নয়, ঘড়ির সময়ও ফিরে যায় */
+  function pushHistory() {
+    history.push({ g: game, t: { 1: timeLeft[1], 2: timeLeft[2] } });
+  }
+
   function selectPiece(id) {
     const mv = B.movesFor(game, id);
     if (!mv.length) {
@@ -285,7 +295,7 @@
     const res = B.move(game, from, to);
     if (!res.ok) { hintEl.textContent = res.message || 'চালটা বৈধ নয়'; sfx.bad(); return false; }
     const before = game.board;
-    history.push(game);
+    pushHistory();
     if (res.jumped) {
       chopped = [];
       for (let i = 0; i < before.length; i++) if (before[i] !== 0 && res.game.board[i] === 0) chopped.push(i);
@@ -299,8 +309,8 @@
       pauseClock();
       setTimeout(showResult, 420);
     } else if (game.chain) {
-      hintEl.textContent = 'আরও লাফ দেওয়া যায় — বা "থামুন" চাপুন';
       selectPiece(game.chain.pos);
+      hintEl.textContent = 'আরও লাফ দেওয়া যায় — বা "থামুন" চাপুন';
     } else {
       hintEl.textContent = 'খেলোয়াড় ' + num(game.turn) + '-এর চাল';
     }
@@ -323,8 +333,11 @@
   }
 
   boardEl.addEventListener('click', (e) => {
-    if (Date.now() - lastTapAt < 150) return;
     const id = pointAt(e);
+    // এক ট্যাপের ডাবল-ফায়ার বন্ধ — একই ঘরে ১৫০ms-এর মধ্যে দ্বিতীয় ট্যাপ অগ্রাহ্য
+    const now = Date.now();
+    if (id != null && lastTapAt === id && now - lastTapTime < 150) return;
+    lastTapAt = id; lastTapTime = now;
     if (game.result) { showResult(); return; }
     if (id == null) { selected = null; render(); return; }
 
@@ -345,14 +358,23 @@
     render();
   });
 
-  // টানা চাপে (drag) ছেড়ে দিলেও চাল হবে না — শুধু ট্যাপ, স্ক্রিনশটের গেমের মতো সরল
-  boardEl.addEventListener('pointerdown', () => { lastTapAt = 0; });
+  // ইনপুট শুধু ট্যাপ — টানা (drag) ছেড়ে দিলেও চাল হয় না, ফোনে ভুল-ট্যাপ কমাতে
 
   /* ---------------- বাটন ---------------- */
   undoBtn.addEventListener('click', () => {
     if (!history.length) return;
-    game = history.pop();
+    const h = history.pop();
+    if (h && h.g && Array.isArray(h.g.board)) {
+      game = h.g;
+      if (h.t && typeof h.t[1] === 'number') timeLeft = { 1: h.t[1], 2: h.t[2] };
+    } else if (h && Array.isArray(h.board)) {
+      game = h;                              // পুরনো ফরম্যাটের সেভ
+    } else {
+      return;
+    }
     selected = null; chopped = [];
+    // ফ্ল্যাগ পড়ে আনডু করলে হারানো সময় ফিরে পাওয়া যায় আর ঘড়ি আবার চালু হয়
+    if (minutes && !game.result && !running) startClock();
     sfx.move();
     save(); render();
     hintEl.textContent = 'এক ধাপ পিছিয়ে গেলাম';
@@ -373,7 +395,7 @@
     if (!game.chain) return;
     const r = B.stopChain(game);
     if (!r.ok) return;
-    history.push(game);
+    pushHistory();
     game = r.game;
     selected = null;
     sfx.move(); save(); render();
@@ -491,16 +513,19 @@
   }
 
   let saveTimer = 0;
+  function saveNow() {
+    clearTimeout(saveTimer);
+    saveTimer = 0;
+    try {
+      localStorage.setItem(STORE, JSON.stringify({
+        g: { board: game.board, turn: game.turn, chain: game.chain, ply: game.ply, result: game.result, lastMove: game.lastMove },
+        t: timeLeft, h: history.slice(-30),
+      }));
+    } catch (e) {}
+  }
   function save() {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      try {
-        localStorage.setItem(STORE, JSON.stringify({
-          g: { board: game.board, turn: game.turn, chain: game.chain, ply: game.ply, result: game.result, lastMove: game.lastMove },
-          t: timeLeft, h: history.slice(-30),
-        }));
-      } catch (e) {}
-    }, 120);
+    saveTimer = setTimeout(saveNow, 120);
   }
   function saveCfg() {
     try { localStorage.setItem(CFG, JSON.stringify({ minutes, soundOn })); } catch (e) {}
@@ -520,10 +545,13 @@
       if (!raw) return false;
       const d = JSON.parse(raw);
       if (!d || !d.g || !Array.isArray(d.g.board) || d.g.board.length !== 37) return false;
-      game = Object.assign(B.newGame(), d.g);
+      const g = Object.assign(B.newGame(), d.g);
+      if (!(g.ply > 0 && !g.result)) return false;   // খালি বা শেষ হওয়া সেভ — নতুন খেলা দিয়ে শুরু
+      game = g;
       history = Array.isArray(d.h) ? d.h : [];
       if (d.t && typeof d.t[1] === 'number') timeLeft = { 1: d.t[1], 2: d.t[2] };
-      return game.ply > 0 && !game.result;
+      else { const base = (minutes || 5) * 60000; timeLeft = { 1: base, 2: base }; }
+      return true;
     } catch (e) { return false; }
   }
 
@@ -531,6 +559,11 @@
   function boot() {
     loadCfg();
     build();
+    // PWA শর্টকাট "?new=1" (ম্যানিফেস্টের "নতুন খেলা") — সেভ থাকলেও নতুন খেলা শুরু হবে
+    if (new URLSearchParams(location.search).get('new')) {
+      try { localStorage.removeItem(STORE); } catch (e) {}
+      try { window.history.replaceState({}, '', location.pathname); } catch (e) {}
+    }
     const resumed = load();
     if (!resumed) resetClocks();
     render();
@@ -543,12 +576,12 @@
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
-    // অ্যাপ থেকে বেরোলে ঘড়ি থামাও (সময় নষ্ট না হয়)
+    // অ্যাপ থেকে বেরোলে ঘড়ি থামাও ও শেষ চালটা সাথে সাথে সেভ করো
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) pauseClock();
+      if (document.hidden) { pauseClock(); saveNow(); }
       else if (!game.result && minutes) startClock();
     });
-    window.addEventListener('pagehide', pauseClock);
+    window.addEventListener('pagehide', () => { pauseClock(); saveNow(); });
   }
 
   // পরীক্ষার জন্য
@@ -556,6 +589,7 @@
     get game() { return game; },
     set game(g) { game = g; render(); },
     get timeLeft() { return timeLeft; },
+    get running() { return running; },
     get minutes() { return minutes; },
     set minutes(m) { minutes = m; resetClocks(); },
     play, selectPiece, render, newGame, showResult, showRules, showTimeSheet,
