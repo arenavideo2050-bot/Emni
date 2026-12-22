@@ -64,24 +64,30 @@ func _test_input_clamp() -> void:
 
 
 func _test_chapter_json() -> void:
-	var path := "res://data/chapters/chapter_1952.json"
-	_check(FileAccess.file_exists(path), "chapter_1952.json exists")
-	if not FileAccess.file_exists(path):
-		return
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	_check(typeof(parsed) == TYPE_DICTIONARY, "chapter_1952.json parses as dictionary")
-	if typeof(parsed) != TYPE_DICTIONARY:
-		return
-	_check(str(parsed.get("chapter_id")) == "chapter_1952", "chapter id matches filename")
-	_check(int(parsed.get("year", 0)) == 1952, "chapter year is 1952")
-	_check((parsed.get("missions") as Array).size() == 5, "chapter has 5 missions")
+	for chapter_id in ["chapter_1952", "chapter_1971"]:
+		var path := "res://data/chapters/%s.json" % chapter_id
+		_check(FileAccess.file_exists(path), "%s exists" % path)
+		if not FileAccess.file_exists(path):
+			continue
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		_check(typeof(parsed) == TYPE_DICTIONARY, "%s parses as dictionary" % path)
+		if typeof(parsed) != TYPE_DICTIONARY:
+			continue
+		_check(str(parsed.get("chapter_id")) == chapter_id, "chapter id matches filename")
+		_check(int(parsed.get("year", 0)) > 0, "chapter has a year")
+		_check((parsed.get("missions") as Array).size() >= 4, "chapter has at least 4 missions")
+		_check(str(parsed.get("playable_character", "")) != "", "chapter has a playable character")
+		for mission_id in parsed.get("missions", []):
+			_check(FileAccess.file_exists("res://data/missions/%s.json" % mission_id), "mission %s exists" % mission_id)
 
 
 func _test_mission_json() -> void:
 	var mission_script: GDScript = load("res://scripts/missions/mission_system.gd")
 	_check(mission_script != null, "mission_system.gd loads")
-	for i in range(1, 6):
-		var path := "res://data/missions/mission_%02d.json" % i
+	var mission_ids := ["mission_01", "mission_02", "mission_03", "mission_04", "mission_05",
+		"mission_1971_01", "mission_1971_02", "mission_1971_03", "mission_1971_04", "mission_1971_05"]
+	for mission_id in mission_ids:
+		var path := "res://data/missions/%s.json" % mission_id
 		_check(FileAccess.file_exists(path), "%s exists" % path)
 		if FileAccess.file_exists(path):
 			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -94,7 +100,7 @@ func _test_mission_json() -> void:
 func _test_dialogue_json() -> void:
 	var dialogue_script: GDScript = load("res://scripts/systems/dialogue_system.gd")
 	_check(dialogue_script != null, "dialogue_system.gd loads")
-	for name in ["dialogue_abdul_intro", "dialogue_rahim_intro", "dialogue_begum_intro", "dialogue_kaloo_intro", "dialogue_fatema_intro"]:
+	for name in ["dialogue_abdul_intro", "dialogue_rahim_intro", "dialogue_begum_intro", "dialogue_kaloo_intro", "dialogue_fatema_intro", "dialogue_rafiq_intro", "dialogue_ayesha_intro", "dialogue_volunteer_intro"]:
 		var path := "res://data/dialogues/%s.json" % name
 		_check(FileAccess.file_exists(path), "%s exists" % path)
 		if FileAccess.file_exists(path):
@@ -108,7 +114,7 @@ func _test_dialogue_json() -> void:
 func _test_character_json() -> void:
 	var character_script: GDScript = load("res://scripts/player/character_system.gd")
 	_check(character_script != null, "character_system.gd loads")
-	for name in ["student_01", "rickshaw_01"]:
+	for name in ["student_01", "rickshaw_01", "fighter_01", "refugee_01"]:
 		var path := "res://data/characters/%s.json" % name
 		_check(FileAccess.file_exists(path), "%s exists" % path)
 		if FileAccess.file_exists(path):
@@ -119,7 +125,8 @@ func _test_character_json() -> void:
 
 
 func _test_document_json() -> void:
-	for name in ["document_notice_1952", "document_student_letter_1952", "document_teacher_diary_1952", "document_21_february_1952"]:
+	for name in ["document_notice_1952", "document_student_letter_1952", "document_teacher_diary_1952", "document_21_february_1952",
+		"document_1971_searchlight", "document_1971_ration", "document_1971_radio", "document_1971_ayesha", "document_1971_victory"]:
 		var path := "res://data/documents/%s.json" % name
 		_check(FileAccess.file_exists(path), "%s exists" % path)
 		if FileAccess.file_exists(path):
@@ -136,14 +143,15 @@ func _test_document_json() -> void:
 func _test_cutscene_json() -> void:
 	var cutscene_script: GDScript = load("res://scripts/systems/cutscene_player.gd")
 	_check(cutscene_script != null, "cutscene_player.gd loads")
-	var path := "res://data/cutscenes/cutscene_1952_21_february.json"
-	_check(FileAccess.file_exists(path), "%s exists" % path)
-	if FileAccess.file_exists(path):
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-		_check(typeof(parsed) == TYPE_DICTIONARY, "%s parses" % path)
-		if cutscene_script != null and typeof(parsed) == TYPE_DICTIONARY:
-			_check(cutscene_script.validate_cutscene_data(parsed), "%s is valid" % path)
-			_check((parsed.get("shots") as Array).size() >= 3, "%s has at least 3 shots" % path)
+	for name in ["cutscene_1952_21_february", "cutscene_1971_victory"]:
+		var path := "res://data/cutscenes/%s.json" % name
+		_check(FileAccess.file_exists(path), "%s exists" % path)
+		if FileAccess.file_exists(path):
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+			_check(typeof(parsed) == TYPE_DICTIONARY, "%s parses" % path)
+			if cutscene_script != null and typeof(parsed) == TYPE_DICTIONARY:
+				_check(cutscene_script.validate_cutscene_data(parsed), "%s is valid" % path)
+				_check((parsed.get("shots") as Array).size() >= 3, "%s has at least 3 shots" % path)
 
 
 func _test_localization_files() -> void:

@@ -1,0 +1,14 @@
+{
+	"character_id": "fighter_01",
+	"name": "Rafiq",
+	"name_bn": "রফিক",
+	"era": 1971,
+	"role": "playable_freedom_fighter",
+	"description": "A young freedom fighter from a village near Dhaka. Fictional character — the historical facts of the Liberation War must stay verified.",
+	"fictional": true,
+	"walk_speed": 5.2,
+	"sprint_speed": 9.2,
+	"color": [0.35, 0.5, 0.3],
+	"chapters": ["chapter_1971"],
+	"spawn": [0.0, 0.5, 12.0]
+}

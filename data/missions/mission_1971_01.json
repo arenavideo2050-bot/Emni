@@ -1,0 +1,15 @@
+{
+	"mission_id": "mission_1971_01",
+	"chapter_id": "chapter_1971",
+	"title_key": "mission_1971_01_title",
+	"stages": [
+		{
+			"objective_key": "mission_1971_01_obj",
+			"type": "talk",
+			"effect": "talk_to_rafiq",
+			"marker_position": [-4.0, 0.0, 4.0]
+		}
+	],
+	"reward_document": "document_1971_searchlight",
+	"next_mission": "mission_1971_02"
+}

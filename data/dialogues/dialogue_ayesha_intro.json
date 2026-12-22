@@ -1,0 +1,28 @@
+{
+	"dialogue_id": "dialogue_ayesha_intro",
+	"npc_id": "npc_ayesha",
+	"start": "line_1",
+	"effect": "talk_to_ayesha",
+	"lines": {
+		"line_1": {
+			"speaker": "Ayesha",
+			"text_key": "dlg_ayesha_1",
+			"next": "line_2"
+		},
+		"line_2": {
+			"speaker": "Ayesha",
+			"text_key": "dlg_ayesha_2",
+			"next": "line_3"
+		},
+		"line_3": {
+			"speaker": "Ayesha",
+			"text_key": "dlg_ayesha_3",
+			"next": "line_4"
+		},
+		"line_4": {
+			"speaker": "Ayesha",
+			"text_key": "dlg_ayesha_4",
+			"end": true
+		}
+	}
+}

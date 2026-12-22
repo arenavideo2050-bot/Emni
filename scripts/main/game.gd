@@ -35,7 +35,11 @@ func _ready() -> void:
 	MissionSystem.start_or_resume()
 
 	CharacterSystem.character_changed.connect(hud.set_character_name)
-	CharacterSystem.apply_character(SaveSystem.get_current_character())
+	var saved_character := SaveSystem.get_current_character()
+	if CharacterSystem.is_character_for_chapter(saved_character, ChapterManager.current_chapter_id):
+		CharacterSystem.apply_character(saved_character)
+	else:
+		CharacterSystem.apply_character(str(ChapterManager.current_chapter.get("playable_character", "student_01")))
 
 	hud.set_chapter_title(ChapterManager.get_display_title())
 	if not InputManager.touch_mode:

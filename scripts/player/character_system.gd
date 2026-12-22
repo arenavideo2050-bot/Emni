@@ -44,6 +44,13 @@ static func validate_character_data(data: Dictionary) -> bool:
 		and data.has("color")
 
 
+func is_character_for_chapter(character_id: String, chapter_id: String) -> bool:
+	if not characters.has(character_id):
+		return false
+	var chapters: Array = characters[character_id].get("chapters", [])
+	return chapters.is_empty() or chapters.has(chapter_id)
+
+
 func get_display_name(character: Dictionary) -> String:
 	if TranslationServer.get_locale().begins_with("bn") and str(character.get("name_bn", "")) != "":
 		return str(character["name_bn"])

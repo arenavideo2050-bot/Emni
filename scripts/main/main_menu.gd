@@ -10,8 +10,12 @@ extends Control
 @onready var new_game_button: Button = $Center/VBox/NewGameButton
 @onready var settings_button: Button = $Center/VBox/SettingsButton
 @onready var credits_button: Button = $Center/VBox/CreditsButton
+@onready var chapter_button: Button = $Center/VBox/ChapterButton
 @onready var settings_panel: PanelContainer = $SettingsPanel
 @onready var credits_panel: PanelContainer = $CreditsPanel
+@onready var chapter_panel: PanelContainer = $ChapterPanel
+@onready var chapter_list: VBoxContainer = $ChapterPanel/Margin/VBox/ListBox
+@onready var chapter_back: Button = $ChapterPanel/Margin/VBox/BackButton
 @onready var master_slider: HSlider = $SettingsPanel/Margin/VBox/MasterRow/MasterSlider
 @onready var music_slider: HSlider = $SettingsPanel/Margin/VBox/MusicRow/MusicSlider
 @onready var sfx_slider: HSlider = $SettingsPanel/Margin/VBox/SFXRow/SFXSlider
@@ -26,13 +30,16 @@ func _ready() -> void:
 	continue_button.visible = SaveSystem.has_save_file()
 	settings_panel.visible = false
 	credits_panel.visible = false
+	chapter_panel.visible = false
 
 	continue_button.pressed.connect(_start_game)
 	new_game_button.pressed.connect(_on_new_game)
+	chapter_button.pressed.connect(_open_chapter_select)
 	settings_button.pressed.connect(func() -> void: settings_panel.visible = true)
 	credits_button.pressed.connect(func() -> void: credits_panel.visible = true)
 	settings_back.pressed.connect(func() -> void: settings_panel.visible = false)
 	credits_back.pressed.connect(func() -> void: credits_panel.visible = false)
+	chapter_back.pressed.connect(func() -> void: chapter_panel.visible = false)
 
 	master_slider.value_changed.connect(func(db: float) -> void: _set_volume("Master", "master_volume_db", db))
 	music_slider.value_changed.connect(func(db: float) -> void: _set_volume("Music", "music_volume_db", db))
@@ -59,8 +66,10 @@ func _refresh_texts() -> void:
 	new_game_button.text = tr("menu_new_game")
 	settings_button.text = tr("menu_settings")
 	credits_button.text = tr("menu_credits")
+	chapter_button.text = tr("menu_chapters")
 	settings_back.text = tr("menu_back")
 	credits_back.text = tr("menu_back")
+	chapter_back.text = tr("menu_back")
 
 
 func _set_volume(bus: String, setting_key: String, db: float) -> void:
@@ -79,6 +88,42 @@ func _on_language_selected(index: int) -> void:
 
 func _on_new_game() -> void:
 	SaveSystem.reset_progress()
+	SaveSystem.save_data()
+	_start_game()
+
+
+func _open_chapter_select() -> void:
+	for child in chapter_list.get_children():
+		child.queue_free()
+	var dir := DirAccess.open("res://data/chapters/")
+	if dir == null:
+		chapter_panel.visible = true
+		return
+	dir.list_dir_begin()
+	var file_name := dir.get_next()
+	while file_name != "":
+		if file_name.ends_with(".json"):
+			var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/chapters/" + file_name))
+			if typeof(data) == TYPE_DICTIONARY:
+				var chapter_id := str(data.get("chapter_id", ""))
+				var button := Button.new()
+				button.custom_minimum_size = Vector2(320, 48)
+				var title := str(data.get("title_bn" if TranslationServer.get_locale().begins_with("bn") else "title", chapter_id))
+				button.text = "%s — %s" % [str(data.get("year", "?")), title]
+				button.disabled = not SaveSystem.is_chapter_unlocked(chapter_id)
+				button.pressed.connect(_on_chapter_selected.bind(chapter_id, data))
+				chapter_list.add_child(button)
+		file_name = dir.get_next()
+	dir.list_dir_end()
+	chapter_panel.visible = true
+
+
+func _on_chapter_selected(chapter_id: String, data: Dictionary) -> void:
+	SaveSystem.set_current_chapter(chapter_id)
+	SaveSystem.clear_active_mission()
+	var spawn: Array = data.get("spawn", [0.0, 0.5, 8.0])
+	if spawn.size() == 3:
+		SaveSystem.set_player_position(Vector3(float(spawn[0]), float(spawn[1]), float(spawn[2])))
 	SaveSystem.save_data()
 	_start_game()
 

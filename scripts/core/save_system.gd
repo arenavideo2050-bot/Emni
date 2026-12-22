@@ -31,7 +31,7 @@ static func default_save_data() -> Dictionary:
 			"quality": "auto",
 		},
 		"progress": {
-			"unlocked_chapters": ["chapter_1952"],
+			"unlocked_chapters": ["chapter_1952", "chapter_1971"],
 			"completed_missions": [],
 			"collected_documents": [],
 			"current_chapter": "chapter_1952",

@@ -1,0 +1,16 @@
+{
+	"mission_id": "mission_1971_05",
+	"chapter_id": "chapter_1971",
+	"title_key": "mission_1971_05_title",
+	"stages": [
+		{
+			"objective_key": "mission_1971_05_obj",
+			"type": "cutscene",
+			"target": "camp_gate",
+			"cutscene_id": "cutscene_1971_victory",
+			"marker_position": [0.0, 0.0, -12.0]
+		}
+	],
+	"reward_document": "document_1971_victory",
+	"next_mission": null
+}

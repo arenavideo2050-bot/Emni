@@ -9,5 +9,6 @@
 	"walk_speed": 5.5,
 	"sprint_speed": 9.0,
 	"color": [0.55, 0.35, 0.2],
+	"chapters": ["chapter_1952"],
 	"spawn": [6.0, 0.5, -2.0]
 }

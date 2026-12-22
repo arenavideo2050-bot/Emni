@@ -23,6 +23,15 @@ const TRUNK := Color(0.4, 0.3, 0.2)
 
 
 func _ready() -> void:
+	# Autoloads are ready before the scene tree, so the chapter is
+	# already known from the save.
+	if SaveSystem.get_current_chapter() == "chapter_1971":
+		_build_1971_world()
+	else:
+		_build_1952_world()
+
+
+func _build_1952_world() -> void:
 	_build_ground()
 	_build_paths()
 	_build_buildings()
@@ -350,3 +359,146 @@ func _build_ground_patches() -> void:
 		{"pos": Vector3(9, 0.015, 16), "size": Vector3(6, 1, 3)},
 	]:
 		_add_box(self, patch["size"], patch["pos"], GRASS.darkened(0.12), false)
+
+
+# --- Phase 4: 1971 refugee camp ----------------------------------------------
+
+func _build_1971_world() -> void:
+	# Muddy ground and dirt paths for the camp.
+	_add_box(self, Vector3(64, 1, 64), Vector3(0, -0.5, 0), Color(0.45, 0.38, 0.28))
+	_add_box(self, Vector3(3.5, 0.04, 34), Vector3(0, 0.02, 0), DIRT, false)
+	_add_box(self, Vector3(30, 0.04, 3.5), Vector3(0, 0.02, 4), DIRT, false)
+	_build_1971_tents()
+	_build_1971_well()
+	_build_1971_ration_table()
+	_build_1971_radio_mast()
+	_build_1971_gate()
+	_build_1971_sandbags()
+	_build_trees()
+	_spawn_1971_npcs()
+
+
+func _make_tent(pos: Vector3, rot_y: float) -> void:
+	# Two slanted canvas boards meeting at a ridge, over a wooden frame.
+	var tent := Node3D.new()
+	tent.position = pos
+	tent.rotation.y = rot_y
+	add_child(tent)
+	var left := _add_box(tent, Vector3(2.4, 0.06, 2.2), Vector3(0, 1.1, -0.55), Color(0.75, 0.68, 0.5), false)
+	left.rotation.x = deg_to_rad(38.0)
+	var right := _add_box(tent, Vector3(2.4, 0.06, 2.2), Vector3(0, 1.1, 0.55), Color(0.7, 0.62, 0.45), false)
+	right.rotation.x = deg_to_rad(-38.0)
+	for leg_x in [-1.0, 1.0]:
+		_add_cylinder(tent, 0.05, 0.05, 1.2, Vector3(leg_x, 0.6, 0.8), TRUNK)
+		_add_cylinder(tent, 0.05, 0.05, 1.2, Vector3(leg_x, 0.6, -0.8), TRUNK)
+	_add_box(tent, Vector3(2.0, 0.1, 1.6), Vector3(0, 0.05, 0), Color(0.5, 0.42, 0.32), false)
+
+
+func _build_1971_tents() -> void:
+	var tent_defs := [
+		{"pos": Vector3(-8, 0, 4), "rot": 20.0},
+		{"pos": Vector3(-6.5, 0, 8), "rot": -15.0},
+		{"pos": Vector3(7, 0, 5), "rot": -25.0},
+		{"pos": Vector3(8.5, 0, 9), "rot": 10.0},
+		{"pos": Vector3(-9, 0, -2), "rot": 30.0},
+		{"pos": Vector3(9, 0, -3), "rot": -20.0},
+		{"pos": Vector3(0, 0, -6), "rot": 0.0},
+		{"pos": Vector3(-3, 0, 11), "rot": 15.0},
+		{"pos": Vector3(3, 0, 11), "rot": -10.0},
+	]
+	for definition in tent_defs:
+		_make_tent(definition["pos"], float(definition["rot"]))
+
+
+func _build_1971_well() -> void:
+	var pos := Vector3(-5, 0, 1)
+	_add_cylinder(self, 0.9, 1.0, 1.1, pos + Vector3(0, 0.55, 0), Color(0.55, 0.55, 0.58))
+	_add_cylinder(self, 0.75, 0.75, 0.05, pos + Vector3(0, 1.1, 0), Color(0.15, 0.25, 0.4))
+	for pole_x in [-1.2, 1.2]:
+		_add_cylinder(self, 0.06, 0.06, 2.4, pos + Vector3(pole_x, 1.2, 0), TRUNK)
+	_add_box(self, Vector3(3.0, 0.08, 0.5), pos + Vector3(0, 2.4, 0), Color(0.6, 0.45, 0.3), false)
+	_add_box(self, Vector3(0.5, 0.4, 0.5), pos + Vector3(0, 1.35, 0), Color(0.35, 0.3, 0.25), false)
+	var point := InfoPoint.new()
+	point.position = pos + Vector3(0, 0, 2.0)
+	point.target_id = "camp_well"
+	point.prompt_text = tr("hud_prompt_interact")
+	point.info_title_key = "well_1971_title"
+	point.info_body_key = "well_1971_body"
+	add_child(point)
+	point.info_requested.connect(func(title: String, body: String) -> void:
+		info_requested.emit(title, body)
+	)
+
+
+func _build_1971_ration_table() -> void:
+	var pos := Vector3(5, 0, 2)
+	_add_box(self, Vector3(2.6, 0.12, 1.2), pos + Vector3(0, 0.9, 0), Color(0.4, 0.3, 0.2), false)
+	for leg in [Vector3(-1.15, 0.45, 0.45), Vector3(1.15, 0.45, 0.45), Vector3(-1.15, 0.45, -0.45), Vector3(1.15, 0.45, -0.45)]:
+		_add_cylinder(self, 0.05, 0.05, 0.9, pos + leg, Color(0.3, 0.22, 0.15))
+	# Sacks of grain on the table.
+	for i in 3:
+		var sack := _add_sphere(self, 0.32, pos + Vector3(-0.8 + i * 0.8, 1.15, 0), Color(0.82, 0.75, 0.55))
+		sack.scale.y = 0.8
+	var point := InfoPoint.new()
+	point.position = pos + Vector3(0, 0, 1.4)
+	point.target_id = "ration_table"
+	point.prompt_text = tr("hud_prompt_interact")
+	point.info_title_key = "ration_1971_title"
+	point.info_body_key = "ration_1971_body"
+	add_child(point)
+	point.info_requested.connect(func(title: String, body: String) -> void:
+		info_requested.emit(title, body)
+	)
+
+
+func _build_1971_radio_mast() -> void:
+	var pos := Vector3(-8, 0, -8)
+	_add_cylinder(self, 0.08, 0.15, 9.0, pos + Vector3(0, 4.5, 0), Color(0.4, 0.38, 0.35))
+	for height in [3.0, 5.0, 7.0, 8.5]:
+		_add_box(self, Vector3(1.6, 0.06, 0.06), pos + Vector3(0, height, 0), Color(0.4, 0.38, 0.35), false)
+	# A small hut with a radio set beside the mast.
+	_add_box(self, Vector3(2.4, 1.8, 2.0), pos + Vector3(2.2, 0.9, 1.0), Color(0.55, 0.48, 0.38))
+	_add_box(self, Vector3(2.8, 0.2, 2.4), pos + Vector3(2.2, 1.9, 1.0), DARK_ROOF)
+	_add_box(self, Vector3(0.8, 0.5, 0.3), pos + Vector3(2.2, 1.1, 0.0), Color(0.15, 0.2, 0.15), false)
+
+
+func _build_1971_gate() -> void:
+	# Camp gate: two posts and a banner, where the cutscene plays.
+	var gate_z := -12.0
+	for x in [-2.4, 2.4]:
+		_add_box(self, Vector3(0.7, 3.6, 0.7), Vector3(x, 1.8, gate_z), Color(0.5, 0.45, 0.38))
+	_add_box(self, Vector3(5.6, 0.6, 0.5), Vector3(0, 3.3, gate_z), Color(0.2, 0.35, 0.2))
+	var point := InfoPoint.new()
+	point.position = Vector3(0, 0, gate_z + 2.0)
+	point.target_id = "camp_gate"
+	point.prompt_text = tr("hud_prompt_interact")
+	add_child(point)
+	point.info_requested.connect(func(title: String, body: String) -> void:
+		info_requested.emit(title, body)
+	)
+
+
+func _build_1971_sandbags() -> void:
+	# Sandbag line along the west edge of the camp.
+	for i in 6:
+		_add_box(self, Vector3(1.2, 0.35, 0.7), Vector3(-11.0, 0.18 + (i % 2) * 0.35, -6.0 + i * 1.3), Color(0.62, 0.55, 0.4), false)
+
+
+func _spawn_1971_npcs() -> void:
+	var defs: Array[Dictionary] = [
+		{"npc_id": "npc_rafiq", "name": "Rafiq — Freedom Fighter", "pos": Vector3(-4, 0, 4), "radius": 4.0, "dialogue_id": "dialogue_rafiq_intro", "color": Color(0.35, 0.5, 0.3)},
+		{"npc_id": "npc_ayesha", "name": "Ayesha — Refugee Mother", "pos": Vector3(6, 0, 6), "radius": 3.0, "dialogue_id": "dialogue_ayesha_intro", "color": Color(0.75, 0.55, 0.45)},
+		{"npc_id": "npc_abu", "name": "Abu — Volunteer", "pos": Vector3(3, 0, 0), "radius": 3.0, "dialogue_id": "dialogue_volunteer_intro", "color": Color(0.6, 0.45, 0.25)},
+		{"npc_id": "npc_elder", "name": "Elder — Haji Karim", "pos": Vector3(-2, 0, 9), "radius": 2.5, "dialogue_id": "", "color": Color(0.7, 0.7, 0.7)},
+	]
+	for definition in defs:
+		var npc: Node3D = NPC_SCENE.instantiate() as Node3D
+		npc.position = definition["pos"]
+		npc.set("npc_id", definition["npc_id"])
+		npc.set("display_name", definition["name"])
+		npc.set("dialogue_id", definition["dialogue_id"])
+		npc.set("wander_radius", definition["radius"])
+		npc.set("body_color", definition["color"])
+		if str(definition["dialogue_id"]) != "":
+			npc.set("prompt_text", tr("hud_prompt_talk"))
+		add_child(npc)

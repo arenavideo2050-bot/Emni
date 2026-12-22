@@ -73,3 +73,43 @@ dlg_kaloo_3,Language is like fruit — it grows in our own soil. No one can take
 dlg_fatema_1,Excuse me, uncle. Are you going to the university?
 dlg_fatema_2,My teacher says we must learn in our own language. I want to be a doctor and write everything in Bengali.
 dlg_fatema_3,Please tell the students to be careful today. We girls are proud of them.
+menu_chapters,Chapters
+mission_1971_01_title,The Night of 25 March
+mission_1971_01_obj,Talk to Rafiq, the freedom fighter.
+mission_1971_02_title,Bread for the Camp
+mission_1971_02_obj,Check the ration distribution table.
+mission_1971_03_title,A Voice from the Hills
+mission_1971_03_obj,Reach the radio mast.
+mission_1971_04_title,Ayesha's Story
+mission_1971_04_obj,Talk to Ayesha, the refugee mother.
+mission_1971_05_title,Dawn of Victory
+mission_1971_05_obj,Go to the camp gate and witness the victory.
+dlg_rafiq_1,You came at the right time, brother. The night of 25 March changed everything — the army came for our leaders and our people.
+dlg_rafiq_2,We did not have much — a few guns, courage, and the will to fight. The whole nation rose.
+dlg_rafiq_3,I carry a radio and move between the villages. When the signal comes, we all know what to do.
+dlg_rafiq_4,Stay with the people. The war will be won by their hearts, not only by weapons.
+dlg_ayesha_1,My children sleep in this tent. We walked three days to reach this camp.
+dlg_ayesha_2,On 25 March I heard the gunfire. I held my children and ran. I still hear it in my dreams.
+dlg_ayesha_3,The volunteers here share their food with us. They are our brothers now.
+dlg_ayesha_4,When this war ends, I will go home and teach my children in Bengali. That is my victory.
+dlg_abu_1,I am Abu. I carry messages between the villages. My legs are my radio.
+dlg_abu_2,The fighters need food and medicine more than guns. Help us carry supplies to the hills.
+dlg_abu_3,One day our children will ask what we did. I want to answer honestly.
+doc_1971_searchlight_title,25 March 1971 — The Night of the Crackdown
+doc_1971_searchlight_body,On the night of 25 March 1971, the Pakistani military launched Operation Searchlight against Bengali leaders and civilians in Dhaka and across East Pakistan. Mass killings and atrocities followed, and millions fled to India as refugees.
+doc_1971_ration_title,Camp Ration Record
+doc_1971_ration_body,Volunteers distributed rice and water to thousands of refugees in the camp. Every grain was shared, and no family was left without food.
+doc_1971_radio_title,Mukti Bahini Radio Log
+doc_1971_radio_body,From the hills, the freedom fighters broadcast news of victories and messages of hope to villages cut off from the world.
+doc_1971_ayesha_title,Ayesha's Testimony
+doc_1971_ayesha_body,A fictional testimony by Ayesha, a refugee mother who fled Dhaka on the night of 25 March 1971 with her children.
+doc_1971_victory_title,16 December 1971 — Victory
+doc_1971_victory_body,On 16 December 1971, Pakistani forces surrendered in Dhaka, ending the nine-month Liberation War. Bangladesh became an independent country.
+cut_1971_1,16 December 1971. The guns fall silent.
+cut_1971_2,From the hills to the delta, people walk home.
+cut_1971_3,The flag rises over Dhaka once more — this time for a free people.
+cut_1971_4,Bangladesh is born. The untold journey continues.
+well_1971_title,Camp Well
+well_1971_body,The camp well was the heart of the settlement. Every morning, women and children lined up here for water.
+ration_1971_title,Ration Distribution
+ration_1971_body,Volunteers weighed out rice for each family. The queue stretched past the tents, but no one was turned away.

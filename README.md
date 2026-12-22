@@ -9,15 +9,15 @@ covering Bangladesh's history from **1952 to 2024**.
 > Dhaka** vertical slice. Chapters are added on the same architecture
 > afterwards. See `documentation/ARCHITECTURE.md`.
 
-## Status — Phase 3 (Chapter 1952)
+## Status — Phase 4 (Historical Expansion: 1971)
 
-✅ Phases 1–2 · Dhaka 1952 street: university gate, tram, market,
-memorial · 7 NPCs · cinematic 21 February cutscene · character
-switching (Tab/C) · Historical Archive (H, plus touch button) ·
+✅ Phases 1–3 · Chapter 1971 Liberation War: refugee camp, 5
+missions, 2 characters, victory cutscene · chapter select in the
+main menu · research records for 25 March and 16 December 1971 ·
 localization (English / বাংলা).
 
-Next: **Phase 4 — Historical expansion** (1971, 1990, 2024 chapters).
-See `documentation/PHASE_3_PLAN.md`.
+Next: **Phase 5 — Cinematic & polish** (Blender models, animation,
+audio). See `documentation/PHASE_4_PLAN.md`.
 
 ## Quick start
 
