@@ -1,0 +1,10 @@
+{
+	"mission_id": "mission_02",
+	"chapter_id": "chapter_1952",
+	"title": "News from the Campus",
+	"title_bn": "ক্যাম্পাস থেকে সংবাদ",
+	"objective": "Talk to Abdul, the student, about the language question.",
+	"target": "npc_abdul",
+	"reward_document": "document_student_letter_1952",
+	"status": "phase_2_placeholder_data_only"
+}

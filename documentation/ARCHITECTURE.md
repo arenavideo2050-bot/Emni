@@ -1,0 +1,115 @@
+# BANGLADESH: THE UNTOLD JOURNEY — Technical Architecture
+
+Zero-budget strategy: **PC + Android, solo developer + AI agents.**
+Engine: **Godot 4.x** (free, MIT, no royalties) · Language: **GDScript**.
+3D modelling: Blender (free) · Textures: AmbientCG / Poly Haven (free).
+
+> Honest scope note: a GTA-scale 1952–2024 open world is not realistic
+> on a zero budget. The plan is a small, beautiful, **fully playable
+> vertical slice** (1952, Dhaka) that proves the architecture, then
+> chapters are added on the same systems. See `PHASE_1_PLAN.md`.
+
+## 1. Core systems (autoloads)
+
+| System | Responsibility |
+|---|---|
+| `SaveSystem` | Local JSON save (`user://savegame.json`): settings, progress, documents, position |
+| `InputManager` | PC InputMap + Android touch state (joystick, camera drag, buttons) |
+| `AudioManager` | Pooled SFX player, Master/Music/SFX bus volumes |
+| `ChapterManager` | Data-driven chapter loading from `data/chapters/*.json` |
+| `UIManager` | Pause state, mouse capture, pause-overlay registration |
+
+Gameplay systems (non-autoload):
+
+| System | Responsibility |
+|---|---|
+| `PlayerController` | Walk / sprint / jump, camera-relative movement, interaction scan |
+| `ThirdPersonCamera` | SpringArm orbit camera (mouse + touch drag) |
+| `WorldBuilder` | Phase 1 procedural world; Phase 3+ replaced by modelled assets |
+| `Interactable` / `NoticeBoard` | Base interactable + historical notice board |
+| `AmbientNPC` | Phase 1 wandering NPCs (dialogue arrives in Phase 2) |
+| `HUD` / `TouchControls` / `PauseMenu` | In-game UI |
+
+## 2. Chapter system
+
+Chapters are **data, not code**. `ChapterManager.start_chapter(id)`
+loads `data/chapters/<id>.json`, which declares year, title, location,
+playable character, missions, historical events and spawn point.
+Adding a chapter must never require changing core systems.
+
+```json
+{
+  "chapter_id": "chapter_1952",
+  "year": 1952,
+  "title": "Language Movement",
+  "location": "Dhaka",
+  "playable_character": "student_01",
+  "missions": ["mission_01", "mission_02", "mission_03"],
+  "spawn": [0.0, 0.5, 8.0]
+}
+```
+
+## 3. Save system
+
+Local only — no backend, login or online service in v1. Saved:
+settings (volumes, locale, quality), unlocked/completed chapters and
+missions, collected documents, current chapter, player position,
+play-time stats. Parsing deep-merges over defaults so future versions
+never crash on old or partial save files.
+
+## 4. Input
+
+| PC | Android |
+|---|---|
+| WASD — move | Virtual joystick |
+| Mouse — camera | Right-half drag — camera |
+| E — interact | LOOK button |
+| Shift — sprint | RUN toggle |
+| Space — jump | JUMP button |
+| Esc / P — pause | II button |
+
+One `PlayerController` and one camera serve both platforms; only the
+input mapping differs. Touch controls auto-show on touchscreen devices
+or on the first touch event.
+
+## 5. Graphics / performance targets
+
+| Feature | PC | Android |
+|---|---|---|
+| Renderer | GL Compatibility | GL Compatibility |
+| Resolution | 1080p | Dynamic / 720p target |
+| Shadows | Medium | Low |
+| NPC count | 15–25 | 5–10 |
+| Target FPS | 60 | 30–45 |
+
+Verify on a real low-end Android device before any release claim.
+
+## 6. Historical research architecture
+
+Every event gets a record in `data/historical_events/`:
+
+```
+Event ID · Date/Year · Location · Historical Context
+Primary Sources · Secondary Sources · Witness Accounts
+Conflicting Accounts · Verified Facts · Fictional Elements · Confidence Level
+```
+
+Verified history is never changed by player choices. Player decisions
+affect only fictional characters' personal story and missions.
+Fictional elements are always marked (`"fictional": true`).
+
+## 7. Folder structure
+
+```
+project.godot · icon.svg · export_presets.cfg
+assets/ (characters, environments, buildings, vehicles, props,
+         animations, audio, textures)
+scenes/ (main, player, npc, ui, missions, chapters/)
+scripts/ (core, player, camera, systems, npc, missions, utilities)
+data/ (chapters, characters, missions, dialogues, historical_events)
+resources/ · localization/ (bn.csv, en.csv) · tests/ · documentation/
+builds/ (pc, android)
+```
+
+Each file has one responsibility. AI agents must not change files
+outside their assigned area without approval (see `AGENT_RULES.md`).

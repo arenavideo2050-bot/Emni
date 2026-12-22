@@ -1,0 +1,10 @@
+{
+	"mission_id": "mission_04",
+	"chapter_id": "chapter_1952",
+	"title": "Voices of the City",
+	"title_bn": "নগরের কণ্ঠস্বর",
+	"objective": "Speak with Mrs. Begum, the teacher, at the market.",
+	"target": "npc_mrs_begum",
+	"reward_document": "document_teacher_diary_1952",
+	"status": "phase_2_placeholder_data_only"
+}

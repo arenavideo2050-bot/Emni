@@ -1,0 +1,10 @@
+{
+	"mission_id": "mission_05",
+	"chapter_id": "chapter_1952",
+	"title": "21 February",
+	"title_bn": "২১ ফেব্রুয়ারি",
+	"objective": "Stand in silence at the memorial spot. (Cinematic — Phase 3.)",
+	"target": "memorial_spot",
+	"reward_document": "document_21_february_1952",
+	"status": "phase_3_cinematic"
+}

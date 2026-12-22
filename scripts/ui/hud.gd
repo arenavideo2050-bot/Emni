@@ -1,0 +1,43 @@
+class_name HUD
+extends CanvasLayer
+## HUD — chapter title, FPS readout, interact prompt and the
+## info panel used by interactables (notice boards, documents).
+
+@onready var chapter_label: Label = $Control/ChapterLabel
+@onready var fps_label: Label = $Control/FPSLabel
+@onready var prompt_label: Label = $Control/InteractPrompt
+@onready var info_panel: PanelContainer = $Control/InfoPanel
+@onready var info_title: Label = $Control/InfoPanel/Margin/VBox/InfoTitle
+@onready var info_body: RichTextLabel = $Control/InfoPanel/Margin/VBox/InfoBody
+@onready var close_button: Button = $Control/InfoPanel/Margin/VBox/CloseButton
+
+
+func _ready() -> void:
+	add_to_group("hud")
+	prompt_label.visible = false
+	info_panel.visible = false
+	close_button.text = tr("menu_back")
+	close_button.pressed.connect(hide_info)
+
+
+func _process(_delta: float) -> void:
+	fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
+
+
+func set_chapter_title(title: String) -> void:
+	chapter_label.text = title
+
+
+func set_interact_prompt(prompt: String) -> void:
+	prompt_label.text = prompt
+	prompt_label.visible = prompt != ""
+
+
+func show_info(title: String, body: String) -> void:
+	info_title.text = title
+	info_body.text = body
+	info_panel.visible = true
+
+
+func hide_info() -> void:
+	info_panel.visible = false

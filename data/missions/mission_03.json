@@ -1,0 +1,10 @@
+{
+	"mission_id": "mission_03",
+	"chapter_id": "chapter_1952",
+	"title": "The Road to the University",
+	"title_bn": "বিশ্ববিদ্যালয়ের পথে",
+	"objective": "Reach the university main building.",
+	"target": "university_main_building",
+	"reward_document": null,
+	"status": "phase_2_placeholder_data_only"
+}

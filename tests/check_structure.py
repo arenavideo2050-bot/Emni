@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Static Phase 1 structure check — runs without Godot installed.
+
+Validates: required files exist, all JSON data files parse, localization
+CSVs have the same keys, project.godot references real files, and every
+GDScript file is at least syntactically balanced (tabs/parens sanity).
+
+Usage:  python3 tests/check_structure.py
+"""
+
+import csv
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+REQUIRED_FILES = [
+    "project.godot",
+    "icon.svg",
+    "default_bus_layout.tres",
+    "export_presets.cfg",
+    ".gitignore",
+    "scripts/core/save_system.gd",
+    "scripts/core/input_manager.gd",
+    "scripts/core/audio_manager.gd",
+    "scripts/core/chapter_manager.gd",
+    "scripts/core/ui_manager.gd",
+    "scripts/player/player_controller.gd",
+    "scripts/camera/third_person_camera.gd",
+    "scripts/systems/world_builder.gd",
+    "scripts/systems/interactable.gd",
+    "scripts/systems/notice_board.gd",
+    "scripts/npc/ambient_npc.gd",
+    "scripts/main/game.gd",
+    "scripts/main/main_menu.gd",
+    "scripts/ui/hud.gd",
+    "scripts/ui/touch_controls.gd",
+    "scripts/ui/virtual_joystick.gd",
+    "scripts/ui/pause_menu.gd",
+    "scenes/main/main_menu.tscn",
+    "scenes/main/game.tscn",
+    "scenes/player/player.tscn",
+    "scenes/npc/ambient_npc.tscn",
+    "scenes/ui/hud.tscn",
+    "scenes/ui/touch_controls.tscn",
+    "scenes/ui/pause_menu.tscn",
+    "data/chapters/chapter_1952.json",
+    "data/characters/student_01.json",
+    "data/historical_events/event_1952_02_21.json",
+    "localization/bn.csv",
+    "localization/en.csv",
+    "tests/run_tests.gd",
+    "documentation/ARCHITECTURE.md",
+    "documentation/PHASE_1_PLAN.md",
+    "documentation/AGENT_RULES.md",
+    "README.md",
+]
+
+failures = []
+
+
+def check(condition, label):
+    if not condition:
+        failures.append(label)
+        print(f"FAIL: {label}")
+    return condition
+
+
+# 1. Required files
+for rel in REQUIRED_FILES:
+    check((ROOT / rel).is_file(), f"missing file: {rel}")
+
+# 2. Mission files + JSON validity
+for i in range(1, 6):
+    path = ROOT / f"data/missions/mission_{i:02d}.json"
+    check(path.is_file(), f"missing file: {path.relative_to(ROOT)}")
+    if path.is_file():
+        try:
+            json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            failures.append(f"invalid JSON: {path} ({e})")
+            print(f"FAIL: invalid JSON: {path} ({e})")
+
+for rel in [
+    "data/chapters/chapter_1952.json",
+    "data/characters/student_01.json",
+    "data/historical_events/event_1952_02_21.json",
+]:
+    path = ROOT / rel
+    if path.is_file():
+        try:
+            json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            failures.append(f"invalid JSON: {rel} ({e})")
+            print(f"FAIL: invalid JSON: {rel} ({e})")
+
+# 3. Localization keys match between languages
+def csv_keys(path):
+    with path.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.reader(f))
+    return {row[0] for row in rows[1:] if row}
+
+bn = csv_keys(ROOT / "localization/bn.csv")
+en = csv_keys(ROOT / "localization/en.csv")
+check(bn == en, f"localization key mismatch: bn-only={bn - en}, en-only={en - bn}")
+check(len(en) >= 15, f"expected at least 15 localization keys, got {len(en)}")
+
+# 4. project.godot points at real files
+project = (ROOT / "project.godot").read_text(encoding="utf-8")
+for rel in [
+    "scenes/main/main_menu.tscn",
+    "scripts/core/save_system.gd",
+    "scripts/core/input_manager.gd",
+    "scripts/core/audio_manager.gd",
+    "scripts/core/chapter_manager.gd",
+    "scripts/core/ui_manager.gd",
+    "localization/bn.csv",
+    "localization/en.csv",
+    "default_bus_layout.tres",
+    "icon.svg",
+]:
+    check(f'res://{rel}' in project, f"project.godot does not reference {rel}")
+
+# 5. GDScript sanity: no empty files, balanced parentheses per file
+for script in ROOT.rglob("*.gd"):
+    text = script.read_text(encoding="utf-8")
+    check(len(text.strip()) > 0, f"empty script: {script.relative_to(ROOT)}")
+    check(text.count("(") == text.count(")"), f"unbalanced parens in {script.relative_to(ROOT)}")
+    check(text.count("[") == text.count("]"), f"unbalanced brackets in {script.relative_to(ROOT)}")
+
+# 6. Every .tscn references existing scripts/scenes
+for scene in ROOT.rglob("*.tscn"):
+    text = scene.read_text(encoding="utf-8")
+    for line in text.splitlines():
+        if 'path="res://' in line:
+            target = line.split('path="res://', 1)[1].split('"', 1)[0]
+            check((ROOT / target).is_file(), f"{scene.relative_to(ROOT)} references missing {target}")
+
+if failures:
+    print(f"\n{len(failures)} failure(s)")
+    sys.exit(1)
+print("ALL STATIC CHECKS PASSED")
