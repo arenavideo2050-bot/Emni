@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/main/game.gd" id="1_game"]
 [ext_resource type="Script" path="res://scripts/systems/world_builder.gd" id="2_world"]
@@ -20,6 +20,18 @@ sun_curve = 0.08
 
 [sub_resource type="Sky" id="Sky"]
 sky_material = SubResource("SkyMat")
+
+[sub_resource type="StandardMaterial3D" id="DustMat"]
+transparency = 1
+shading_mode = 2
+albedo_color = Color(1, 0.95, 0.8, 0.35)
+
+[sub_resource type="SphereMesh" id="DustMesh"]
+material = SubResource("DustMat")
+radius = 0.04
+height = 0.08
+radial_segments = 6
+rings = 3
 
 [sub_resource type="Environment" id="Env"]
 background_mode = 2
@@ -60,3 +72,19 @@ visible = false
 [node name="DialogueUI" parent="." instance=ExtResource("8_dialogue")]
 
 [node name="ArchiveUI" parent="." instance=ExtResource("9_archive")]
+
+[node name="DustMotes" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+amount = 80
+lifetime = 6.0
+emission_shape = 3
+emission_box_extents = Vector3(20, 3, 20)
+direction = Vector3(1, 0, 0)
+spread = 30.0
+initial_velocity_min = 0.2
+initial_velocity_max = 0.6
+gravity = Vector3(0, 0, 0)
+scale_amount_min = 0.6
+scale_amount_max = 1.4
+visibility_aabb = AABB(-25, -5, -25, 50, 10, 50)
+draw_pass_1 = SubResource("DustMesh")

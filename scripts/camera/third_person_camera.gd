@@ -29,7 +29,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_apply_rotation()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	# Phase 5 polish: ease the camera closer during dialogues.
+	var target_length := 4.2 if DialogueSystem.is_active else 6.0
+	if is_instance_valid(spring_arm):
+		spring_arm.spring_length = lerpf(spring_arm.spring_length, target_length, delta * 3.0)
 	if not InputManager.touch_mode:
 		return
 	var drag := InputManager.consume_look()

@@ -20,6 +20,7 @@ var _is_end_line: bool = false
 var _awaiting_choice: bool = false
 var _current_npc: NPC = null
 var _ui: CanvasLayer = null
+var _voice_slug: String = ""  # e.g. "abdul" — for assets/audio/dialogue/
 
 
 func register_ui(ui: CanvasLayer) -> void:
@@ -58,6 +59,10 @@ func start_dialogue(dialogue_id: String, npc: NPC = null) -> void:
 		return
 	_current = parsed
 	_current_npc = npc
+	# Voice files are named assets/audio/dialogue/<slug>_<line_id>.wav
+	# where slug is dialogue_id minus "dialogue_" and "_intro".
+	var raw_id := str(parsed.get("dialogue_id", ""))
+	_voice_slug = raw_id.trim_prefix("dialogue_").trim_suffix("_intro")
 	is_active = true
 	if npc != null:
 		npc.set_talking(true)
@@ -99,8 +104,17 @@ func _show_line(line_id: String) -> void:
 	_awaiting_choice = line.has("choices")
 	_is_end_line = bool(line.get("end", false)) and not line.has("next") and not _awaiting_choice
 	line_changed.emit(str(line.get("speaker", "Narrator")), tr(str(line.get("text_key", ""))))
+	_play_line_voice(line_id)
 	if _awaiting_choice:
 		choices_shown.emit(line.get("choices", []))
+
+
+## Bengali voice acting: recorded lines play when the locale is bn.
+## English players see subtitles only (recordings are Bengali).
+func _play_line_voice(line_id: String) -> void:
+	if _voice_slug == "" or not TranslationServer.get_locale().begins_with("bn"):
+		return
+	AudioManager.play_voice("res://assets/audio/dialogue/%s_%s.wav" % [_voice_slug, line_id])
 
 
 func _finish() -> void:

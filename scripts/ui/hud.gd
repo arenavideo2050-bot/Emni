@@ -75,6 +75,11 @@ func set_fade(alpha: float) -> void:
 	fade_rect.color.a = clampf(alpha, 0.0, 1.0)
 
 
+func set_letterbox(enabled: bool) -> void:
+	$Control/LetterboxTop.visible = enabled
+	$Control/LetterboxBottom.visible = enabled
+
+
 func set_interact_prompt(prompt: String) -> void:
 	prompt_label.text = prompt
 	prompt_label.visible = prompt != ""

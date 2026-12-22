@@ -21,6 +21,7 @@ var _target: Vector3 = Vector3.ZERO
 var _wait_timer: float = 0.0
 var _bob_time: float = 0.0
 var _talking: bool = false
+var _arm_pivots: Array = []
 
 
 func _ready() -> void:
@@ -28,6 +29,7 @@ func _ready() -> void:
 	_home = global_position
 	name_label.text = display_name
 	_apply_body_color()
+	_arm_pivots = CharacterRig.build_arms(model)
 	_pick_target()
 
 
@@ -43,11 +45,13 @@ func interact(_player: Node3D) -> void:
 func _process(delta: float) -> void:
 	if _talking:
 		_face_player(delta)
-		model.position.y = move_toward(model.position.y, 0.0, delta * 4.0)
+		CharacterRig.idle_bob(model, Time.get_ticks_msec() * 0.001)
+		CharacterRig.animate_arms(_arm_pivots, 0.0, 0.0)
 		return
 	if _wait_timer > 0.0:
 		_wait_timer -= delta
-		model.position.y = move_toward(model.position.y, 0.0, delta * 4.0)
+		CharacterRig.idle_bob(model, Time.get_ticks_msec() * 0.001)
+		CharacterRig.animate_arms(_arm_pivots, 0.0, 0.0)
 		return
 	var to := _target - global_position
 	to.y = 0.0
@@ -60,6 +64,7 @@ func _process(delta: float) -> void:
 	model.rotation.y = lerp_angle(model.rotation.y, atan2(dir.x, dir.z), 8.0 * delta)
 	_bob_time += delta * 8.0
 	model.position.y = abs(sin(_bob_time)) * 0.05
+	CharacterRig.animate_arms(_arm_pivots, _bob_time, 1.0)
 
 
 func _face_player(delta: float) -> void:

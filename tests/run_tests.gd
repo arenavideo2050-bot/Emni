@@ -19,6 +19,7 @@ func _init() -> void:
 	_test_character_json()
 	_test_document_json()
 	_test_cutscene_json()
+	_test_voice_files()
 	_test_localization_files()
 
 	if _failures == 0:
@@ -152,6 +153,16 @@ func _test_cutscene_json() -> void:
 			if cutscene_script != null and typeof(parsed) == TYPE_DICTIONARY:
 				_check(cutscene_script.validate_cutscene_data(parsed), "%s is valid" % path)
 				_check((parsed.get("shots") as Array).size() >= 3, "%s has at least 3 shots" % path)
+
+
+func _test_voice_files() -> void:
+	# Bengali voice acting (Phase 5). Remaining Ayesha lines are
+	# generated in a later turn; the rest must already exist.
+	for name in ["abdul_line_1", "abdul_line_2", "abdul_line_3a", "abdul_line_3b",
+			"abdul_line_4", "rafiq_line_1", "rafiq_line_2", "rafiq_line_3", "rafiq_line_4",
+			"ayesha_line_1"]:
+		var path := "res://assets/audio/dialogue/%s.wav" % name
+		_check(FileAccess.file_exists(path), "voice file %s exists" % name)
 
 
 func _test_localization_files() -> void:

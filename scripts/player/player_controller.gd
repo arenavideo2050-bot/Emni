@@ -19,12 +19,16 @@ signal interact_prompt_changed(prompt: String)
 @onready var body_mesh: MeshInstance3D = $Model/Body
 
 var _walk_time: float = 0.0
+var _walk_phase: float = 0.0
+var _step_timer: float = 0.0
 var _current_interactable: Interactable = null
 var input_locked: bool = false
+var _arm_pivots: Array = []
 
 
 func _ready() -> void:
 	add_to_group("player")
+	_arm_pivots = CharacterRig.build_arms(model)
 
 
 func set_input_locked(locked: bool) -> void:
@@ -68,11 +72,18 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, direction.z * speed, acceleration * delta)
 		_face_direction(direction, delta)
 		_walk_time += delta * (10.0 if speed > walk_speed else 7.0)
+		_walk_phase += delta * (11.0 if speed > walk_speed else 8.0)
 		model.position.y = abs(sin(_walk_time)) * 0.04
+		CharacterRig.animate_arms(_arm_pivots, _walk_phase, 1.0)
+		_step_timer -= delta
+		if is_on_floor() and _step_timer <= 0.0:
+			AudioManager.play_footstep()
+			_step_timer = 0.3 if speed > walk_speed else 0.38
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, acceleration * delta)
 		velocity.z = move_toward(velocity.z, 0.0, acceleration * delta)
-		model.position.y = move_toward(model.position.y, 0.0, delta * 4.0)
+		CharacterRig.animate_arms(_arm_pivots, _walk_phase, 0.0)
+		CharacterRig.idle_bob(model, Time.get_ticks_msec() * 0.001)
 
 	if _is_jump_requested() and is_on_floor():
 		velocity.y = jump_velocity

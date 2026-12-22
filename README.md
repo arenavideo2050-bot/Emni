@@ -9,15 +9,15 @@ covering Bangladesh's history from **1952 to 2024**.
 > Dhaka** vertical slice. Chapters are added on the same architecture
 > afterwards. See `documentation/ARCHITECTURE.md`.
 
-## Status — Phase 4 (Historical Expansion: 1971)
+## Status — Phase 5 (Cinematic & Polish)
 
-✅ Phases 1–3 · Chapter 1971 Liberation War: refugee camp, 5
-missions, 2 characters, victory cutscene · chapter select in the
-main menu · research records for 25 March and 16 December 1971 ·
-localization (English / বাংলা).
+✅ Phases 1–4 · Walk-cycle animation · Bengali voice acting
+(Abdul, Rafiq, Ayesha) · synthesized footsteps + wind ambience ·
+cinematic letterbox and dialogue camera zoom · chapter lighting ·
+dust motes · painted menu backdrop.
 
-Next: **Phase 5 — Cinematic & polish** (Blender models, animation,
-audio). See `documentation/PHASE_4_PLAN.md`.
+Next: **Phase 6 — Testing & release** (PC/Android performance,
+exports). See `documentation/PHASE_5_PLAN.md`.
 
 ## Quick start
 

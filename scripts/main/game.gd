@@ -10,6 +10,8 @@ const SAVE_INTERVAL: float = 15.0
 @onready var hud: HUD = $HUD
 @onready var marker: MissionMarker = $MissionMarker
 @onready var pause_overlay: Control = $PauseOverlay
+@onready var sun: DirectionalLight3D = $Sun
+@onready var world_environment: WorldEnvironment = $WorldEnvironment
 
 var _save_timer: float = 0.0
 
@@ -42,8 +44,26 @@ func _ready() -> void:
 		CharacterSystem.apply_character(str(ChapterManager.current_chapter.get("playable_character", "student_01")))
 
 	hud.set_chapter_title(ChapterManager.get_display_title())
+	_apply_chapter_lighting(ChapterManager.current_chapter_id)
+	AudioManager.start_ambience()
 	if not InputManager.touch_mode:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## Phase 5 lighting: 1952 is a bright noon; the 1971 camp is
+## golden-hour, dustier and dimmer.
+func _apply_chapter_lighting(chapter_id: String) -> void:
+	var env := world_environment.environment
+	if chapter_id == "chapter_1971":
+		sun.light_color = Color(1.0, 0.82, 0.6)
+		sun.light_energy = 0.95
+		env.fog_density = 0.016
+		env.ambient_light_energy = 0.55
+	else:
+		sun.light_color = Color(1.0, 0.95, 0.85)
+		sun.light_energy = 1.1
+		env.fog_density = 0.01
+		env.ambient_light_energy = 0.7
 
 
 func _process(delta: float) -> void:

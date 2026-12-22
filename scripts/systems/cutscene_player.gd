@@ -66,6 +66,7 @@ func play(cutscene_id: String) -> void:
 	_camera.current = true
 	_set_player_locked(true)
 	_set_fade(1.0)
+	_set_letterbox(true)
 	_begin_shot(true)
 	# Quick fade-in: handled in _process via _fade_timer.
 	_fade_target = 0.0
@@ -118,6 +119,7 @@ func _finish() -> void:
 	_set_player_camera(true)
 	_set_player_locked(false)
 	_show_subtitle("")
+	_set_letterbox(false)
 	_fade_target = 0.0
 	finished.emit(_current_id)
 
@@ -144,3 +146,7 @@ func _show_subtitle(text: String) -> void:
 
 func _set_fade(alpha: float) -> void:
 	get_tree().call_group("hud", "set_fade", alpha)
+
+
+func _set_letterbox(enabled: bool) -> void:
+	get_tree().call_group("hud", "set_letterbox", enabled)
