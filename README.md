@@ -9,15 +9,15 @@ covering Bangladesh's history from **1952 to 2024**.
 > Dhaka** vertical slice. Chapters are added on the same architecture
 > afterwards. See `documentation/ARCHITECTURE.md`.
 
-## Status — Phase 5 (Cinematic & Polish)
+## Status — Phase 6 (Testing & Release)
 
-✅ Phases 1–4 · Walk-cycle animation · Bengali voice acting
-(Abdul, Rafiq, Ayesha) · synthesized footsteps + wind ambience ·
-cinematic letterbox and dialogue camera zoom · chapter lighting ·
-dust motes · painted menu backdrop.
+✅ Phases 1–5 · Bengali voice acting: Abdul, Rafiq, Ayesha and
+Rahim complete · quality presets (Auto/Low/Medium/High) · release
+checklist in `documentation/RELEASE_CHECKLIST.md`.
 
-Next: **Phase 6 — Testing & release** (PC/Android performance,
-exports). See `documentation/PHASE_5_PLAN.md`.
+Next: finish the last voice lines (Begum, Kaloo, Fatema), then
+export and test on real PC + Android hardware.
+See `documentation/PHASE_6_PLAN.md`.
 
 ## Quick start
 

@@ -20,6 +20,7 @@ extends Control
 @onready var music_slider: HSlider = $SettingsPanel/Margin/VBox/MusicRow/MusicSlider
 @onready var sfx_slider: HSlider = $SettingsPanel/Margin/VBox/SFXRow/SFXSlider
 @onready var language_option: OptionButton = $SettingsPanel/Margin/VBox/LanguageRow/LanguageOption
+@onready var quality_option: OptionButton = $SettingsPanel/Margin/VBox/QualityRow/QualityOption
 @onready var settings_back: Button = $SettingsPanel/Margin/VBox/BackButton
 @onready var credits_back: Button = $CreditsPanel/Margin/VBox/BackButton
 
@@ -45,6 +46,7 @@ func _ready() -> void:
 	music_slider.value_changed.connect(func(db: float) -> void: _set_volume("Music", "music_volume_db", db))
 	sfx_slider.value_changed.connect(func(db: float) -> void: _set_volume("SFX", "sfx_volume_db", db))
 	language_option.item_selected.connect(_on_language_selected)
+	quality_option.item_selected.connect(_on_quality_selected)
 
 
 func _apply_saved_settings() -> void:
@@ -57,6 +59,7 @@ func _apply_saved_settings() -> void:
 	music_slider.value = float(SaveSystem.get_setting("music_volume_db", 0.0))
 	sfx_slider.value = float(SaveSystem.get_setting("sfx_volume_db", 0.0))
 	language_option.select(1 if locale == "bn" else 0)
+	quality_option.select(["auto", "low", "medium", "high"].find(str(SaveSystem.get_setting("quality", "auto"))))
 
 
 func _refresh_texts() -> void:
@@ -84,6 +87,12 @@ func _on_language_selected(index: int) -> void:
 	SaveSystem.set_setting("locale", locale)
 	SaveSystem.save_data()
 	_refresh_texts()
+
+
+func _on_quality_selected(index: int) -> void:
+	var quality := ["auto", "low", "medium", "high"][clampi(index, 0, 3)]
+	SaveSystem.set_setting("quality", quality)
+	SaveSystem.save_data()
 
 
 func _on_new_game() -> void:

@@ -149,6 +149,21 @@ item_count = 2
 popup/item_0 = "English"
 popup/item_1 = "বাংলা"
 
+[node name="QualityRow" type="HBoxContainer" parent="SettingsPanel/Margin/VBox"]
+theme_override_constants/separation = 12
+
+[node name="QualityLabel" type="Label" parent="SettingsPanel/Margin/VBox/QualityRow"]
+custom_minimum_size = Vector2(160, 0)
+text = "Quality"
+
+[node name="QualityOption" type="OptionButton" parent="SettingsPanel/Margin/VBox/QualityRow"]
+size_flags_horizontal = 3
+item_count = 4
+popup/item_0 = "Auto"
+popup/item_1 = "Low"
+popup/item_2 = "Medium"
+popup/item_3 = "High"
+
 [node name="BackButton" type="Button" parent="SettingsPanel/Margin/VBox"]
 custom_minimum_size = Vector2(0, 44)
 text = "Back"

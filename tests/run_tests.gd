@@ -156,11 +156,12 @@ func _test_cutscene_json() -> void:
 
 
 func _test_voice_files() -> void:
-	# Bengali voice acting (Phase 5). Remaining Ayesha lines are
-	# generated in a later turn; the rest must already exist.
+	# Bengali voice acting (Phases 5-6). Begum line_4, Kaloo and
+	# Fatema lines are generated in the final voice pass.
 	for name in ["abdul_line_1", "abdul_line_2", "abdul_line_3a", "abdul_line_3b",
 			"abdul_line_4", "rafiq_line_1", "rafiq_line_2", "rafiq_line_3", "rafiq_line_4",
-			"ayesha_line_1"]:
+			"ayesha_line_1", "ayesha_line_2", "ayesha_line_3", "ayesha_line_4",
+			"begum_line_1", "begum_line_2", "begum_line_3"]:
 		var path := "res://assets/audio/dialogue/%s.wav" % name
 		_check(FileAccess.file_exists(path), "voice file %s exists" % name)
 

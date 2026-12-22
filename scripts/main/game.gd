@@ -12,6 +12,7 @@ const SAVE_INTERVAL: float = 15.0
 @onready var pause_overlay: Control = $PauseOverlay
 @onready var sun: DirectionalLight3D = $Sun
 @onready var world_environment: WorldEnvironment = $WorldEnvironment
+@onready var dust_motes: CPUParticles3D = $DustMotes
 
 var _save_timer: float = 0.0
 
@@ -45,6 +46,7 @@ func _ready() -> void:
 
 	hud.set_chapter_title(ChapterManager.get_display_title())
 	_apply_chapter_lighting(ChapterManager.current_chapter_id)
+	_apply_quality()
 	AudioManager.start_ambience()
 	if not InputManager.touch_mode:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -64,6 +66,29 @@ func _apply_chapter_lighting(chapter_id: String) -> void:
 		sun.light_energy = 1.1
 		env.fog_density = 0.01
 		env.ambient_light_energy = 0.7
+
+
+## Phase 6 quality presets. "auto" resolves to Medium on touch
+## devices and High on PC. Controls shadows, dust density and fog
+## distance — the three biggest costs in this scene.
+func _apply_quality() -> void:
+	var quality := str(SaveSystem.get_setting("quality", "auto"))
+	if quality == "auto":
+		quality = "medium" if InputManager.touch_mode else "high"
+	var env := world_environment.environment
+	match quality:
+		"low":
+			sun.shadow_enabled = false
+			dust_motes.visible = false
+			env.fog_density *= 0.6
+		"medium":
+			sun.shadow_enabled = true
+			dust_motes.visible = true
+			dust_motes.amount = 40
+		"high":
+			sun.shadow_enabled = true
+			dust_motes.visible = true
+			dust_motes.amount = 80
 
 
 func _process(delta: float) -> void:
