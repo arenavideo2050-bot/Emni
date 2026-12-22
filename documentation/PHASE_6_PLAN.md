@@ -15,9 +15,13 @@ is mostly verification — the game itself is complete for the
 - [x] Test suite extended: 20 voice files, both chapters,
       cutscenes, characters, documents
 
+## Done in the final voice pass
+
+- [x] Voice pass 3 — Begum line_4, Kaloo (3 lines), Fatema (3 lines).
+      All 27 dialogue lines for all 7 NPCs are now recorded.
+
 ## Remaining (need the developer's hardware)
 
-- [ ] Voice pass 3 — Begum line_4, Kaloo (3 lines), Fatema (3 lines)
 - [ ] Godot headless test run + zero-error project open
 - [ ] PC smoke test on Windows
 - [ ] Android smoke test on a real device (joystick, archive

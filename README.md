@@ -11,12 +11,13 @@ covering Bangladesh's history from **1952 to 2024**.
 
 ## Status — Phase 6 (Testing & Release)
 
-✅ Phases 1–5 · Bengali voice acting: Abdul, Rafiq, Ayesha and
-Rahim complete · quality presets (Auto/Low/Medium/High) · release
-checklist in `documentation/RELEASE_CHECKLIST.md`.
+✅ All six phases · Bengali voice acting complete: all 27 dialogue
+lines for all 7 NPCs · quality presets (Auto/Low/Medium/High) ·
+release checklist in `documentation/RELEASE_CHECKLIST.md`.
 
-Next: finish the last voice lines (Begum, Kaloo, Fatema), then
-export and test on real PC + Android hardware.
+Next: run the checklist on real hardware (Godot headless tests,
+PC/Android smoke tests, exports) and add more chapters
+(1990, 2013, 2018, 2024) on the same architecture.
 See `documentation/PHASE_6_PLAN.md`.
 
 ## Quick start
