@@ -1,0 +1,53 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/dialogue_ui.gd" id="1_dialogue"]
+
+[node name="DialogueUI" type="CanvasLayer"]
+layer = 3
+script = ExtResource("1_dialogue")
+
+[node name="Control" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Control"]
+anchor_left = 0.08
+anchor_top = 1.0
+anchor_right = 0.92
+anchor_bottom = 1.0
+offset_top = -200.0
+offset_bottom = -30.0
+
+[node name="Margin" type="MarginContainer" parent="Control/Panel"]
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="Control/Panel/Margin"]
+theme_override_constants/separation = 10
+
+[node name="SpeakerLabel" type="Label" parent="Control/Panel/Margin/VBox"]
+theme_override_font_sizes/font_size = 22
+text = "Abdul"
+
+[node name="TextLabel" type="RichTextLabel" parent="Control/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 70)
+autowrap_mode = 2
+bbcode_enabled = false
+fit_content = false
+text = "..."
+
+[node name="NextButton" type="Button" parent="Control/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(160, 40)
+layout_direction = 1
+size_flags_horizontal = 4
+text = "Next"
+
+[node name="ChoicesBox" type="VBoxContainer" parent="Control/Panel/Margin/VBox"]
+visible = false
+theme_override_constants/separation = 8

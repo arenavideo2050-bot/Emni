@@ -1,0 +1,13 @@
+{
+	"character_id": "student_01",
+	"name": "Abdul",
+	"name_bn": "আব্দুল",
+	"era": 1952,
+	"role": "playable_student",
+	"description": "A Dhaka University student caught up in the Language Movement. Fictional character — historical facts around him must stay verified.",
+	"fictional": true,
+	"walk_speed": 5.0,
+	"sprint_speed": 8.5,
+	"color": [0.2, 0.4, 0.7],
+	"spawn": [0.0, 0.5, 8.0]
+}

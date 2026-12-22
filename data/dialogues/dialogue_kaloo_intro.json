@@ -1,0 +1,23 @@
+{
+	"dialogue_id": "dialogue_kaloo_intro",
+	"npc_id": "npc_kaloo",
+	"start": "line_1",
+	"effect": "talk_to_kaloo",
+	"lines": {
+		"line_1": {
+			"speaker": "Kaloo",
+			"text_key": "dlg_kaloo_1",
+			"next": "line_2"
+		},
+		"line_2": {
+			"speaker": "Kaloo",
+			"text_key": "dlg_kaloo_2",
+			"next": "line_3"
+		},
+		"line_3": {
+			"speaker": "Kaloo",
+			"text_key": "dlg_kaloo_3",
+			"end": true
+		}
+	}
+}

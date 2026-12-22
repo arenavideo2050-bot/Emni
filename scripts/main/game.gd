@@ -1,0 +1,72 @@
+extends Node3D
+## Game scene controller (Phase 2): loads the chapter, initializes
+## the mission chain, applies the saved character, wires HUD / pause /
+## marker / toast signals, and persists progress periodically.
+
+const SAVE_INTERVAL: float = 15.0
+
+@onready var player: PlayerController = $Player
+@onready var world: WorldBuilder = $World
+@onready var hud: HUD = $HUD
+@onready var marker: MissionMarker = $MissionMarker
+@onready var pause_overlay: Control = $PauseOverlay
+
+var _save_timer: float = 0.0
+
+
+func _ready() -> void:
+	UIManager.register_pause_overlay(pause_overlay)
+	UIManager.paused_changed.connect(_on_paused_changed)
+
+	# Load the chapter the player was last in (fall back to 1952).
+	if not ChapterManager.start_chapter(SaveSystem.get_current_chapter()):
+		ChapterManager.start_chapter("chapter_1952")
+
+	player.position = SaveSystem.get_player_position()
+	player.interact_prompt_changed.connect(hud.set_interact_prompt)
+	world.info_requested.connect(hud.show_info)
+	world.cutscene_requested.connect(CutscenePlayer.play)
+	CutscenePlayer.finished.connect(MissionSystem.notify_cutscene_finished)
+
+	MissionSystem.load_chapter_missions(ChapterManager.current_chapter_id)
+	MissionSystem.objective_changed.connect(hud.set_mission)
+	MissionSystem.stage_changed.connect(_on_stage_changed)
+	MissionSystem.mission_completed.connect(_on_mission_completed)
+	MissionSystem.start_or_resume()
+
+	CharacterSystem.character_changed.connect(hud.set_character_name)
+	CharacterSystem.apply_character(SaveSystem.get_current_character())
+
+	hud.set_chapter_title(ChapterManager.get_display_title())
+	if not InputManager.touch_mode:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _process(delta: float) -> void:
+	_save_timer += delta
+	if _save_timer >= SAVE_INTERVAL:
+		_save_timer = 0.0
+		_save_now()
+
+
+func _on_stage_changed(stage: Dictionary) -> void:
+	var pos: Array = stage.get("marker_position", [0.0, 0.0, 0.0])
+	if pos.size() == 3:
+		marker.position = Vector3(float(pos[0]), 0.0, float(pos[2]))
+		marker.visible = true
+
+
+func _on_mission_completed(mission_id: String) -> void:
+	marker.visible = false
+	hud.show_toast(tr("mission_complete") % MissionSystem.get_mission_title(mission_id))
+
+
+func _save_now() -> void:
+	SaveSystem.set_player_position(player.position)
+	SaveSystem.add_play_time(SAVE_INTERVAL)
+	SaveSystem.save_data()
+
+
+func _on_paused_changed(is_paused: bool) -> void:
+	if is_paused:
+		_save_now()
