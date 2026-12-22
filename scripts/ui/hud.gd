@@ -28,6 +28,28 @@ func set_chapter_title(title: String) -> void:
 	chapter_label.text = title
 
 
+func set_mission(title: String, objective: String) -> void:
+	if title == "":
+		mission_title_label.visible = false
+		mission_objective_label.visible = false
+		return
+	mission_title_label.text = title
+	mission_objective_label.text = objective
+	mission_title_label.visible = true
+	mission_objective_label.visible = true
+
+
+func set_character_name(character_name: String) -> void:
+	character_label.text = character_name
+
+
+func show_toast(text: String) -> void:
+	toast_label.text = text
+	toast_label.modulate.a = 1.0
+	toast_label.visible = true
+	_toast_timer = 3.0
+
+
 func set_interact_prompt(prompt: String) -> void:
 	prompt_label.text = prompt
 	prompt_label.visible = prompt != ""

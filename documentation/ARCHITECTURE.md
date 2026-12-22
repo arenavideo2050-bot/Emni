@@ -23,12 +23,13 @@ Gameplay systems (non-autoload):
 
 | System | Responsibility |
 |---|---|
-| `PlayerController` | Walk / sprint / jump, camera-relative movement, interaction scan |
+| `PlayerController` | Walk / sprint / jump, camera-relative movement, interaction scan, input lock |
 | `ThirdPersonCamera` | SpringArm orbit camera (mouse + touch drag) |
-| `WorldBuilder` | Phase 1 procedural world; Phase 3+ replaced by modelled assets |
-| `Interactable` / `NoticeBoard` | Base interactable + historical notice board |
-| `AmbientNPC` | Phase 1 wandering NPCs (dialogue arrives in Phase 2) |
-| `HUD` / `TouchControls` / `PauseMenu` | In-game UI |
+| `WorldBuilder` | Procedural world; Phase 3+ replaced by modelled assets |
+| `Interactable` / `NoticeBoard` / `MemorialSpot` | Base interactable + historical props |
+| `NPC` | Named wandering NPCs with dialogues |
+| `MissionMarker` | Floating gold objective marker |
+| `HUD` / `DialogueUI` / `ArchiveUI` / `TouchControls` / `PauseMenu` | In-game UI |
 
 ## 2. Chapter system
 

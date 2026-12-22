@@ -9,14 +9,15 @@ covering Bangladesh's history from **1952 to 2024**.
 > Dhaka** vertical slice. Chapters are added on the same architecture
 > afterwards. See `documentation/ARCHITECTURE.md`.
 
-## Status — Phase 1 (Foundation)
+## Status — Phase 2 (Core Gameplay Systems)
 
-✅ Running Godot project · main menu · player movement · third-person
-camera · PC + Android (touch) controls · local save system · playable
-procedural Dhaka 1952 test world · localization (English / বাংলা).
+✅ Phase 1 foundation · NPC dialogues with choices · staged mission
+system (5-mission Chapter 1952 chain) · objective markers + HUD
+tracker · character switching (Tab/C) · Historical Archive (H) ·
+mission-aware save/resume · localization (English / বাংলা).
 
-Next: **Phase 2 — Core gameplay systems** (NPC dialogue, missions,
-interaction, historical archive). See `documentation/PHASE_1_PLAN.md`.
+Next: **Phase 3 — Chapter 1952 world** (Blender models, cutscenes).
+See `documentation/PHASE_2_PLAN.md`.
 
 ## Quick start
 

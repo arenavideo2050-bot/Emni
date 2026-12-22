@@ -16,9 +16,39 @@ signal interact_prompt_changed(prompt: String)
 
 @onready var camera_rig: Node3D = $CameraRig
 @onready var model: Node3D = $Model
+@onready var body_mesh: MeshInstance3D = $Model/Body
 
 var _walk_time: float = 0.0
 var _current_interactable: Interactable = null
+var input_locked: bool = false
+
+
+func _ready() -> void:
+	add_to_group("player")
+
+
+func set_input_locked(locked: bool) -> void:
+	input_locked = locked
+
+
+## Apply a character definition (speeds + body colour).
+## Called by CharacterSystem via the "player" group.
+func apply_character(data: Dictionary) -> void:
+	walk_speed = float(data.get("walk_speed", 5.0))
+	sprint_speed = float(data.get("sprint_speed", 8.5))
+	var color: Array = data.get("color", [0.2, 0.4, 0.7])
+	if color.size() == 3:
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(float(color[0]), float(color[1]), float(color[2]))
+		mat.roughness = 0.8
+		body_mesh.material_override = mat
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if input_locked or DialogueSystem.is_active:
+		return
+	if event.is_action_pressed("switch_character"):
+		CharacterSystem.cycle_character()
 
 
 func _physics_process(delta: float) -> void:
@@ -29,8 +59,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y -= gravity * delta
 
-	var input_vec := _get_input_vector()
-	var speed := sprint_speed if _is_sprint_held() else walk_speed
+	var input_vec := Vector2.ZERO if input_locked else _get_input_vector()
+	var speed := sprint_speed if _is_sprint_held() and not input_locked else walk_speed
 	var direction := _camera_relative_direction(input_vec)
 
 	if direction.length() > 0.01:

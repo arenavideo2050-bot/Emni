@@ -9,7 +9,7 @@ class_name WorldBuilder
 
 signal info_requested(title: String, body: String)
 
-const NPC_SCENE: PackedScene = preload("res://scenes/npc/ambient_npc.tscn")
+const NPC_SCENE: PackedScene = preload("res://scenes/npc/npc.tscn")
 
 const BRICK := Color(0.62, 0.42, 0.32)
 const CREAM := Color(0.88, 0.82, 0.68)
@@ -28,6 +28,8 @@ func _ready() -> void:
 	_build_trees()
 	_build_lamps()
 	_build_notice_board()
+	_build_memorial()
+	_build_rickshaw()
 	_spawn_npcs()
 
 
@@ -188,15 +190,41 @@ func _build_notice_board() -> void:
 	)
 
 
+func _build_memorial() -> void:
+	var spot := MemorialSpot.new()
+	spot.position = Vector3(0, 0, -18)
+	spot.prompt_text = tr("hud_prompt_interact")
+	add_child(spot)
+	spot.info_requested.connect(func(title: String, body: String) -> void:
+		info_requested.emit(title, body)
+	)
+
+
+func _build_rickshaw(pos: Vector3 = Vector3(7.5, 0, -1)) -> void:
+	# Simple rickshaw: frame, seat, handlebars and two wheels.
+	_add_box(self, Vector3(0.3, 0.3, 2.2), pos + Vector3(0, 0.7, 0), Color(0.2, 0.2, 0.22), false)
+	_add_box(self, Vector3(1.0, 0.15, 1.2), pos + Vector3(0, 0.95, 0.5), Color(0.7, 0.2, 0.2), false)
+	_add_box(self, Vector3(1.0, 0.6, 0.1), pos + Vector3(0, 1.25, 1.05), Color(0.7, 0.2, 0.2), false)
+	_add_cylinder(self, 0.05, 0.05, 1.0, pos + Vector3(0, 1.1, -1.0), Color(0.2, 0.2, 0.22))
+	var front_wheel := _add_cylinder(self, 0.55, 0.55, 0.08, pos + Vector3(0, 0.55, -1.15), Color(0.1, 0.1, 0.1))
+	front_wheel.rotation.z = deg_to_rad(90.0)
+	var rear_wheel := _add_cylinder(self, 0.4, 0.4, 0.08, pos + Vector3(0, 0.4, 0.9), Color(0.1, 0.1, 0.1))
+	rear_wheel.rotation.z = deg_to_rad(90.0)
+
+
 func _spawn_npcs() -> void:
 	var defs: Array[Dictionary] = [
-		{"name": "Abdul — Student", "pos": Vector3(-4, 0, 2), "radius": 5.0},
-		{"name": "Rahim — Rickshaw Puller", "pos": Vector3(6, 0, -2), "radius": 4.0},
-		{"name": "Mrs. Begum — Teacher", "pos": Vector3(-6, 0, -6), "radius": 4.0},
+		{"npc_id": "npc_abdul", "name": "Abdul — Student", "pos": Vector3(-4, 0, 2), "radius": 5.0, "dialogue_id": "dialogue_abdul_intro", "color": Color(0.2, 0.4, 0.7)},
+		{"npc_id": "npc_rahim", "name": "Rahim — Rickshaw Puller", "pos": Vector3(6, 0, -2), "radius": 4.0, "dialogue_id": "dialogue_rahim_intro", "color": Color(0.55, 0.35, 0.2)},
+		{"npc_id": "npc_begum", "name": "Mrs. Begum — Teacher", "pos": Vector3(-6, 0, -6), "radius": 4.0, "dialogue_id": "dialogue_begum_intro", "color": Color(0.75, 0.6, 0.35)},
 	]
 	for definition in defs:
 		var npc: Node3D = NPC_SCENE.instantiate() as Node3D
 		npc.position = definition["pos"]
+		npc.set("npc_id", definition["npc_id"])
 		npc.set("display_name", definition["name"])
+		npc.set("dialogue_id", definition["dialogue_id"])
 		npc.set("wander_radius", definition["radius"])
+		npc.set("body_color", definition["color"])
+		npc.set("prompt_text", tr("hud_prompt_talk"))
 		add_child(npc)

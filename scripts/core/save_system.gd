@@ -36,6 +36,9 @@ static func default_save_data() -> Dictionary:
 			"collected_documents": [],
 			"current_chapter": "chapter_1952",
 			"player_position": [0.0, 0.5, 8.0],
+			"active_mission": null,
+			"active_stage": 0,
+			"current_character": "student_01",
 		},
 		"stats": {
 			"play_time_seconds": 0,
@@ -171,6 +174,41 @@ func collect_document(document_id: String) -> void:
 
 func has_document(document_id: String) -> bool:
 	return data.get("progress", {}).get("collected_documents", []).has(document_id)
+
+
+## Active mission as [mission_id, stage_index]; empty if none.
+func get_active_mission() -> Array:
+	var active: Variant = data.get("progress", {}).get("active_mission", null)
+	if active == null or not (active is Array) or (active as Array).size() != 2:
+		return []
+	return active
+
+
+func set_active_mission(mission_id: String, stage_index: int) -> void:
+	if not data.has("progress"):
+		data["progress"] = {}
+	data["progress"]["active_mission"] = [mission_id, stage_index]
+	data["progress"]["active_stage"] = stage_index
+	save_data()
+
+
+func clear_active_mission() -> void:
+	if not data.has("progress"):
+		data["progress"] = {}
+	data["progress"]["active_mission"] = null
+	data["progress"]["active_stage"] = 0
+	save_data()
+
+
+func get_current_character() -> String:
+	return str(data.get("progress", {}).get("current_character", "student_01"))
+
+
+func set_current_character(character_id: String) -> void:
+	if not data.has("progress"):
+		data["progress"] = {}
+	data["progress"]["current_character"] = character_id
+	save_data()
 
 
 func add_play_time(seconds: float) -> void:

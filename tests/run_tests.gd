@@ -88,5 +88,8 @@ func _test_localization_files() -> void:
 		_check(FileAccess.file_exists(path), "%s exists" % path)
 		if FileAccess.file_exists(path):
 			var text := FileAccess.get_file_as_string(path)
-			_check(text.contains("menu_new_game"), "%s contains menu_new_game key" % path)
-			_check(text.contains("game_title"), "%s contains game_title key" % path)
+			for key in ["menu_new_game", "game_title", "mission_01_title", "mission_05_obj",
+					"dlg_abdul_1", "dlg_abdul_choice_1", "dlg_begum_4", "doc_notice_1952_title",
+					"doc_21_february_1952_body", "memorial_1952_title", "archive_title",
+					"dialogue_ui_next", "hud_prompt_talk", "mission_complete"]:
+				_check(text.contains(key), "%s contains %s key" % [path, key])

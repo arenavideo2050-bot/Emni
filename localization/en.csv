@@ -14,5 +14,52 @@ pause_title,Paused
 pause_resume,Resume
 pause_quit,Quit to Menu
 hud_prompt_interact,E — Look
+hud_prompt_talk,E — Talk
+dialogue_ui_next,Next
+archive_title,Historical Archive
+archive_documents,Documents
+archive_events,Historical Events
+archive_close,Close
+archive_empty,No documents collected yet. Complete missions to unlock them.
+archive_verified,Verified facts
+archive_fictional,Fictional elements
+archive_confidence,Confidence level
+archive_source,Source
+mission_complete,Mission complete: %s
+mission_01_title,A Quiet Morning in Dhaka
+mission_01_obj,Read the university notice board.
+mission_02_title,News from the Campus
+mission_02_obj,Talk to Abdul, the student.
+mission_03_title,The Road to the University
+mission_03_obj,Reach the university main building.
+mission_04_title,Voices of the City
+mission_04_obj,Talk to Mrs. Begum, the teacher.
+mission_05_title,21 February
+mission_05_obj,Visit the memorial spot in front of the university.
+dlg_abdul_1,Good morning. You look like someone new to Dhaka. I am Abdul, a student of this university.
+dlg_abdul_2,Did you read the notice board? The government has refused to recognise Bengali as an official language.
+dlg_abdul_choice_1,What do you plan to do?
+dlg_abdul_choice_2,Is that really so important?
+dlg_abdul_3a,We will march. A language is not just words — it is how a people speaks to itself. On 21 February we will stand together.
+dlg_abdul_3b,If our mother tongue is not honoured in our own country, what will remain of us? That is why we march.
+dlg_abdul_4,Please come to the university square when the students gather. Your presence matters.
+dlg_rahim_1,Wah! A fine morning for a rickshaw ride, sir. Where shall I take you?
+dlg_rahim_2,The students are restless these days. They say the government will not let us speak our own language in office.
+dlg_rahim_3,I pull a rickshaw, but I also have a mother tongue. That is all any of us want.
+dlg_rahim_4,If you need a ride to the university, just call Rahim.
+dlg_begum_1,Assalamu alaikum. I am Mrs. Begum. I teach in a girls school nearby.
+dlg_begum_2,My students write their essays in Bengali. They dream in Bengali. Why should the office deny them their own words?
+dlg_begum_3,I have kept a diary of these days. History should remember what ordinary people felt.
+dlg_begum_4,Thank you for listening. Walk carefully — the roads are busy today.
+doc_notice_1952_title,University Notice — February 1952
+doc_notice_1952_body,The notice board carried the university announcement and student notices. In February 1952, student leaders began organising against the refusal to recognise Bengali as an official language.
+doc_student_letter_1952_title,Abdul's Letter Home
+doc_student_letter_1952_body,A fictional letter written by Abdul to his family in the village, describing the student meetings and his decision to join the march.
+doc_teacher_diary_1952_title,Mrs. Begum's Diary Entry
+doc_teacher_diary_1952_body,A fictional diary entry by Mrs. Begum recording how her schoolgirls reacted when they heard Bengali might not be recognised.
+doc_21_february_1952_title,21 February 1952 — Memorial Record
+doc_21_february_1952_body,On 21 February 1952, police fired on student demonstrators in Dhaka. Students were killed. The day is commemorated as Shaheed Dibas, Martyrs Day.
+memorial_1952_title,Memorial
+memorial_1952_body,21 February 1952 — Remembering the language martyrs. This memorial stands for the students who stood up for the dignity of the Bengali language.
 notice_1952_title,Notice Board
 notice_1952_body,21 February 1952 — Remembering the Language Movement. Students of Dhaka demanded that Bengali be recognised as an official language. When police fired on demonstrators, the movement became a defining moment in Bengali history.

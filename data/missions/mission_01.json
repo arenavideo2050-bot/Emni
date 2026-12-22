@@ -1,10 +1,15 @@
 {
 	"mission_id": "mission_01",
 	"chapter_id": "chapter_1952",
-	"title": "A Quiet Morning in Dhaka",
-	"title_bn": "ঢাকায় একটি শান্ত সকাল",
-	"objective": "Walk to the notice board and read the university notice.",
-	"target": "notice_board",
+	"title_key": "mission_01_title",
+	"stages": [
+		{
+			"objective_key": "mission_01_obj",
+			"type": "interact",
+			"target": "notice_board",
+			"marker_position": [1.6, 0.0, 5.4]
+		}
+	],
 	"reward_document": "document_notice_1952",
-	"status": "phase_2_placeholder_data_only"
+	"next_mission": "mission_02"
 }

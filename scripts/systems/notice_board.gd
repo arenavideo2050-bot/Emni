@@ -12,4 +12,5 @@ signal info_requested(title: String, body: String)
 
 func interact(_player: Node3D) -> void:
 	info_requested.emit(tr(info_title_key), tr(info_body_key))
+	MissionSystem.notify_interact("notice_board")
 	AudioManager.play_sfx("res://assets/audio/sfx/page_turn.ogg")

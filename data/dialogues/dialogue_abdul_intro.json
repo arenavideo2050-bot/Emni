@@ -1,0 +1,36 @@
+{
+	"dialogue_id": "dialogue_abdul_intro",
+	"npc_id": "npc_abdul",
+	"start": "line_1",
+	"effect": "talk_to_abdul",
+	"lines": {
+		"line_1": {
+			"speaker": "Abdul",
+			"text_key": "dlg_abdul_1",
+			"next": "line_2"
+		},
+		"line_2": {
+			"speaker": "Abdul",
+			"text_key": "dlg_abdul_2",
+			"choices": [
+				{ "text_key": "dlg_abdul_choice_1", "next": "line_3a" },
+				{ "text_key": "dlg_abdul_choice_2", "next": "line_3b" }
+			]
+		},
+		"line_3a": {
+			"speaker": "Abdul",
+			"text_key": "dlg_abdul_3a",
+			"next": "line_4"
+		},
+		"line_3b": {
+			"speaker": "Abdul",
+			"text_key": "dlg_abdul_3b",
+			"next": "line_4"
+		},
+		"line_4": {
+			"speaker": "Abdul",
+			"text_key": "dlg_abdul_4",
+			"end": true
+		}
+	}
+}
