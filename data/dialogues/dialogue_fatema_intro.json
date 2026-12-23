@@ -1,0 +1,23 @@
+{
+	"dialogue_id": "dialogue_fatema_intro",
+	"npc_id": "npc_fatema",
+	"start": "line_1",
+	"effect": "talk_to_fatema",
+	"lines": {
+		"line_1": {
+			"speaker": "Fatema",
+			"text_key": "dlg_fatema_1",
+			"next": "line_2"
+		},
+		"line_2": {
+			"speaker": "Fatema",
+			"text_key": "dlg_fatema_2",
+			"next": "line_3"
+		},
+		"line_3": {
+			"speaker": "Fatema",
+			"text_key": "dlg_fatema_3",
+			"end": true
+		}
+	}
+}

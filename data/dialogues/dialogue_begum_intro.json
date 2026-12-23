@@ -1,0 +1,28 @@
+{
+	"dialogue_id": "dialogue_begum_intro",
+	"npc_id": "npc_begum",
+	"start": "line_1",
+	"effect": "talk_to_begum",
+	"lines": {
+		"line_1": {
+			"speaker": "Mrs. Begum",
+			"text_key": "dlg_begum_1",
+			"next": "line_2"
+		},
+		"line_2": {
+			"speaker": "Mrs. Begum",
+			"text_key": "dlg_begum_2",
+			"next": "line_3"
+		},
+		"line_3": {
+			"speaker": "Mrs. Begum",
+			"text_key": "dlg_begum_3",
+			"next": "line_4"
+		},
+		"line_4": {
+			"speaker": "Mrs. Begum",
+			"text_key": "dlg_begum_4",
+			"end": true
+		}
+	}
+}

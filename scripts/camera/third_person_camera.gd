@@ -1,0 +1,49 @@
+extends Node3D
+## ThirdPersonCamera — orbit camera rig (yaw on this node, pitch on the
+## SpringArm3D child).
+##
+## PC: mouse motion while the pointer is captured.
+## Android: drag deltas accumulated by InputManager (TouchControls).
+## Negative pitch raises the camera above the player and looks down.
+
+@export var mouse_sensitivity: float = 0.0025
+@export var touch_sensitivity: float = 0.006
+
+@onready var spring_arm: SpringArm3D = $SpringArm3D
+
+var yaw: float = 0.0
+var pitch: float = -0.35  # slight high-angle view at spawn
+
+
+func _ready() -> void:
+	_apply_rotation()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return
+	if event is InputEventMouseMotion:
+		var motion := event as InputEventMouseMotion
+		yaw -= motion.relative.x * mouse_sensitivity
+		pitch = clampf(pitch - motion.relative.y * mouse_sensitivity, -1.2, 0.6)
+		_apply_rotation()
+
+
+func _process(delta: float) -> void:
+	# Phase 5 polish: ease the camera closer during dialogues.
+	var target_length := 4.2 if DialogueSystem.is_active else 6.0
+	if is_instance_valid(spring_arm):
+		spring_arm.spring_length = lerpf(spring_arm.spring_length, target_length, delta * 3.0)
+	if not InputManager.touch_mode:
+		return
+	var drag := InputManager.consume_look()
+	if drag != Vector2.ZERO:
+		yaw -= drag.x * touch_sensitivity
+		pitch = clampf(pitch - drag.y * touch_sensitivity, -1.2, 0.6)
+		_apply_rotation()
+
+
+func _apply_rotation() -> void:
+	rotation.y = yaw
+	if is_instance_valid(spring_arm):
+		spring_arm.rotation.x = pitch

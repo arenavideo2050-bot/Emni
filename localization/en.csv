@@ -1,0 +1,115 @@
+keys,en
+game_title,BANGLADESH: THE UNTOLD JOURNEY
+game_subtitle,1952 – 2024 · A historical open-world journey
+menu_continue,Continue
+menu_new_game,New Game
+menu_settings,Settings
+menu_credits,Credits
+menu_back,Back
+settings_master,Master Volume
+settings_music,Music
+settings_sfx,Sound Effects
+settings_language,Language
+pause_title,Paused
+pause_resume,Resume
+pause_quit,Quit to Menu
+hud_prompt_interact,E — Look
+hud_prompt_talk,E — Talk
+dialogue_ui_next,Next
+archive_title,Historical Archive
+archive_documents,Documents
+archive_events,Historical Events
+archive_close,Close
+archive_empty,No documents collected yet. Complete missions to unlock them.
+archive_verified,Verified facts
+archive_fictional,Fictional elements
+archive_confidence,Confidence level
+archive_source,Source
+mission_complete,Mission complete: %s
+mission_01_title,A Quiet Morning in Dhaka
+mission_01_obj,Read the university notice board.
+mission_02_title,News from the Campus
+mission_02_obj,Talk to Abdul, the student.
+mission_03_title,The Road to the University
+mission_03_obj,Reach the university main building.
+mission_04_title,Voices of the City
+mission_04_obj,Talk to Mrs. Begum, the teacher.
+mission_05_title,21 February
+mission_05_obj,Visit the memorial spot in front of the university.
+dlg_abdul_1,Good morning. You look like someone new to Dhaka. I am Abdul, a student of this university.
+dlg_abdul_2,Did you read the notice board? The government has refused to recognise Bengali as an official language.
+dlg_abdul_choice_1,What do you plan to do?
+dlg_abdul_choice_2,Is that really so important?
+dlg_abdul_3a,We will march. A language is not just words — it is how a people speaks to itself. On 21 February we will stand together.
+dlg_abdul_3b,If our mother tongue is not honoured in our own country, what will remain of us? That is why we march.
+dlg_abdul_4,Please come to the university square when the students gather. Your presence matters.
+dlg_rahim_1,Wah! A fine morning for a rickshaw ride, sir. Where shall I take you?
+dlg_rahim_2,The students are restless these days. They say the government will not let us speak our own language in office.
+dlg_rahim_3,I pull a rickshaw, but I also have a mother tongue. That is all any of us want.
+dlg_rahim_4,If you need a ride to the university, just call Rahim.
+dlg_begum_1,Assalamu alaikum. I am Mrs. Begum. I teach in a girls school nearby.
+dlg_begum_2,My students write their essays in Bengali. They dream in Bengali. Why should the office deny them their own words?
+dlg_begum_3,I have kept a diary of these days. History should remember what ordinary people felt.
+dlg_begum_4,Thank you for listening. Walk carefully — the roads are busy today.
+doc_notice_1952_title,University Notice — February 1952
+doc_notice_1952_body,The notice board carried the university announcement and student notices. In February 1952, student leaders began organising against the refusal to recognise Bengali as an official language.
+doc_student_letter_1952_title,Abdul's Letter Home
+doc_student_letter_1952_body,A fictional letter written by Abdul to his family in the village, describing the student meetings and his decision to join the march.
+doc_teacher_diary_1952_title,Mrs. Begum's Diary Entry
+doc_teacher_diary_1952_body,A fictional diary entry by Mrs. Begum recording how her schoolgirls reacted when they heard Bengali might not be recognised.
+doc_21_february_1952_title,21 February 1952 — Memorial Record
+doc_21_february_1952_body,On 21 February 1952, police fired on student demonstrators in Dhaka. Students were killed. The day is commemorated as Shaheed Dibas, Martyrs Day.
+memorial_1952_title,Memorial
+memorial_1952_body,21 February 1952 — Remembering the language martyrs. This memorial stands for the students who stood up for the dignity of the Bengali language.
+notice_1952_title,Notice Board
+notice_1952_body,21 February 1952 — Remembering the Language Movement. Students of Dhaka demanded that Bengali be recognised as an official language. When police fired on demonstrators, the movement became a defining moment in Bengali history.
+cut_1952_1,21 February 1952. Dhaka. The students are gathering.
+cut_1952_2,They came with books and songs, asking only that their mother tongue be honoured.
+cut_1952_3,When the police fired, the whole city fell silent.
+cut_1952_4,And from that silence, a nation learned to speak in its own voice.
+dlg_kaloo_1,Fresh mangoes, sir! Sweet and cheap. Eat one before you go.
+dlg_kaloo_2,The students buy from my stall every morning. They say the government wants to take even our language away.
+dlg_kaloo_3,Language is like fruit — it grows in our own soil. No one can take it from us. Buy a mango?
+dlg_fatema_1,Excuse me, uncle. Are you going to the university?
+dlg_fatema_2,My teacher says we must learn in our own language. I want to be a doctor and write everything in Bengali.
+dlg_fatema_3,Please tell the students to be careful today. We girls are proud of them.
+menu_chapters,Chapters
+mission_1971_01_title,The Night of 25 March
+mission_1971_01_obj,Talk to Rafiq, the freedom fighter.
+mission_1971_02_title,Bread for the Camp
+mission_1971_02_obj,Check the ration distribution table.
+mission_1971_03_title,A Voice from the Hills
+mission_1971_03_obj,Reach the radio mast.
+mission_1971_04_title,Ayesha's Story
+mission_1971_04_obj,Talk to Ayesha, the refugee mother.
+mission_1971_05_title,Dawn of Victory
+mission_1971_05_obj,Go to the camp gate and witness the victory.
+dlg_rafiq_1,You came at the right time, brother. The night of 25 March changed everything — the army came for our leaders and our people.
+dlg_rafiq_2,We did not have much — a few guns, courage, and the will to fight. The whole nation rose.
+dlg_rafiq_3,I carry a radio and move between the villages. When the signal comes, we all know what to do.
+dlg_rafiq_4,Stay with the people. The war will be won by their hearts, not only by weapons.
+dlg_ayesha_1,My children sleep in this tent. We walked three days to reach this camp.
+dlg_ayesha_2,On 25 March I heard the gunfire. I held my children and ran. I still hear it in my dreams.
+dlg_ayesha_3,The volunteers here share their food with us. They are our brothers now.
+dlg_ayesha_4,When this war ends, I will go home and teach my children in Bengali. That is my victory.
+dlg_abu_1,I am Abu. I carry messages between the villages. My legs are my radio.
+dlg_abu_2,The fighters need food and medicine more than guns. Help us carry supplies to the hills.
+dlg_abu_3,One day our children will ask what we did. I want to answer honestly.
+doc_1971_searchlight_title,25 March 1971 — The Night of the Crackdown
+doc_1971_searchlight_body,On the night of 25 March 1971, the Pakistani military launched Operation Searchlight against Bengali leaders and civilians in Dhaka and across East Pakistan. Mass killings and atrocities followed, and millions fled to India as refugees.
+doc_1971_ration_title,Camp Ration Record
+doc_1971_ration_body,Volunteers distributed rice and water to thousands of refugees in the camp. Every grain was shared, and no family was left without food.
+doc_1971_radio_title,Mukti Bahini Radio Log
+doc_1971_radio_body,From the hills, the freedom fighters broadcast news of victories and messages of hope to villages cut off from the world.
+doc_1971_ayesha_title,Ayesha's Testimony
+doc_1971_ayesha_body,A fictional testimony by Ayesha, a refugee mother who fled Dhaka on the night of 25 March 1971 with her children.
+doc_1971_victory_title,16 December 1971 — Victory
+doc_1971_victory_body,On 16 December 1971, Pakistani forces surrendered in Dhaka, ending the nine-month Liberation War. Bangladesh became an independent country.
+cut_1971_1,16 December 1971. The guns fall silent.
+cut_1971_2,From the hills to the delta, people walk home.
+cut_1971_3,The flag rises over Dhaka once more — this time for a free people.
+cut_1971_4,Bangladesh is born. The untold journey continues.
+well_1971_title,Camp Well
+well_1971_body,The camp well was the heart of the settlement. Every morning, women and children lined up here for water.
+ration_1971_title,Ration Distribution
+ration_1971_body,Volunteers weighed out rice for each family. The queue stretched past the tents, but no one was turned away.

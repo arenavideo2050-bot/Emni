@@ -1,0 +1,31 @@
+{
+	"event_id": "event_1971_03_25",
+	"date": "1971-03-25",
+	"year": 1971,
+	"location": "Dhaka, East Pakistan",
+	"title": "Operation Searchlight — Night of 25 March 1971",
+	"title_bn": "অপারেশন সার্চলাইট — ২৫ মার্চের রাত",
+	"historical_context": "On the night of 25 March 1971, the Pakistani military launched Operation Searchlight, a crackdown against Bengali political leaders, intellectuals and civilians in Dhaka and across East Pakistan. Mass killings and widespread atrocities followed, and millions fled to India as refugees. The events are widely regarded as a genocide.",
+	"historical_context_bn": "১৯৭১ সালের ২৫ মার্চ রাতে পাকিস্তানি সামরিক বাহিনী ঢাকাসহ পূর্ব পাকিস্তানে বাংলা রাজনৈতিক নেতা, বুদ্ধিজীবী ও সাধারণ মানুষের বিরুদ্ধে অপারেশন সার্চলাইট নামে দমন অভিযান শুরু করে। গণহত্যা ও ব্যাপক নৃশংসতার পর লক্ষ লক্ষ মানুষ ভারতে শরণার্থী হিসেবে চলে যান। এই ঘটনাগুলো ব্যাপকভাবে গণহত্যা হিসেবে বিবেচিত হয়।",
+	"verified_facts": [
+		"The Pakistani military launched a crackdown in East Pakistan on the night of 25 March 1971.",
+		"Bengali intellectuals, political leaders and civilians were targeted and killed.",
+		"Millions of people fled to India as refugees during 1971."
+	],
+	"primary_sources": [
+		"Commission of Inquiry reports (to be collected and cited in Phase 4 polish)",
+		"Contemporary radio broadcasts and press reports (to be verified)"
+	],
+	"secondary_sources": [
+		"History of the Bangladesh Liberation War (to be cited)"
+	],
+	"witness_accounts": [],
+	"conflicting_accounts": [
+		"Death toll estimates vary widely between sources (hundreds of thousands to several million). The game must not present a single disputed figure as fact."
+	],
+	"fictional_elements": [
+		"All named characters in this chapter are fictional."
+	],
+	"confidence_level": "high_for_core_facts",
+	"status": "draft_needs_verification_phase_4"
+}

@@ -1,0 +1,28 @@
+{
+	"dialogue_id": "dialogue_rafiq_intro",
+	"npc_id": "npc_rafiq",
+	"start": "line_1",
+	"effect": "talk_to_rafiq",
+	"lines": {
+		"line_1": {
+			"speaker": "Rafiq",
+			"text_key": "dlg_rafiq_1",
+			"next": "line_2"
+		},
+		"line_2": {
+			"speaker": "Rafiq",
+			"text_key": "dlg_rafiq_2",
+			"next": "line_3"
+		},
+		"line_3": {
+			"speaker": "Rafiq",
+			"text_key": "dlg_rafiq_3",
+			"next": "line_4"
+		},
+		"line_4": {
+			"speaker": "Rafiq",
+			"text_key": "dlg_rafiq_4",
+			"end": true
+		}
+	}
+}

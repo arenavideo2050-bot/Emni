@@ -1,0 +1,23 @@
+{
+	"dialogue_id": "dialogue_volunteer_intro",
+	"npc_id": "npc_abu",
+	"start": "line_1",
+	"effect": "talk_to_abu",
+	"lines": {
+		"line_1": {
+			"speaker": "Abu",
+			"text_key": "dlg_abu_1",
+			"next": "line_2"
+		},
+		"line_2": {
+			"speaker": "Abu",
+			"text_key": "dlg_abu_2",
+			"next": "line_3"
+		},
+		"line_3": {
+			"speaker": "Abu",
+			"text_key": "dlg_abu_3",
+			"end": true
+		}
+	}
+}

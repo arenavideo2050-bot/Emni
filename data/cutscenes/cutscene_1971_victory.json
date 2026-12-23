@@ -1,0 +1,29 @@
+{
+	"cutscene_id": "cutscene_1971_victory",
+	"shots": [
+		{
+			"camera_position": [0.0, 2.5, 6.0],
+			"look_at": [0.0, 1.5, -12.0],
+			"duration": 3.0,
+			"subtitle_key": "cut_1971_1"
+		},
+		{
+			"camera_position": [-4.0, 2.0, -6.0],
+			"look_at": [0.0, 1.2, -12.0],
+			"duration": 3.0,
+			"subtitle_key": "cut_1971_2"
+		},
+		{
+			"camera_position": [3.0, 1.6, -9.0],
+			"look_at": [0.0, 1.0, -12.0],
+			"duration": 3.0,
+			"subtitle_key": "cut_1971_3"
+		},
+		{
+			"camera_position": [0.0, 3.5, -4.0],
+			"look_at": [0.0, 1.0, -12.0],
+			"duration": 3.0,
+			"subtitle_key": "cut_1971_4"
+		}
+	]
+}
