@@ -90,3 +90,47 @@ jobs:
           name: screenshots
           path: builds/*.jpg
           if-no-files-found: ignore
+
+  # The build players actually open: exported Web game in a browser.
+  web:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Godot 4.3 and Web templates
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/4.3-stable
+          curl -fsSL -o /tmp/godot.zip $base/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo mv /tmp/godot/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          curl -fsSL -o /tmp/tpl.tpz $base/Godot_v4.3-stable_export_templates.tpz
+          dir=~/.local/share/godot/export_templates/4.3.stable
+          mkdir -p $dir
+          unzip -q -j /tmp/tpl.tpz 'templates/web_*' 'templates/version.txt' -d $dir
+
+      - name: Export Web build
+        run: |
+          godot --headless --path . --import
+          mkdir -p builds/web
+          godot --headless --path . --export-release "Web" builds/web/index.html
+
+      - name: Play it in Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1 > /dev/null
+          npx playwright install --with-deps chromium > /dev/null
+          python3 -m http.server 8000 --directory builds/web > /dev/null 2>&1 &
+          mkdir -p shots
+          set +e
+          node tests/web_smoke.js http://localhost:8000/ shots > web.log 2>&1
+          rc=$?
+          cat web.log
+          python3 tests/annotate.py weblog web.log
+          exit $rc
+
+      - { name: s1, if: always(), run: "python3 tests/annotate.py pc-menu shots/pc-menu.jpg" }
+      - { name: s2, if: always(), run: "python3 tests/annotate.py pc-intro shots/pc-intro.jpg" }
+      - { name: s3, if: always(), run: "python3 tests/annotate.py pc-game shots/pc-game.jpg" }
+      - { name: s4, if: always(), run: "python3 tests/annotate.py phone-menu shots/phone-menu.jpg" }
+      - { name: s5, if: always(), run: "python3 tests/annotate.py phone-intro shots/phone-intro.jpg" }
+      - { name: s6, if: always(), run: "python3 tests/annotate.py phone-game shots/phone-game.jpg" }
