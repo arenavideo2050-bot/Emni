@@ -209,8 +209,8 @@ for rel in [
     "scripts/missions/mission_system.gd",
     "scripts/player/character_system.gd",
     "scripts/systems/historical_archive.gd",
-    "localization/bn.csv",
-    "localization/en.csv",
+    "localization/bn.bn.translation",
+    "localization/en.en.translation",
     "default_bus_layout.tres",
     "icon.svg",
 ]:

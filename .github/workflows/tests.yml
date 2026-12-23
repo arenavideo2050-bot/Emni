@@ -44,13 +44,14 @@ jobs:
           cat test.log
           exit $fail
 
-      # Annotations are readable through the API without downloading logs.
+      # Annotations are readable through the API without downloading
+      # logs. Each is capped at 4096 chars, so the text is chunked.
       - name: Publish test log
         if: always()
         run: |
           [ -f test.log ] || exit 0
-          body=$(grep -v "^   at: " test.log | tail -c 30000 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
-          echo "::notice title=testlog::$body"
+          grep -v "^ *at: " test.log | tail -c 32000 > short.log
+          python3 tests/annotate.py log short.log
 
       - name: Screenshots (software OpenGL)
         if: always()
@@ -58,10 +59,14 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
           mkdir -p builds
           timeout 120 xvfb-run -a godot --path . --rendering-driver opengl3 --audio-driver Dummy res://tests/screenshots.tscn || true
-          for n in menu game; do
-            [ -f builds/$n.jpg ] && echo "::notice title=shot-$n::$(base64 -w0 builds/$n.jpg)"
-          done
-          true
+
+      - name: Publish menu screenshot
+        if: always()
+        run: python3 tests/annotate.py menu builds/menu.jpg
+
+      - name: Publish game screenshot
+        if: always()
+        run: python3 tests/annotate.py game builds/game.jpg
 
       - uses: actions/upload-artifact@v4
         if: always()

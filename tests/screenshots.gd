@@ -21,5 +21,5 @@ func _shot(file_name: String) -> void:
 	await get_tree().create_timer(2.0).timeout
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
-	image.resize(768, 432)
-	image.save_jpg("res://builds/%s.jpg" % file_name, 0.6)
+	image.resize(576, 324)
+	image.save_jpg("res://builds/%s.jpg" % file_name, 0.55)
