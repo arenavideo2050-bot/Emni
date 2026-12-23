@@ -35,15 +35,12 @@ jobs:
           curl -fL -o /tmp/templates.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
           mkdir -p ~/.local/share/godot/export_templates/4.3.stable /tmp/tpl
           unzip -q -o /tmp/templates.tpz -d /tmp/tpl
-          # tpz layout varies: files may sit at top level or in a subfolder
-          if [ -d /tmp/tpl/templates ]; then
-            cp -r /tmp/tpl/templates/* ~/.local/share/godot/export_templates/4.3.stable/
-          elif [ -d /tmp/tpl/4.3.stable ]; then
-            cp -r /tmp/tpl/4.3.stable/* ~/.local/share/godot/export_templates/4.3.stable/
-          else
-            cp -r /tmp/tpl/* ~/.local/share/godot/export_templates/4.3.stable/
-          fi
-          ls ~/.local/share/godot/export_templates/4.3.stable/ | head -20
+          # tpz layout varies (flat or nested); copy every template zip flat
+          find /tmp/tpl -name '*.zip' -exec cp {} ~/.local/share/godot/export_templates/4.3.stable/ \;
+          find /tmp/tpl -name 'version.txt' -exec cp {} ~/.local/share/godot/export_templates/4.3.stable/ \; || true
+          ls -la ~/.local/share/godot/export_templates/4.3.stable/
+          test -f ~/.local/share/godot/export_templates/4.3.stable/web_release.zip
+          test -f ~/.local/share/godot/export_templates/4.3.stable/web_debug.zip
 
       - name: Import project
         run: godot --headless --path . --import || true
