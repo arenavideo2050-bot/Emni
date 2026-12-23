@@ -41,10 +41,24 @@ jobs:
             return 0
           }
           run res://tests/check_scripts.tscn > test.log
-          run -s tests/run_tests.gd >> test.log
+          run res://tests/run_tests.tscn >> test.log
           run res://tests/playthrough.tscn >> test.log
           cat test.log
           exit $fail
+
+      # Exported builds drop source files (e.g. .wav), so check the
+      # packed game separately from the project folder.
+      - name: Check exported pack
+        if: always()
+        run: |
+          godot --headless --path . --export-pack "Web" /tmp/game.pck
+          cp tests/check_pack.gd /tmp/check_pack.gd
+          cd /tmp
+          set +e
+          timeout 120 godot --headless --main-pack /tmp/game.pck -s /tmp/check_pack.gd > pack.log 2>&1
+          rc=$?
+          echo "::notice title=pack-00::$(grep -E 'PACK|FAIL' pack.log | head -30 | awk '{printf "%s%%0A", $0}')"
+          exit $rc
 
       # Annotations are readable through the API without downloading
       # logs. Each is capped at 4096 chars, so the text is chunked.

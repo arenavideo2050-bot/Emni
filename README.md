@@ -42,7 +42,7 @@ See `documentation/PHASE_6_PLAN.md`.
 
 ```bash
 python3 tests/check_structure.py          # no Godot needed
-godot --headless --path . -s tests/run_tests.gd   # needs Godot
+godot --headless --path . res://tests/run_tests.tscn   # needs Godot
 ```
 
 ## Structure

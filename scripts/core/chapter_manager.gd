@@ -49,4 +49,5 @@ func get_spawn_position() -> Vector3:
 func get_display_title() -> String:
 	if current_chapter.is_empty():
 		return "Bangladesh: The Untold Journey"
-	return "%s — %s" % [str(current_chapter.get("year", "")), str(current_chapter.get("title", "Chapter"))]
+	var key := "title_bn" if TranslationServer.get_locale().begins_with("bn") else "title"
+	return "%s — %s" % [str(int(current_chapter.get("year", 0))), str(current_chapter.get(key, "Chapter"))]

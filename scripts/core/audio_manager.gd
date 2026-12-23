@@ -39,7 +39,7 @@ func _ready() -> void:
 
 
 func play_sfx(path: String, bus: String = "SFX") -> void:
-	if not FileAccess.file_exists(path):
+	if not ResourceLoader.exists(path):  # also true in exported builds
 		return  # No asset yet — stay silent instead of crashing.
 	var stream := load(path) as AudioStream
 	if stream == null:
@@ -54,7 +54,7 @@ func play_sfx(path: String, bus: String = "SFX") -> void:
 ## Play a dialogue voice line, cutting off any line still playing.
 ## Only called when the recorded file exists (Bengali locale).
 func play_voice(path: String) -> void:
-	if not FileAccess.file_exists(path):
+	if not ResourceLoader.exists(path):
 		return
 	var stream := load(path) as AudioStream
 	if stream == null:

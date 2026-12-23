@@ -1,7 +1,7 @@
-extends SceneTree
+extends Node
 ## Headless unit tests for the pure (non-node) logic.
-## Run from the project root with Godot installed:
-##   godot --headless --path . -s tests/run_tests.gd
+## Runs as a scene so autoload names resolve while scripts compile:
+##   godot --headless --path . res://tests/run_tests.tscn
 ## Exits 0 on success, 1 on failure. Tests only static helpers and
 ## data files — no autoload instances are required.
 
@@ -9,7 +9,7 @@ var _failures: int = 0
 var _checks: int = 0
 
 
-func _init() -> void:
+func _ready() -> void:
 	_test_save_defaults()
 	_test_save_merge()
 	_test_input_clamp()
@@ -24,10 +24,10 @@ func _init() -> void:
 
 	if _failures == 0:
 		print("ALL TESTS PASSED (%d checks)" % _checks)
-		quit(0)
+		get_tree().quit(0)
 	else:
 		push_error("TESTS FAILED: %d of %d checks failed" % [_failures, _checks])
-		quit(1)
+		get_tree().quit(1)
 
 
 func _check(condition: bool, label: String) -> void:
