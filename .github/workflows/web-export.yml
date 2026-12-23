@@ -45,12 +45,14 @@ jobs:
       - name: Import project
         run: |
           godot --headless --path . --import > import.log 2>&1 || true
-          echo "--- imported files ---"
-          ls .godot/imported/ 2>/dev/null | head -40 || echo "NO .godot/imported"
-          echo "--- csv/translation lines ---"
-          grep -i -E "csv|translation" import.log | head -10 || true
-          echo "--- import.log tail ---"
-          tail -15 import.log
+          {
+            echo "--- imported files ---"
+            ls -la .godot/imported/ 2>/dev/null | head -60 || echo "NO .godot/imported"
+            echo "--- csv/translation lines ---"
+            grep -i -E "csv|translation" import.log | head -10 || true
+            echo "--- import.log tail ---"
+            tail -15 import.log
+          } >> import.log
 
       - name: Headless runtime smoke test
         run: |
