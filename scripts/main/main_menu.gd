@@ -30,6 +30,8 @@ func _ready() -> void:
 	AudioManager.play_music("res://assets/audio/music/dhaka_morning.wav")
 	_refresh_texts()
 	_style_buttons()
+	title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title_label.custom_minimum_size.x = 600.0
 	continue_button.visible = SaveSystem.has_save_file()
 	settings_panel.visible = false
 	credits_panel.visible = false
@@ -89,7 +91,8 @@ func _style_buttons() -> void:
 			style.set_border_width_all(2)
 			style.border_color = Color(0.95, 0.76, 0.3, 0.85)
 			button.add_theme_stylebox_override(state, style)
-		button.add_theme_font_size_override("font_size", 24)
+		button.add_theme_font_size_override("font_size", 28)
+		button.custom_minimum_size = Vector2(360, 64)
 
 
 func _set_volume(bus: String, setting_key: String, db: float) -> void:

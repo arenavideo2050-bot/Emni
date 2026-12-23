@@ -20,7 +20,6 @@ extends CanvasLayer
 var _toast_timer: float = 0.0
 var _guide: Label
 var _hint: Label
-var _rotate: ColorRect
 
 
 func _ready() -> void:
@@ -42,19 +41,28 @@ func _ready() -> void:
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_hint.position.y -= 70.0
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	# Phones held upright see a tiny letterboxed view: ask to rotate.
-	_rotate = ColorRect.new()
-	_rotate.color = Color(0.04, 0.08, 0.06, 0.96)
-	_rotate.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var message := Label.new()
-	message.text = tr("hud_rotate")
-	message.add_theme_font_size_override("font_size", 44)
-	message.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	message.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_rotate.add_child(message)
-	$Control.add_child(_rotate)
+	for label: Label in [mission_title_label, mission_objective_label, subtitle_label]:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	get_tree().root.size_changed.connect(_layout)
+	_layout()
+
+
+## Upright screens are narrow: drop the mission text below the top
+## buttons and keep wide elements inside the screen.
+func _layout() -> void:
+	var portrait := UIManager.is_portrait()
+	var top := 84.0 if portrait else 12.0
+	mission_title_label.offset_top = top
+	mission_title_label.offset_bottom = top + 28.0
+	mission_objective_label.offset_top = top + 30.0
+	mission_objective_label.offset_bottom = top + 80.0
+	mission_objective_label.offset_left = -300.0
+	mission_objective_label.offset_right = 300.0
+	subtitle_label.anchor_left = 0.0
+	subtitle_label.anchor_right = 1.0
+	subtitle_label.offset_left = 24.0
+	subtitle_label.offset_right = -24.0
+	subtitle_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
 
 
 ## Outlines keep text readable over bright sky and walls.
@@ -105,8 +113,6 @@ func _process(delta: float) -> void:
 	_hint.visible = not InputManager.touch_mode and OS.has_feature("web") \
 		and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not UIManager.needs_cursor() \
 		and not CutscenePlayer.is_playing
-	var window := DisplayServer.window_get_size()
-	_rotate.visible = InputManager.touch_mode and window.y > window.x
 	if _toast_timer > 0.0:
 		_toast_timer -= delta
 		toast_label.modulate.a = clampf(_toast_timer, 0.0, 1.0)

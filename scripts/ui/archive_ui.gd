@@ -37,6 +37,9 @@ func open_archive() -> void:
 	visible = true
 	panel.visible = true
 	_rebuild()
+	var half := 310.0 if UIManager.is_portrait() else 380.0
+	panel.offset_left = -half
+	panel.offset_right = half
 	UIManager.set_cursor_needed("archive", true)
 	get_tree().call_group("player", "set_input_locked", true)
 
