@@ -71,7 +71,7 @@ func _face_player(delta: float) -> void:
 	var player := get_tree().get_first_node_in_group("player")
 	if player == null:
 		return
-	var to := player.global_position - global_position
+	var to: Vector3 = player.global_position - global_position
 	to.y = 0.0
 	if to.length() > 0.01:
 		model.rotation.y = lerp_angle(model.rotation.y, atan2(to.x, to.z), 10.0 * delta)

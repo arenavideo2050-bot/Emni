@@ -47,6 +47,7 @@ jobs:
 
       - name: Export Web build
         run: |
+          mkdir -p builds/web
           set +e
           godot --headless --path . --export-release "Web" builds/web/index.html > export.log 2>&1
           rc=$?
