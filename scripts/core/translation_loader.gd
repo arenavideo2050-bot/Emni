@@ -30,7 +30,7 @@ static func _load_csv(path: String) -> Translation:
 	if rows.is_empty():
 		push_warning("TranslationLoader: empty CSV %s" % path)
 		return null
-	var header := rows[0]
+	var header: Array = rows[0]
 	if header.size() < 2 or str(header[0]).strip_edges() != "keys":
 		push_warning("TranslationLoader: bad header in %s" % path)
 		return null
