@@ -68,14 +68,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          rm -rf /tmp/logrepo && mkdir -p /tmp/logrepo
+          cp export.log /tmp/logrepo/debug-export.log
+          cd /tmp/logrepo
+          git init -q -b debug/export-log
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git fetch origin debug/export-log || true
-          git checkout -B debug/export-log origin/main || git checkout -B debug/export-log
-          cp export.log debug-export.log
           git add debug-export.log
-          git commit -m "Export log for run ${{ github.run_id }}" || exit 0
-          git push origin debug/export-log
+          git commit -q -m "Export log for run ${{ github.run_id }}"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git push -q -f origin debug/export-log
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
