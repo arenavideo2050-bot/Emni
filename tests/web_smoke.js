@@ -21,14 +21,14 @@ const { chromium } = require('playwright');
     const wait = (s) => page.waitForTimeout(s * 1000);
     await page.goto(url);
     await wait(30);
-    await page.screenshot({ path: `${out}/${name}-menu.jpg`, type: 'jpeg', quality: 45, scale: 'css' });
+    await page.screenshot({ path: `${out}/${name}-menu.jpg`, type: 'jpeg', quality: 25, scale: 'css' });
     // First visit has no save, so "New Game" is the first button.
     await press(size.width * 0.5, size.height * 0.44);
     await wait(25);
-    await page.screenshot({ path: `${out}/${name}-intro.jpg`, type: 'jpeg', quality: 40, scale: 'css' });
+    await page.screenshot({ path: `${out}/${name}-intro.jpg`, type: 'jpeg', quality: 24, scale: 'css' });
     await press(size.width * 0.5, size.height * 0.3); // skip the intro
     await wait(10);
-    await page.screenshot({ path: `${out}/${name}-game.jpg`, type: 'jpeg', quality: 45, scale: 'css' });
+    await page.screenshot({ path: `${out}/${name}-game.jpg`, type: 'jpeg', quality: 25, scale: 'css' });
     await context.close();
   };
   await run('pc', { viewport: { width: 800, height: 450 } }, false);
