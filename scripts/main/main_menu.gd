@@ -90,7 +90,7 @@ func _on_language_selected(index: int) -> void:
 
 
 func _on_quality_selected(index: int) -> void:
-	var quality := ["auto", "low", "medium", "high"][clampi(index, 0, 3)]
+	var quality: String = ["auto", "low", "medium", "high"][clampi(index, 0, 3)]
 	SaveSystem.set_setting("quality", quality)
 	SaveSystem.save_data()
 
