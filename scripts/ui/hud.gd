@@ -89,7 +89,9 @@ func show_info(title: String, body: String) -> void:
 	info_title.text = title
 	info_body.text = body
 	info_panel.visible = true
+	UIManager.set_cursor_needed("info", true)
 
 
 func hide_info() -> void:
 	info_panel.visible = false
+	UIManager.set_cursor_needed("info", false)

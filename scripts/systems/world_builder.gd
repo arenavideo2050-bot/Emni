@@ -473,6 +473,9 @@ func _build_1971_gate() -> void:
 	point.target_id = "camp_gate"
 	point.prompt_text = tr("hud_prompt_interact")
 	add_child(point)
+	point.cutscene_requested.connect(func(cutscene_id: String) -> void:
+		cutscene_requested.emit(cutscene_id)
+	)
 	point.info_requested.connect(func(title: String, body: String) -> void:
 		info_requested.emit(title, body)
 	)

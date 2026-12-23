@@ -124,6 +124,13 @@ func _finish() -> void:
 	finished.emit(_current_id)
 
 
+## Stop without emitting `finished` (quit to menu mid-cutscene).
+func abort() -> void:
+	is_playing = false
+	_camera.current = false
+	_fade_timer = 0.0
+
+
 func _smooth(t: float) -> float:
 	return t * t * (3.0 - 2.0 * t)
 

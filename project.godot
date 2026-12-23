@@ -39,6 +39,10 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation="landscape"
 
+[gui]
+
+theme/custom_font="res://assets/fonts/NotoSansBengali.ttf"
+
 [input]
 
 move_forward={
@@ -102,7 +106,7 @@ dialogue_next={
 [internationalization]
 
 locale/fallback="en"
-locale/translations=PackedStringArray("res://localization/bn.csv", "res://localization/en.csv")
+locale/translations=PackedStringArray("res://localization/bn.bn.translation", "res://localization/en.en.translation")
 
 [physics]
 

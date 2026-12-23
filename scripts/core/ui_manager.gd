@@ -9,6 +9,7 @@ signal paused_changed(is_paused: bool)
 
 var is_paused: bool = false
 var _pause_overlay: Control = null
+var _cursor_requests: Dictionary = {}  ## UI panels that need a free mouse
 
 
 func _ready() -> void:
@@ -22,7 +23,7 @@ func register_pause_overlay(overlay: Control) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _pause_overlay == null:
+	if not is_instance_valid(_pause_overlay):
 		return  # No gameplay scene active (e.g. main menu).
 	if event.is_action_pressed("pause"):
 		toggle_pause()
@@ -53,7 +54,7 @@ func resume() -> void:
 	is_paused = false
 	if _pause_overlay != null:
 		_pause_overlay.visible = false
-	if not InputManager.touch_mode:
+	if not InputManager.touch_mode and _cursor_requests.is_empty():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	paused_changed.emit(false)
 
@@ -61,3 +62,17 @@ func resume() -> void:
 func capture_mouse() -> void:
 	if not InputManager.touch_mode:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## Clickable UI (dialogue, archive, info panel) calls this so PC
+## players can use the mouse, which gameplay keeps captured.
+func set_cursor_needed(requester: String, needed: bool) -> void:
+	if needed:
+		_cursor_requests[requester] = true
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif _cursor_requests.erase(requester) and _cursor_requests.is_empty() and not is_paused:
+		capture_mouse()
+
+
+func clear_cursor_requests() -> void:
+	_cursor_requests.clear()

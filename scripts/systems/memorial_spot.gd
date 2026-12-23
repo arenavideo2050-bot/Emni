@@ -39,9 +39,6 @@ func _build_visuals() -> void:
 		step.material_override = stone
 		add_child(step)
 	# Plinth + top slab + plaque, facing +Z (toward the spawn plaza).
-	var stone := StandardMaterial3D.new()
-	stone.albedo_color = Color(0.62, 0.62, 0.66)
-	stone.roughness = 0.95
 	var plinth := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = Vector3(2.4, 1.0, 1.2)

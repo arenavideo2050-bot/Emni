@@ -1,0 +1,71 @@
+name: Godot tests
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: ["arena/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Godot 4.3
+        run: |
+          curl -fsSL -o /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo mv /tmp/godot/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+
+      - name: Static structure checks
+        run: python3 tests/check_structure.py
+
+      - name: Import assets
+        run: godot --headless --path . --import
+
+      - name: Run Godot tests
+        run: |
+          fail=0
+          run() {
+            echo "=== $*"
+            timeout 240 godot --headless --path . "$@" > one.log 2>&1 || { echo "exit code $?"; fail=1; }
+            cat one.log
+            grep -qE "^(SCRIPT ERROR|ERROR: Failed|FAIL:)" one.log && fail=1
+            return 0
+          }
+          run res://tests/check_scripts.tscn > test.log
+          run -s tests/run_tests.gd >> test.log
+          run res://tests/playthrough.tscn >> test.log
+          cat test.log
+          exit $fail
+
+      # Annotations are readable through the API without downloading logs.
+      - name: Publish test log
+        if: always()
+        run: |
+          [ -f test.log ] || exit 0
+          body=$(grep -v "^   at: " test.log | tail -c 30000 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::notice title=testlog::$body"
+
+      - name: Screenshots (software OpenGL)
+        if: always()
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
+          mkdir -p builds
+          timeout 120 xvfb-run -a godot --path . --rendering-driver opengl3 --audio-driver Dummy res://tests/screenshots.tscn || true
+          for n in menu game; do
+            [ -f builds/$n.jpg ] && echo "::notice title=shot-$n::$(base64 -w0 builds/$n.jpg)"
+          done
+          true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: builds/*.jpg
+          if-no-files-found: ignore

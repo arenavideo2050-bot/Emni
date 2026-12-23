@@ -85,13 +85,19 @@ func _physics_process(delta: float) -> void:
 		CharacterRig.animate_arms(_arm_pivots, _walk_phase, 0.0)
 		CharacterRig.idle_bob(model, Time.get_ticks_msec() * 0.001)
 
-	if _is_jump_requested() and is_on_floor():
+	# Read the requests every frame so touch presses never queue up.
+	var wants_jump := _is_jump_requested()
+	var wants_interact := _is_interact_requested()
+	var can_act := not input_locked and not DialogueSystem.is_active \
+		and Time.get_ticks_msec() - DialogueSystem.finished_at_msec > 250
+
+	if wants_jump and can_act and is_on_floor():
 		velocity.y = jump_velocity
 
 	move_and_slide()
 	_update_interaction()
 
-	if _is_interact_requested() and _current_interactable != null:
+	if wants_interact and can_act and _current_interactable != null:
 		_current_interactable.interact(self)
 
 

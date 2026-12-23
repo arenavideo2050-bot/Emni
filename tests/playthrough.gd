@@ -1,0 +1,124 @@
+extends Node
+## Bot playthrough: boots the real menu and game scenes, then finishes
+## every mission of both chapters through the same input path a player
+## uses (InputManager interact -> nearest Interactable -> dialogue /
+## cutscene). Teleports between targets; does not test pathfinding.
+##   godot --headless --path . res://tests/playthrough.tscn
+## WARNING: resets the local save.
+
+const GAME := preload("res://scenes/main/game.tscn")
+const MENU := preload("res://scenes/main/main_menu.tscn")
+
+var _failures := 0
+
+
+func _ready() -> void:
+	SaveSystem.reset_progress()
+	for locale in ["en", "bn"]:
+		TranslationServer.set_locale(locale)
+		for key in ["menu_new_game", "mission_01_title", "dlg_abdul_1", "cut_1952_1"]:
+			_check(tr(key) != key, "%s translation for %s" % [locale, key])
+
+	var menu: Node = MENU.instantiate()
+	add_child(menu)
+	await _frames(3)
+	_check(menu.get_script() != null and menu.new_game_button.pressed.get_connections().size() > 0,
+		"main menu buttons are connected")
+	menu.queue_free()
+	await _frames(2)
+
+	await _play_chapter("chapter_1952")
+	await _play_chapter("chapter_1971")
+
+	print("PLAYTHROUGH: %d failures" % _failures)
+	get_tree().quit(1 if _failures > 0 else 0)
+
+
+func _play_chapter(chapter_id: String) -> void:
+	SaveSystem.set_current_chapter(chapter_id)
+	SaveSystem.clear_active_mission()
+	var chapter: Dictionary = ChapterManager.load_chapter_data(chapter_id)
+	var spawn: Array = chapter.get("spawn", [0.0, 0.5, 8.0])
+	SaveSystem.set_player_position(Vector3(spawn[0], spawn[1], spawn[2]))
+	var game: Node = GAME.instantiate()
+	add_child(game)
+	await _frames(10)
+	_check(game.player.global_position.y > -1.0, chapter_id + ": player stands on the ground")
+
+	for mission_id in chapter.get("missions", []):
+		var guard := 0
+		while not SaveSystem.is_mission_complete(mission_id) and guard < 6:
+			guard += 1
+			_check(MissionSystem.active_mission_id == mission_id, "%s is the active mission" % mission_id)
+			await _do_stage(game, MissionSystem._active_stage())
+		_check(SaveSystem.is_mission_complete(mission_id), "%s completes" % mission_id)
+		if not SaveSystem.is_mission_complete(mission_id):
+			break
+		print("OK mission " + str(mission_id))
+		game.hud.hide_info()
+	game.queue_free()
+	await _frames(3)
+
+
+func _do_stage(game: Node, stage: Dictionary) -> void:
+	if stage.is_empty():
+		return
+	var marker: Array = stage.get("marker_position", [0.0, 0.0, 0.0])
+	var target := Vector3(marker[0], 0.5, marker[2])
+	var type := str(stage.get("type", ""))
+	if type == "reach":
+		# Approach from the front (+Z) so walls do not push the bot away.
+		game.player.global_position = target + Vector3(0, 0, float(stage.get("radius", 3.0)) - 0.2)
+		await _frames(10)
+		return
+	if type == "talk":
+		var npc := _npc_for_effect(str(stage.get("effect", "")))
+		_check(npc != null, "an NPC offers " + str(stage.get("effect", "")))
+		if npc == null:
+			return
+		npc.set_talking(true)  # stop wandering while the bot walks up
+		target = npc.global_position + Vector3(0, 0.5, 1.0)
+	else:
+		target += Vector3(0, 0, 1.0 if str(stage.get("target", "")) != "notice_board" else -1.0)
+	await get_tree().create_timer(0.3).timeout  # dialogue re-trigger guard
+	game.player.global_position = target
+	await _frames(5)
+	InputManager.interact_pressed = true
+	await _frames(5)
+	var steps := 0
+	while DialogueSystem.is_active and steps < 20:
+		steps += 1
+		var box: Node = game.get_node("DialogueUI").choices_box
+		if box.visible:
+			_check(Input.mouse_mode != Input.MOUSE_MODE_CAPTURED, "mouse is free for choices")
+			DialogueSystem.choose(0)
+		else:
+			DialogueSystem.advance()
+		await _frames(2)
+	var waited := 0.0
+	while CutscenePlayer.is_playing and waited < 60.0:
+		await get_tree().create_timer(0.5).timeout
+		waited += 0.5
+	await _frames(5)
+
+
+func _npc_for_effect(effect: String) -> NPC:
+	for node in get_tree().get_nodes_in_group("interactable"):
+		if node is NPC and node.dialogue_id != "":
+			var path := "res://data/dialogues/%s.json" % node.dialogue_id
+			var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if typeof(data) == TYPE_DICTIONARY and str(data.get("effect", "")) == effect:
+				return node
+	return null
+
+
+func _frames(count: int) -> void:
+	for i in count:
+		await get_tree().physics_frame
+		await get_tree().process_frame
+
+
+func _check(condition: bool, label: String) -> void:
+	if not condition:
+		_failures += 1
+		printerr("FAIL: " + label)

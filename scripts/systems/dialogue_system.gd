@@ -13,6 +13,7 @@ signal line_changed(speaker: String, text: String)
 signal choices_shown(choices: Array)
 
 var is_active: bool = false
+var finished_at_msec: int = -1000  ## guards against instant re-trigger
 
 var _current: Dictionary = {}
 var _current_line_id: String = ""
@@ -64,6 +65,7 @@ func start_dialogue(dialogue_id: String, npc: NPC = null) -> void:
 	var raw_id := str(parsed.get("dialogue_id", ""))
 	_voice_slug = raw_id.trim_prefix("dialogue_").trim_suffix("_intro")
 	is_active = true
+	UIManager.set_cursor_needed("dialogue", true)
 	if npc != null:
 		npc.set_talking(true)
 	_set_player_locked(true)
@@ -121,6 +123,8 @@ func _finish() -> void:
 	var dialogue_id := str(_current.get("dialogue_id", ""))
 	var effect := str(_current.get("effect", ""))
 	is_active = false
+	finished_at_msec = Time.get_ticks_msec()
+	UIManager.set_cursor_needed("dialogue", false)
 	if _current_npc != null:
 		_current_npc.set_talking(false)
 		_current_npc = null
@@ -131,6 +135,14 @@ func _finish() -> void:
 	dialogue_finished.emit(dialogue_id, effect)
 	if effect != "":
 		MissionSystem.notify_dialogue_effect(effect)
+
+
+## Drop a running dialogue without applying its effect (quit to menu).
+func abort() -> void:
+	is_active = false
+	_awaiting_choice = false
+	_current_npc = null
+	_current = {}
 
 
 func _unhandled_input(event: InputEvent) -> void:
