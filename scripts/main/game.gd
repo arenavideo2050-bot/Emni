@@ -74,9 +74,9 @@ func _apply_chapter_lighting(chapter_id: String) -> void:
 		env.ambient_light_energy = 0.55
 	else:
 		sun.light_color = Color(1.0, 0.9, 0.74)
-		sun.light_energy = 1.25
-		env.fog_density = 0.006
-		env.ambient_light_energy = 0.6
+		sun.light_energy = 1.15
+		env.fog_density = 0.0025
+		env.ambient_light_energy = 0.5
 
 
 ## Phase 6 quality presets. "auto" resolves to Medium on touch

@@ -33,6 +33,8 @@ func _ready() -> void:
 	close_button.text = tr("menu_back")
 	close_button.pressed.connect(hide_info)
 	$Control/Crosshair.visible = false
+	# Subtitles must draw above the cinematic bars.
+	$Control.move_child(subtitle_label, -1)
 	_style_text()
 	_guide = _make_label(20, Color(1.0, 0.86, 0.35))
 	_hint = _make_label(16, Color.WHITE)
@@ -148,6 +150,7 @@ func set_fade(alpha: float) -> void:
 
 
 func set_letterbox(enabled: bool) -> void:
+	get_tree().call_group("touch_controls", "set_visible", not enabled and InputManager.touch_mode)
 	$Control/LetterboxTop.visible = enabled
 	$Control/LetterboxBottom.visible = enabled
 

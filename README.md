@@ -12,13 +12,13 @@ covering Bangladesh's history from **1952 to 2024**.
 ## Status — first verified build (Alpha)
 
 Chapters 1952 and 1971 are playable with placeholder (primitive-shape)
-graphics. CI (`.github/workflows/tests.yml`, Godot 4.3) checks that
+graphics and original synthesized music. CI (`.github/workflows/tests.yml`, Godot 4.3) checks that
 every script loads, runs the unit tests, has a bot finish all 10
-missions, and checks the exported pack.
+missions, and checks the exported pack, and plays the Web build in Chromium (PC and phone).
 
 **Not yet verified:** real Windows and Android devices, touch controls
 by hand, performance, and an independent check of the historical text.
-**Not yet made:** music, Blender models, chapters after 1971.
+**Not yet made:** Blender models, chapters after 1971.
 
 ## Quick start
 
