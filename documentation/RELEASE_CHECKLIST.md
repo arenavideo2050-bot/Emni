@@ -6,7 +6,7 @@ until it is checked on real hardware.
 ## 1. Automated checks
 
 - [ ] `python3 tests/check_structure.py` passes
-- [ ] `godot --headless --path . -s tests/run_tests.gd` passes
+- [ ] `godot --headless --path . res://tests/run_tests.tscn` passes
 - [ ] Project opens in Godot 4.3+ with zero script errors in the log
 
 ## 2. PC smoke test (Windows build)

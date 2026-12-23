@@ -18,6 +18,9 @@ extends CanvasLayer
 @onready var fade_rect: ColorRect = $Control/FadeRect
 
 var _toast_timer: float = 0.0
+var _guide: Label
+var _hint: Label
+var _rotate: ColorRect
 
 
 func _ready() -> void:
@@ -29,10 +32,81 @@ func _ready() -> void:
 	fade_rect.color.a = 0.0
 	close_button.text = tr("menu_back")
 	close_button.pressed.connect(hide_info)
+	$Control/Crosshair.visible = false
+	# Subtitles must draw above the cinematic bars.
+	$Control.move_child(subtitle_label, -1)
+	_style_text()
+	_guide = _make_label(20, Color(1.0, 0.86, 0.35))
+	_hint = _make_label(16, Color.WHITE)
+	_hint.text = tr("hud_click_to_look")
+	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_hint.position.y -= 70.0
+	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	# Phones held upright see a tiny letterboxed view: ask to rotate.
+	_rotate = ColorRect.new()
+	_rotate.color = Color(0.04, 0.08, 0.06, 0.96)
+	_rotate.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var message := Label.new()
+	message.text = tr("hud_rotate")
+	message.add_theme_font_size_override("font_size", 44)
+	message.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_rotate.add_child(message)
+	$Control.add_child(_rotate)
+
+
+## Outlines keep text readable over bright sky and walls.
+func _style_text() -> void:
+	for label in $Control.find_children("*", "Label", true, false):
+		label.add_theme_constant_override("outline_size", 6)
+		label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
+	fps_label.visible = false
+	mission_title_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.35))
+
+
+func _make_label(font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_constant_override("outline_size", 8)
+	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$Control.add_child(label)
+	return label
+
+
+## Arrow + distance that follows the objective, clamped to the screen
+## edge when it is out of view.
+func point_to(marker: Node3D, player: Node3D, enabled: bool) -> void:
+	var camera := get_viewport().get_camera_3d()
+	_guide.visible = enabled and camera != null
+	if not _guide.visible:
+		return
+	var view: Vector2 = $Control.size
+	var target := marker.global_position + Vector3(0, 2.4, 0)
+	var local := camera.global_transform.affine_inverse() * target
+	var screen := camera.unproject_position(target)
+	var metres := int(player.global_position.distance_to(marker.global_position))
+	var arrow := "▼"
+	if local.z > 0.0 or screen.x < 40.0 or screen.x > view.x - 40.0:
+		var right := local.x >= 0.0
+		arrow = "▶" if right else "◀"
+		screen = Vector2(view.x - 70.0 if right else 70.0, view.y * 0.45)
+	_guide.text = "%s\n%d m" % [arrow, metres]
+	_guide.reset_size()
+	_guide.position = Vector2(screen.x - _guide.size.x * 0.5,
+		clampf(screen.y - _guide.size.y, 80.0, view.y - 200.0))
 
 
 func _process(delta: float) -> void:
-	fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
+	_hint.visible = not InputManager.touch_mode and OS.has_feature("web") \
+		and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not UIManager.needs_cursor() \
+		and not CutscenePlayer.is_playing
+	var window := DisplayServer.window_get_size()
+	_rotate.visible = InputManager.touch_mode and window.y > window.x
 	if _toast_timer > 0.0:
 		_toast_timer -= delta
 		toast_label.modulate.a = clampf(_toast_timer, 0.0, 1.0)
@@ -76,20 +150,26 @@ func set_fade(alpha: float) -> void:
 
 
 func set_letterbox(enabled: bool) -> void:
+	get_tree().call_group("touch_controls", "set_visible", not enabled and InputManager.touch_mode)
 	$Control/LetterboxTop.visible = enabled
 	$Control/LetterboxBottom.visible = enabled
 
 
 func set_interact_prompt(prompt: String) -> void:
 	prompt_label.text = prompt
-	prompt_label.visible = prompt != ""
+	# Touch screens show the action on the button instead of "E — ...".
+	prompt_label.visible = prompt != "" and not InputManager.touch_mode
+	get_tree().call_group("touch_controls", "set_action",
+		"" if prompt == "" else tr("hud_touch_talk" if prompt == tr("hud_prompt_talk") else "hud_touch_look"))
 
 
 func show_info(title: String, body: String) -> void:
 	info_title.text = title
 	info_body.text = body
 	info_panel.visible = true
+	UIManager.set_cursor_needed("info", true)
 
 
 func hide_info() -> void:
 	info_panel.visible = false
+	UIManager.set_cursor_needed("info", false)

@@ -16,19 +16,18 @@ signal interact_prompt_changed(prompt: String)
 
 @onready var camera_rig: Node3D = $CameraRig
 @onready var model: Node3D = $Model
-@onready var body_mesh: MeshInstance3D = $Model/Body
 
 var _walk_time: float = 0.0
 var _walk_phase: float = 0.0
 var _step_timer: float = 0.0
 var _current_interactable: Interactable = null
 var input_locked: bool = false
-var _arm_pivots: Array = []
+var _rig: Dictionary = {}
 
 
 func _ready() -> void:
 	add_to_group("player")
-	_arm_pivots = CharacterRig.build_arms(model)
+	_build_rig(Color(0.92, 0.9, 0.82))
 
 
 func set_input_locked(locked: bool) -> void:
@@ -42,10 +41,12 @@ func apply_character(data: Dictionary) -> void:
 	sprint_speed = float(data.get("sprint_speed", 8.5))
 	var color: Array = data.get("color", [0.2, 0.4, 0.7])
 	if color.size() == 3:
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(float(color[0]), float(color[1]), float(color[2]))
-		mat.roughness = 0.8
-		body_mesh.material_override = mat
+		_build_rig(Color(float(color[0]), float(color[1]), float(color[2])))
+
+
+func _build_rig(shirt: Color) -> void:
+	_rig = CharacterRig.build(model, {"style": "pajama", "shirt": shirt,
+		"lower": Color(0.9, 0.88, 0.8)})
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -74,7 +75,7 @@ func _physics_process(delta: float) -> void:
 		_walk_time += delta * (10.0 if speed > walk_speed else 7.0)
 		_walk_phase += delta * (11.0 if speed > walk_speed else 8.0)
 		model.position.y = abs(sin(_walk_time)) * 0.04
-		CharacterRig.animate_arms(_arm_pivots, _walk_phase, 1.0)
+		CharacterRig.animate(_rig, _walk_phase, 1.0)
 		_step_timer -= delta
 		if is_on_floor() and _step_timer <= 0.0:
 			AudioManager.play_footstep()
@@ -82,16 +83,22 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, acceleration * delta)
 		velocity.z = move_toward(velocity.z, 0.0, acceleration * delta)
-		CharacterRig.animate_arms(_arm_pivots, _walk_phase, 0.0)
+		CharacterRig.animate(_rig, _walk_phase, 0.0)
 		CharacterRig.idle_bob(model, Time.get_ticks_msec() * 0.001)
 
-	if _is_jump_requested() and is_on_floor():
+	# Read the requests every frame so touch presses never queue up.
+	var wants_jump := _is_jump_requested()
+	var wants_interact := _is_interact_requested()
+	var can_act := not input_locked and not DialogueSystem.is_active \
+		and Time.get_ticks_msec() - DialogueSystem.finished_at_msec > 250
+
+	if wants_jump and can_act and is_on_floor():
 		velocity.y = jump_velocity
 
 	move_and_slide()
 	_update_interaction()
 
-	if _is_interact_requested() and _current_interactable != null:
+	if wants_interact and can_act and _current_interactable != null:
 		_current_interactable.interact(self)
 
 

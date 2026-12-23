@@ -113,3 +113,13 @@ well_1971_title,Camp Well
 well_1971_body,"The camp well was the heart of the settlement. Every morning, women and children lined up here for water."
 ration_1971_title,Ration Distribution
 ration_1971_body,"Volunteers weighed out rice for each family. The queue stretched past the tents, but no one was turned away."
+intro_1952_1,"Dhaka, February 1952. A quiet morning, but not for long."
+intro_1952_2,"The question on every lip: will Bangla be a state language?"
+intro_1952_3,"Your journey begins. Follow the golden light. (tap to skip)"
+hud_touch_talk,Talk
+hud_touch_look,Look
+hud_click_to_look,Click to look around with the mouse
+hud_rotate,Please turn your phone sideways
+touch_jump,Jump
+touch_run,Run
+touch_archive,Archive

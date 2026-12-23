@@ -29,6 +29,8 @@ func _ready() -> void:
 		_build_1971_world()
 	else:
 		_build_1952_world()
+	_build_boundary()
+	_bake_static()
 
 
 func _build_1952_world() -> void:
@@ -45,17 +47,13 @@ func _build_1952_world() -> void:
 	_build_tram()
 	_build_market()
 	_build_benches()
-	_build_ground_patches()
 	_spawn_npcs()
 
 
 # --- Construction helpers ----------------------------------------------------
 
-func _make_material(color: Color, roughness: float = 0.9) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = roughness
-	return mat
+func _make_material(color: Color, _roughness: float = 0.9) -> StandardMaterial3D:
+	return CharacterRig.material(color)
 
 
 ## Box at `pos` (centre). Optionally gives it a StaticBody3D.
@@ -112,83 +110,258 @@ func _add_sphere(parent: Node, radius: float, pos: Vector3, color: Color, squash
 
 func _build_ground() -> void:
 	_add_box(self, Vector3(64, 1, 64), Vector3(0, -0.5, 0), GRASS)
+	_build_ground_body_texture(Color(0.30, 0.45, 0.20), Color(0.46, 0.56, 0.27), Vector2(64, 64), 0.004)
+
+
+## Mottled earth/grass: one noise-textured plane just above the ground.
+func _build_ground_body_texture(dark: Color, light: Color, size: Vector2, height: float) -> void:
+	var noise := FastNoiseLite.new()
+	noise.frequency = 0.02
+	noise.fractal_octaves = 4
+	var ramp := Gradient.new()
+	ramp.set_color(0, dark)
+	ramp.set_color(1, light)
+	var texture := NoiseTexture2D.new()
+	texture.width = 256
+	texture.height = 256
+	texture.seamless = true
+	texture.noise = noise
+	texture.color_ramp = ramp
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = texture
+	mat.uv1_scale = Vector3(size.x / 16.0, size.y / 16.0, 1.0)
+	mat.roughness = 1.0
+	var plane := PlaneMesh.new()
+	plane.size = size
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = plane
+	mesh.material_override = mat
+	mesh.position.y = height
+	add_child(mesh)
 
 
 func _build_paths() -> void:
-	_add_box(self, Vector3(3.5, 0.04, 34), Vector3(0, 0.02, 0), DIRT, false)  # main north-south road
-	_add_box(self, Vector3(30, 0.04, 3.5), Vector3(0, 0.02, 4), DIRT, false)  # east-west plaza
-	_add_box(self, Vector3(6, 0.04, 6), Vector3(0, 0.02, 8), DIRT, false)  # spawn plaza
+	var brick_road := Color(0.55, 0.36, 0.27)
+	_add_box(self, Vector3(4.6, 0.02, 40), Vector3(0, 0.02, -4), brick_road, false)
+	_add_box(self, Vector3(34, 0.02, 3.6), Vector3(0, 0.022, 4), brick_road, false)
+	_add_box(self, Vector3(7, 0.02, 7), Vector3(0, 0.024, 8), DIRT, false)
+	# Brick joints and a pale stone kerb.
+	for i in 40:
+		_add_box(self, Vector3(4.6, 0.005, 0.05), Vector3(0, 0.034, -23.5 + i), brick_road.darkened(0.3), false)
+	for x in [-2.45, 2.45]:
+		_add_box(self, Vector3(0.3, 0.14, 40), Vector3(x, 0.05, -4), Color(0.78, 0.73, 0.62), false)
 
 
 func _build_buildings() -> void:
-	_make_building(Vector3(0, 0, -14), Vector3(16, 7, 6), BRICK, "University Main Building")
-	_make_building(Vector3(-14, 0, -6), Vector3(7, 4.5, 10), CREAM, "Market Building")
-	_make_building(Vector3(13, 0, -8), Vector3(8, 5, 8), WHITE, "Mosque")
-	_make_building(Vector3(12, 0, 8), Vector3(6, 3.5, 6), CREAM, "House")
-	_make_building(Vector3(10, 0, 15), Vector3(6, 3.5, 6), BRICK, "House")
-	_make_building(Vector3(-12, 0, 12), Vector3(6, 3.5, 6), WHITE, "House")
-	_build_clock_tower(Vector3(-8, 0, 10))
+	_build_university(Vector3(0, 0, -14))
+	_make_building(Vector3(-17, 0, -6), Vector3(7, 4.5, 10), Color(0.86, 0.72, 0.46), "Market Building")
+	_build_mosque(Vector3(15, 0, -8))
+	_make_building(Vector3(13, 0, 10), Vector3(6, 3.5, 6), CREAM, "House")
+	_make_building(Vector3(10, 0, 19), Vector3(6, 3.5, 6), BRICK, "House")
+	_make_building(Vector3(-13, 0, 16), Vector3(6, 3.5, 6), Color(0.62, 0.72, 0.66), "House")
+	_build_clock_tower(Vector3(-11, 0, 12))
+	_build_skyline()
+
+
+## Pointed-arch opening on a +Z facing wall: dark rectangle + round top.
+func _add_arch(x: float, base_y: float, z: float, width: float, height: float, trim: Color) -> void:
+	var dark := Color(0.13, 0.09, 0.08)
+	_add_box(self, Vector3(width + 0.24, height, 0.08), Vector3(x, base_y + height * 0.5, z), trim, false)
+	_add_box(self, Vector3(width, height, 0.12), Vector3(x, base_y + height * 0.5, z + 0.01), dark, false)
+	for layer in [[width * 0.5 + 0.12, 0.08, trim, 0.0], [width * 0.5, 0.12, dark, 0.01]]:
+		var disc := _add_cylinder(self, layer[0], layer[0], layer[1], Vector3(x, base_y + height, z + layer[3]), layer[2])
+		disc.rotation.x = PI * 0.5
+
+
+func _add_dome(pos: Vector3, radius: float, color: Color) -> void:
+	_add_cylinder(self, radius * 1.05, radius * 1.05, radius * 0.6, pos + Vector3(0, radius * 0.3, 0), CREAM)
+	_add_sphere(self, radius, pos + Vector3(0, radius * 0.65, 0), color, 1.15)
+	_add_cylinder(self, 0.02, 0.08, radius * 0.9, pos + Vector3(0, radius * 2.1, 0), Color(0.85, 0.68, 0.25))
+
+
+## Curzon Hall inspired red-brick hall with a walk-through archway.
+func _build_university(pos: Vector3) -> void:
+	var red := Color(0.64, 0.23, 0.17)
+	var front := pos.z + 3.0
+	for side in [-1.0, 1.0]:
+		var cx: float = side * 5.5
+		_add_box(self, Vector3(6.6, 6.4, 6.0), Vector3(cx, 3.2, pos.z), red)
+		_add_box(self, Vector3(6.9, 0.25, 6.3), Vector3(cx, 3.35, pos.z), CREAM, false)
+		_add_box(self, Vector3(6.9, 0.45, 6.3), Vector3(cx, 6.6, pos.z), CREAM, false)
+		for i in 3:
+			var x: float = cx - 2.0 + i * 2.0
+			_add_arch(x, 0.5, front + 0.06, 1.15, 1.7, CREAM)
+			_add_arch(x, 3.9, front + 0.06, 1.0, 1.4, CREAM)
+		for i in 7:
+			_add_box(self, Vector3(0.35, 0.5, 0.35), Vector3(cx - 3.0 + i, 7.05, front - 0.15), red, false)
+		# Corner turrets with chhatri domes.
+		_add_cylinder(self, 0.55, 0.62, 8.0, Vector3(side * 8.8, 4.0, front), red.darkened(0.1))
+		_add_dome(Vector3(side * 8.8, 8.0, front), 0.75, Color(0.9, 0.86, 0.76))
+	# Central bay above the passage.
+	_add_box(self, Vector3(4.4, 3.6, 6.2), Vector3(0, 5.9, pos.z), red)
+	_add_box(self, Vector3(4.8, 0.4, 6.6), Vector3(0, 7.9, pos.z), CREAM, false)
+	for x in [-1.3, 0.0, 1.3]:
+		_add_arch(x, 4.9, front + 0.16, 0.8, 1.5, CREAM)
+	for side in [-1.0, 1.0]:
+		_add_box(self, Vector3(0.3, 4.1, 0.3), Vector3(side * 2.25, 2.05, front + 0.15), CREAM, false)
+	_add_dome(Vector3(0, 8.1, pos.z), 1.9, Color(0.92, 0.88, 0.78))
+
+
+func _build_mosque(pos: Vector3) -> void:
+	_add_box(self, Vector3(8, 4.2, 8), pos + Vector3(0, 2.1, 0), WHITE)
+	_add_box(self, Vector3(8.4, 0.35, 8.4), pos + Vector3(0, 4.35, 0), Color(0.3, 0.55, 0.45), false)
+	for x in [-2.4, 0.0, 2.4]:
+		_add_arch(pos.x + x, 0.2, pos.z + 4.06, 1.3, 2.0, Color(0.3, 0.55, 0.45))
+	_add_dome(pos + Vector3(0, 4.5, 0), 2.1, WHITE)
+	for x in [-3.7, 3.7]:
+		_add_cylinder(self, 0.3, 0.36, 8.0, pos + Vector3(x, 4.0, 3.7), WHITE)
+		_add_dome(pos + Vector3(x, 8.0, 3.7), 0.45, Color(0.3, 0.55, 0.45))
 
 
 func _make_building(base_pos: Vector3, size: Vector3, color: Color, _building_name: String) -> void:
 	var center := base_pos + Vector3(0, size.y * 0.5, 0)
 	_add_box(self, size, center, color)
-	# Cornice: a slightly projecting band under the roof, classic for
-	# 1950s Dhaka institutional buildings.
-	_add_box(self, size + Vector3(0.35, 0.35, 0.35), center + Vector3(0, size.y * 0.5 - 0.18, 0), color.darkened(0.15), false)
-	# Roof slab
-	_add_box(self, size + Vector3(0.6, 0.4, 0.6), center + Vector3(0, size.y * 0.5 + 0.2, 0), DARK_ROOF)
-	# Windows on the south (+Z) face — the side the player approaches from.
+	_add_box(self, Vector3(size.x + 0.1, 0.5, size.z + 0.1), base_pos + Vector3(0, 0.25, 0), color.darkened(0.3), false)
+	# Sloped corrugated-tin roof.
+	var roof := PrismMesh.new()
+	roof.size = Vector3(size.z + 0.9, 1.5, size.x + 0.9)
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = roof
+	mesh.material_override = _make_material(Color(0.47, 0.33, 0.27))
+	mesh.position = base_pos + Vector3(0, size.y + 0.75, 0)
+	mesh.rotation.y = PI * 0.5
+	add_child(mesh)
 	var front_z := base_pos.z + size.z * 0.5 + 0.06
-	var cols := maxi(2, int(size.x / 3.0))
-	for i in cols:
-		var x := base_pos.x - size.x * 0.5 + 1.5 + i * (size.x - 3.0) / maxf(float(cols - 1), 1.0)
-		for row in 2:
-			var y := 1.6 + row * 2.2
-			if y < size.y - 0.6:
-				_add_box(self, Vector3(1.2, 1.2, 0.12), Vector3(x, y, front_z), Color(0.12, 0.14, 0.18), false)
-	# Door
-	_add_box(self, Vector3(1.4, 2.2, 0.12), Vector3(base_pos.x, 1.1, front_z), Color(0.25, 0.18, 0.12), false)
+	_add_box(self, Vector3(1.3, 2.2, 0.12), Vector3(base_pos.x, 1.1, front_z), Color(0.2, 0.36, 0.3), false)
+	for side in [-1.0, 1.0]:
+		var x: float = base_pos.x + side * (size.x * 0.3)
+		_add_box(self, Vector3(1.2, 1.3, 0.1), Vector3(x, 1.8, front_z), WHITE, false)
+		_add_box(self, Vector3(1.0, 1.1, 0.12), Vector3(x, 1.8, front_z + 0.01), Color(0.2, 0.36, 0.3), false)
+		_add_box(self, Vector3(0.05, 1.1, 0.14), Vector3(x, 1.8, front_z + 0.01), WHITE, false)
+
+
+func _build_skyline() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1952
+	var colors := [Color(0.62, 0.45, 0.38), Color(0.75, 0.68, 0.56), Color(0.58, 0.55, 0.52)]
+	for i in 11:
+		var along := -30.0 + i * 6.0
+		var height := rng.randf_range(4.0, 9.0)
+		_add_box(self, Vector3(5.2, height, 3.0), Vector3(along, height * 0.5, -34.5), colors[i % 3], false)
+		for side in [-34.5, 34.5]:
+			height = rng.randf_range(3.0, 7.0)
+			_add_box(self, Vector3(3.0, height, 5.2), Vector3(side, height * 0.5, along), colors[(i + 1) % 3], false)
+		_add_box(self, Vector3(5.2, 3.0, 3.0), Vector3(along, 1.5, 34.5), colors[(i + 2) % 3], false)
 
 
 func _build_clock_tower(pos: Vector3) -> void:
-	_add_cylinder(self, 1.0, 1.3, 9.0, pos + Vector3(0, 4.5, 0), CREAM)
-	_add_box(self, Vector3(3.2, 1.6, 3.2), pos + Vector3(0, 9.8, 0), WHITE)
-	_add_cylinder(self, 0.1, 2.2, 1.6, pos + Vector3(0, 11.4, 0), DARK_ROOF)
-	_add_sphere(self, 0.35, pos + Vector3(0, 12.4, 0), Color(0.85, 0.7, 0.3), 1.0)
+	_add_box(self, Vector3(2.2, 8.0, 2.2), pos + Vector3(0, 4.0, 0), Color(0.64, 0.23, 0.17))
+	for y in [2.6, 5.4, 8.0]:
+		_add_box(self, Vector3(2.5, 0.25, 2.5), pos + Vector3(0, y, 0), CREAM, false)
+	var face := _add_cylinder(self, 0.7, 0.7, 0.1, pos + Vector3(0, 6.8, 1.14), WHITE)
+	face.rotation.x = PI * 0.5
+	_add_box(self, Vector3(0.08, 0.55, 0.05), pos + Vector3(0, 7.0, 1.21), DARK_ROOF, false)
+	_add_box(self, Vector3(0.4, 0.08, 0.05), pos + Vector3(0.16, 6.8, 1.21), DARK_ROOF, false)
+	_add_dome(pos + Vector3(0, 8.1, 0), 1.0, CREAM)
 
 
 func _build_trees() -> void:
-	for pos in [
-		Vector3(-5, 0, -2), Vector3(5, 0, -3), Vector3(-4, 0, 12),
-		Vector3(7, 0, 12), Vector3(-7, 0, 0), Vector3(7, 0, -1),
-		Vector3(-3, 0, -8), Vector3(4, 0, -9), Vector3(-9, 0, 6),
-		Vector3(9, 0, 2),
-	]:
-		_make_tree(pos)
+	var spots := [
+		Vector3(-6, 0, -2.5), Vector3(5.5, 0, -4), Vector3(-5, 0, 13.5),
+		Vector3(6.5, 0, 14), Vector3(-9, 0, 0.5), Vector3(9.5, 0, -0.5),
+		Vector3(-12, 0, -13), Vector3(11, 0, -16), Vector3(-9, 0, 7),
+		Vector3(10, 0, 2), Vector3(-6, 0, 20), Vector3(5, 0, 23),
+		Vector3(-17, 0, 7), Vector3(18, 0, 4), Vector3(-8, 0, -22), Vector3(7, 0, -23),
+	]
+	for i in spots.size():
+		if i % 4 == 3:
+			_make_palm(spots[i])
+		else:
+			# Every third tree is a shimul in February bloom.
+			_make_tree(spots[i], i % 3 == 0)
+	# Grass tufts.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 21
+	for i in 260:
+		var spot := Vector3(rng.randf_range(-24, 24), 0.1, rng.randf_range(-26, 26))
+		if absf(spot.x) < 3.2 or absf(spot.z - 4.0) < 2.4:
+			continue
+		var tuft := _add_cylinder(self, 0.0, 0.14, 0.26, spot, LEAF.lightened(0.12 if i % 2 == 0 else 0.0))
+		(tuft.mesh as CylinderMesh).radial_segments = 4
 
 
-func _make_tree(pos: Vector3) -> void:
-	_add_cylinder(self, 0.15, 0.22, 2.2, pos + Vector3(0, 1.1, 0), TRUNK)
-	_add_sphere(self, 1.4, pos + Vector3(0, 3.2, 0), LEAF)
-	_add_sphere(self, 1.0, pos + Vector3(0.5, 4.2, 0.2), LEAF)
+func _make_tree(pos: Vector3, blooming: bool = false) -> void:
+	_add_cylinder(self, 0.18, 0.34, 2.8, pos + Vector3(0, 1.4, 0), TRUNK)
+	var trunk_body := _add_box(self, Vector3(0.45, 2.0, 0.45), pos + Vector3(0, 1.0, 0), TRUNK)
+	trunk_body.get_child(0).visible = false
+	var leaf := Color(0.19, 0.40, 0.17)
+	var top := Color(0.82, 0.19, 0.10) if blooming else Color(0.29, 0.52, 0.2)
+	for branch in [[Vector3(0, 3.4, 0), 1.35, leaf], [Vector3(1.0, 3.0, 0.3), 0.9, leaf],
+			[Vector3(-0.95, 3.15, -0.2), 0.95, leaf], [Vector3(0.25, 4.25, 0.1), 0.95, top],
+			[Vector3(-0.45, 3.7, 0.8), 0.7, top], [Vector3(0.7, 3.8, -0.6), 0.7, top]]:
+		_add_sphere(self, branch[1], pos + branch[0], branch[2], 0.8)
+
+
+func _make_palm(pos: Vector3) -> void:
+	_add_cylinder(self, 0.14, 0.24, 6.0, pos + Vector3(0, 3.0, 0), Color(0.5, 0.42, 0.3))
+	for i in 8:
+		var angle := TAU * i / 8.0
+		var frond := _add_sphere(self, 1.0, pos + Vector3(cos(angle) * 0.95, 5.9, sin(angle) * 0.95), Color(0.24, 0.5, 0.18))
+		frond.scale = Vector3(1.2, 0.09, 0.28)
+		frond.rotation = Vector3(0, -angle, -0.35)
+	for i in 3:
+		_add_sphere(self, 0.18, pos + Vector3(cos(i * 2.1) * 0.25, 5.65, sin(i * 2.1) * 0.25), Color(0.45, 0.55, 0.2))
 
 
 func _build_lamps() -> void:
-	for pos in [Vector3(-2.2, 0, 6), Vector3(2.2, 0, 6), Vector3(-2.2, 0, -2), Vector3(2.2, 0, -2)]:
-		_add_cylinder(self, 0.08, 0.1, 3.2, pos + Vector3(0, 1.6, 0), Color(0.15, 0.15, 0.16))
-		var bulb_mat := StandardMaterial3D.new()
-		bulb_mat.albedo_color = Color(1.0, 0.9, 0.6)
-		bulb_mat.emission_enabled = true
-		bulb_mat.emission = Color(1.0, 0.85, 0.5)
-		var bulb := MeshInstance3D.new()
-		var sphere := SphereMesh.new()
-		sphere.radius = 0.18
-		sphere.height = 0.36
-		bulb.mesh = sphere
-		bulb.material_override = bulb_mat
-		bulb.position = pos + Vector3(0, 3.35, 0)
-		add_child(bulb)
+	for pos in [Vector3(-2.9, 0, 9), Vector3(2.9, 0, 9), Vector3(-2.9, 0, -2), Vector3(2.9, 0, -2), Vector3(-2.9, 0, 1), Vector3(2.9, 0, 14)]:
+		_add_cylinder(self, 0.06, 0.1, 3.2, pos + Vector3(0, 1.6, 0), Color(0.1, 0.14, 0.12))
+		_add_box(self, Vector3(0.34, 0.4, 0.34), pos + Vector3(0, 3.35, 0), Color(1.0, 0.86, 0.5), false)
+		_add_cylinder(self, 0.0, 0.34, 0.22, pos + Vector3(0, 3.66, 0), Color(0.1, 0.14, 0.12))
+
+
+## Invisible walls so nobody walks off the edge of the world.
+func _build_boundary() -> void:
+	for wall in [[Vector3(52, 6, 1), Vector3(0, 3, -27)], [Vector3(52, 6, 1), Vector3(0, 3, 27)],
+			[Vector3(1, 6, 56), Vector3(-25, 3, 0)], [Vector3(1, 6, 56), Vector3(25, 3, 0)]]:
+		var body := StaticBody3D.new()
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = wall[0]
+		shape.shape = box
+		body.add_child(shape)
+		body.position = wall[1]
+		add_child(body)
+
+
+## Merge all static scenery into one mesh per material. Hundreds of
+## draw calls become a few dozen, which matters on phones and Web.
+func _bake_static() -> void:
+	var tools: Dictionary = {}
+	var baked: Array = []
+	_collect_static(self, Transform3D.IDENTITY, tools, baked)
+	for mat in tools:
+		var merged := MeshInstance3D.new()
+		merged.mesh = (tools[mat] as SurfaceTool).commit()
+		merged.material_override = mat
+		add_child(merged)
+	for mesh in baked:
+		mesh.queue_free()
+
+
+func _collect_static(node: Node, xform: Transform3D, tools: Dictionary, baked: Array) -> void:
+	for child in node.get_children():
+		if child is Interactable or not child is Node3D or not (child as Node3D).visible:
+			continue
+		var child_xform: Transform3D = xform * (child as Node3D).transform
+		var instance := child as MeshInstance3D
+		if instance != null and instance.material_override != null:
+			var mat := instance.material_override
+			if not tools.has(mat):
+				tools[mat] = SurfaceTool.new()
+			(tools[mat] as SurfaceTool).append_from(instance.mesh, 0, child_xform)
+			baked.append(instance)
+		_collect_static(child, child_xform, tools, baked)
 
 
 func _build_notice_board() -> void:
@@ -235,79 +408,86 @@ func _build_rickshaw(pos: Vector3 = Vector3(7.5, 0, -1)) -> void:
 
 
 func _spawn_npcs() -> void:
-	var defs: Array[Dictionary] = [
-		{"npc_id": "npc_abdul", "name": "Abdul — Student", "pos": Vector3(-4, 0, 2), "radius": 5.0, "dialogue_id": "dialogue_abdul_intro", "color": Color(0.2, 0.4, 0.7)},
-		{"npc_id": "npc_rahim", "name": "Rahim — Rickshaw Puller", "pos": Vector3(6, 0, -2), "radius": 4.0, "dialogue_id": "dialogue_rahim_intro", "color": Color(0.55, 0.35, 0.2)},
-		{"npc_id": "npc_begum", "name": "Mrs. Begum — Teacher", "pos": Vector3(-6, 0, -6), "radius": 4.0, "dialogue_id": "dialogue_begum_intro", "color": Color(0.75, 0.6, 0.35)},
-		{"npc_id": "npc_kaloo", "name": "Kaloo — Vendor", "pos": Vector3(-6.5, 0, 7.8), "radius": 2.0, "dialogue_id": "dialogue_kaloo_intro", "color": Color(0.85, 0.6, 0.3)},
-		{"npc_id": "npc_fatema", "name": "Fatema — Schoolgirl", "pos": Vector3(4, 0, 10), "radius": 3.0, "dialogue_id": "dialogue_fatema_intro", "color": Color(0.9, 0.85, 0.9)},
-		{"npc_id": "npc_majid", "name": "Majid — Bus Driver", "pos": Vector3(8, 0, 3), "radius": 3.0, "dialogue_id": "", "color": Color(0.3, 0.4, 0.5)},
-		{"npc_id": "npc_haji", "name": "Haji Karim — Elder", "pos": Vector3(-3, 0, -9), "radius": 3.0, "dialogue_id": "", "color": Color(0.7, 0.7, 0.7)},
-	]
+	_spawn([
+		{"npc_id": "npc_abdul", "name": "Abdul — Student", "name_bn": "আব্দুল — ছাত্র", "pos": Vector3(-3.4, 0, 2), "radius": 1.5, "dialogue_id": "dialogue_abdul_intro",
+			"outfit": {"style": "pajama", "shirt": Color(0.93, 0.92, 0.86), "lower": Color(0.85, 0.83, 0.76)}},
+		{"npc_id": "npc_rahim", "name": "Rahim — Rickshaw Puller", "name_bn": "রহিম — রিকশাচালক", "pos": Vector3(6.5, 0, -0.5), "radius": 1.5, "dialogue_id": "dialogue_rahim_intro",
+			"outfit": {"style": "lungi", "shirt": Color(0.72, 0.6, 0.42), "lower": Color(0.2, 0.35, 0.45), "skin": Color(0.5, 0.33, 0.22)}},
+		{"npc_id": "npc_begum", "name": "Mrs. Begum — Teacher", "name_bn": "মিসেস বেগম — শিক্ষিকা", "pos": Vector3(-5, 0, -6), "radius": 1.5, "dialogue_id": "dialogue_begum_intro",
+			"outfit": {"style": "sari", "shirt": Color(0.45, 0.16, 0.2), "lower": Color(0.9, 0.82, 0.6), "scale": 0.96}},
+		{"npc_id": "npc_kaloo", "name": "Kaloo — Vendor", "name_bn": "কালু — ফেরিওয়ালা", "pos": Vector3(-5.6, 0, 8), "radius": 0.8, "dialogue_id": "dialogue_kaloo_intro",
+			"outfit": {"style": "lungi", "shirt": Color(0.88, 0.62, 0.3), "lower": Color(0.35, 0.2, 0.35), "beard": Color(0.1, 0.08, 0.07)}},
+		{"npc_id": "npc_fatema", "name": "Fatema — Schoolgirl", "name_bn": "ফাতেমা — স্কুলছাত্রী", "pos": Vector3(4, 0, 11), "radius": 1.5, "dialogue_id": "dialogue_fatema_intro",
+			"outfit": {"style": "sari", "shirt": Color(0.95, 0.95, 0.95), "lower": Color(0.2, 0.3, 0.55), "scale": 0.8}},
+		{"npc_id": "npc_majid", "name": "Majid — Bus Driver", "name_bn": "মজিদ — বাসচালক", "pos": Vector3(8, 0, 4), "radius": 3.0, "dialogue_id": "",
+			"outfit": {"style": "trousers", "shirt": Color(0.3, 0.42, 0.5), "lower": Color(0.2, 0.2, 0.22)}},
+		{"npc_id": "npc_haji", "name": "Haji Karim — Elder", "name_bn": "হাজী করিম — মুরব্বি", "pos": Vector3(-4, 0, -9), "radius": 2.0, "dialogue_id": "",
+			"outfit": {"style": "pajama", "shirt": Color(0.96, 0.96, 0.94), "lower": Color(0.9, 0.9, 0.88), "cap": Color(0.97, 0.97, 0.95), "beard": Color(0.85, 0.85, 0.83)}},
+		{"npc_id": "npc_walker_1", "name": "", "name_bn": "", "pos": Vector3(1.5, 0, -7), "radius": 2.5, "dialogue_id": "",
+			"outfit": {"style": "sari", "shirt": Color(0.2, 0.4, 0.3), "lower": Color(0.75, 0.3, 0.2)}},
+		{"npc_id": "npc_walker_2", "name": "", "name_bn": "", "pos": Vector3(-10, 0, 4), "radius": 5.0, "dialogue_id": "",
+			"outfit": {"style": "lungi", "shirt": Color(0.6, 0.7, 0.75), "lower": Color(0.3, 0.4, 0.25)}},
+		{"npc_id": "npc_walker_3", "name": "", "name_bn": "", "pos": Vector3(11, 0, 5), "radius": 4.0, "dialogue_id": "",
+			"outfit": {"style": "trousers", "shirt": Color(0.92, 0.9, 0.82), "lower": Color(0.35, 0.28, 0.2)}},
+	])
+
+
+func _spawn(defs: Array) -> void:
+	var bangla := TranslationServer.get_locale().begins_with("bn")
 	for definition in defs:
-		var npc: Node3D = NPC_SCENE.instantiate() as Node3D
+		var npc: NPC = NPC_SCENE.instantiate() as NPC
 		npc.position = definition["pos"]
-		npc.set("npc_id", definition["npc_id"])
-		npc.set("display_name", definition["name"])
-		npc.set("dialogue_id", definition["dialogue_id"])
-		npc.set("wander_radius", definition["radius"])
-		npc.set("body_color", definition["color"])
-		if str(definition["dialogue_id"]) != "":
-			npc.set("prompt_text", tr("hud_prompt_talk"))
+		npc.npc_id = definition["npc_id"]
+		npc.display_name = definition.get("name_bn" if bangla else "name", definition["name"])
+		npc.dialogue_id = definition["dialogue_id"]
+		npc.wander_radius = definition["radius"]
+		npc.outfit = definition.get("outfit", {})
+		npc.body_color = definition.get("color", Color(0.8, 0.8, 0.75))
+		if npc.dialogue_id != "":
+			npc.prompt_text = tr("hud_prompt_talk")
 		add_child(npc)
+		if npc.dialogue_id == "":
+			npc.remove_from_group("interactable")
 
 
 # --- Phase 3: Dhaka 1952 street life -----------------------------------------
 
 func _build_street() -> void:
-	# North-south road with centre dashes and tram tracks (Dhaka had
-	# tramways until 1971), plus raised sidewalks on both sides.
-	_add_box(self, Vector3(3.6, 0.03, 34), Vector3(0, 0.03, 0), Color(0.35, 0.34, 0.33), false)
-	for z in [-14.0, -11.0, -8.0, -5.0, -2.0, 1.0, 4.0, 7.0, 10.0, 13.0]:
-		_add_box(self, Vector3(0.35, 0.04, 1.6), Vector3(0, 0.05, z), Color(0.9, 0.88, 0.8), false)
-	for offset_x in [-0.9, 0.9]:
-		_add_box(self, Vector3(0.08, 0.045, 34), Vector3(offset_x, 0.045, 0), Color(0.25, 0.25, 0.27), false)
-	for offset_x in [-2.3, 2.3]:
-		_add_box(self, Vector3(1.2, 0.12, 34), Vector3(offset_x, 0.06, 0), Color(0.55, 0.5, 0.45), false)
+	# East-west tram line (Dhaka's trams ran until the 1960s).
+	for z in [3.4, 4.6]:
+		_add_box(self, Vector3(34, 0.05, 0.08), Vector3(0, 0.045, z), Color(0.22, 0.22, 0.24), false)
 
 
 func _build_university_gate() -> void:
-	# Campus gate: two pillars, an arch beam and a name sign, on the
-	# main road in front of the university building.
 	var gate_z := -6.0
-	for x in [-2.4, 2.4]:
-		_add_box(self, Vector3(0.8, 4.2, 0.8), Vector3(x, 2.1, gate_z), CREAM)
-		_add_box(self, Vector3(1.1, 0.3, 1.1), Vector3(x, 4.35, gate_z), DARK_ROOF)
-	_add_box(self, Vector3(6.2, 0.7, 0.6), Vector3(0, 3.9, gate_z), CREAM)
-	var sign := MeshInstance3D.new()
-	var sign_mesh := BoxMesh.new()
-	sign_mesh.size = Vector3(4.6, 0.5, 0.08)
-	sign.mesh = sign_mesh
-	sign.position = Vector3(0, 3.55, gate_z + 0.35)
-	sign.material_override = _make_material(Color(0.15, 0.3, 0.15))
-	add_child(sign)
+	for x in [-2.9, 2.9]:
+		_add_box(self, Vector3(0.8, 4.2, 0.8), Vector3(x, 2.1, gate_z), Color(0.64, 0.23, 0.17))
+		_add_dome(Vector3(x, 4.2, gate_z), 0.45, CREAM)
+	_add_box(self, Vector3(5.2, 0.7, 0.4), Vector3(0, 3.8, gate_z), CREAM, false)
 	var label := Label3D.new()
 	label.text = "ঢাকা বিশ্ববিদ্যালয়"
 	label.font_size = 96
 	label.pixel_size = 0.004
-	label.billboard = 1
-	label.position = Vector3(0, 3.55, gate_z + 0.45)
+	label.modulate = Color(0.35, 0.1, 0.08)
+	label.outline_size = 0
+	label.position = Vector3(0, 3.8, gate_z + 0.23)
 	add_child(label)
 
 
 func _build_tram() -> void:
-	# A stationary Dhaka tram on the tracks, just south of the gate.
-	var pos := Vector3(-0.9, 0, 1.5)
-	_add_box(self, Vector3(1.9, 1.6, 5.4), pos + Vector3(0, 1.5, 0), Color(0.65, 0.2, 0.15))
-	_add_box(self, Vector3(2.05, 0.25, 5.6), pos + Vector3(0, 2.4, 0), DARK_ROOF)
-	# Window band
-	_add_box(self, Vector3(1.94, 0.7, 4.6), pos + Vector3(0, 1.85, 0), Color(0.2, 0.28, 0.35), false)
-	# Wheels
-	for wheel_z in [-2.0, -1.2, 1.2, 2.0]:
-		var wheel := _add_cylinder(self, 0.38, 0.38, 0.1, pos + Vector3(-0.95, 0.38, wheel_z), Color(0.12, 0.12, 0.12))
-		wheel.rotation.z = deg_to_rad(90.0)
-		var wheel2 := _add_cylinder(self, 0.38, 0.38, 0.1, pos + Vector3(0.95, 0.38, wheel_z), Color(0.12, 0.12, 0.12))
-		wheel2.rotation.z = deg_to_rad(90.0)
+	# A parked tram on the east-west line.
+	var pos := Vector3(-11, 0, 4)
+	_add_box(self, Vector3(5.4, 1.1, 1.9), pos + Vector3(0, 1.1, 0), Color(0.16, 0.34, 0.24))
+	_add_box(self, Vector3(5.4, 0.9, 1.9), pos + Vector3(0, 2.1, 0), Color(0.9, 0.83, 0.62))
+	_add_box(self, Vector3(5.7, 0.2, 2.1), pos + Vector3(0, 2.65, 0), DARK_ROOF)
+	for i in 6:
+		for z in [-0.96, 0.96]:
+			_add_box(self, Vector3(0.6, 0.6, 0.04), pos + Vector3(-2.1 + i * 0.84, 2.1, z), Color(0.18, 0.24, 0.3), false)
+	for wheel_x in [-2.0, -1.2, 1.2, 2.0]:
+		for z in [-0.85, 0.85]:
+			var wheel := _add_cylinder(self, 0.36, 0.36, 0.1, pos + Vector3(wheel_x, 0.4, z), Color(0.1, 0.1, 0.1))
+			wheel.rotation.x = PI * 0.5
+	_add_cylinder(self, 0.03, 0.03, 1.6, pos + Vector3(0, 3.4, 0), DARK_ROOF)
 
 
 func _build_market() -> void:
@@ -350,22 +530,13 @@ func _build_benches() -> void:
 			_add_box(self, Vector3(0.1, 0.45, 0.45), pos + Vector3(leg_x, 0.22, 0), Color(0.25, 0.22, 0.2), false)
 
 
-func _build_ground_patches() -> void:
-	# Subtle darker grass patches so the lawn does not look flat.
-	for patch in [
-		{"pos": Vector3(-9, 0.015, -4), "size": Vector3(5, 1, 4)},
-		{"pos": Vector3(9, 0.015, -4), "size": Vector3(5, 1, 4)},
-		{"pos": Vector3(-9, 0.015, 16), "size": Vector3(6, 1, 3)},
-		{"pos": Vector3(9, 0.015, 16), "size": Vector3(6, 1, 3)},
-	]:
-		_add_box(self, patch["size"], patch["pos"], GRASS.darkened(0.12), false)
-
-
 # --- Phase 4: 1971 refugee camp ----------------------------------------------
 
 func _build_1971_world() -> void:
 	# Muddy ground and dirt paths for the camp.
 	_add_box(self, Vector3(64, 1, 64), Vector3(0, -0.5, 0), Color(0.45, 0.38, 0.28))
+	_build_ground_body_texture(Color(0.33, 0.29, 0.19), Color(0.52, 0.45, 0.3), Vector2(64, 64), 0.004)
+	_build_skyline()
 	_add_box(self, Vector3(3.5, 0.04, 34), Vector3(0, 0.02, 0), DIRT, false)
 	_add_box(self, Vector3(30, 0.04, 3.5), Vector3(0, 0.02, 4), DIRT, false)
 	_build_1971_tents()
@@ -473,6 +644,9 @@ func _build_1971_gate() -> void:
 	point.target_id = "camp_gate"
 	point.prompt_text = tr("hud_prompt_interact")
 	add_child(point)
+	point.cutscene_requested.connect(func(cutscene_id: String) -> void:
+		cutscene_requested.emit(cutscene_id)
+	)
 	point.info_requested.connect(func(title: String, body: String) -> void:
 		info_requested.emit(title, body)
 	)
@@ -485,20 +659,13 @@ func _build_1971_sandbags() -> void:
 
 
 func _spawn_1971_npcs() -> void:
-	var defs: Array[Dictionary] = [
-		{"npc_id": "npc_rafiq", "name": "Rafiq — Freedom Fighter", "pos": Vector3(-4, 0, 4), "radius": 4.0, "dialogue_id": "dialogue_rafiq_intro", "color": Color(0.35, 0.5, 0.3)},
-		{"npc_id": "npc_ayesha", "name": "Ayesha — Refugee Mother", "pos": Vector3(6, 0, 6), "radius": 3.0, "dialogue_id": "dialogue_ayesha_intro", "color": Color(0.75, 0.55, 0.45)},
-		{"npc_id": "npc_abu", "name": "Abu — Volunteer", "pos": Vector3(3, 0, 0), "radius": 3.0, "dialogue_id": "dialogue_volunteer_intro", "color": Color(0.6, 0.45, 0.25)},
-		{"npc_id": "npc_elder", "name": "Elder — Haji Karim", "pos": Vector3(-2, 0, 9), "radius": 2.5, "dialogue_id": "", "color": Color(0.7, 0.7, 0.7)},
-	]
-	for definition in defs:
-		var npc: Node3D = NPC_SCENE.instantiate() as Node3D
-		npc.position = definition["pos"]
-		npc.set("npc_id", definition["npc_id"])
-		npc.set("display_name", definition["name"])
-		npc.set("dialogue_id", definition["dialogue_id"])
-		npc.set("wander_radius", definition["radius"])
-		npc.set("body_color", definition["color"])
-		if str(definition["dialogue_id"]) != "":
-			npc.set("prompt_text", tr("hud_prompt_talk"))
-		add_child(npc)
+	_spawn([
+		{"npc_id": "npc_rafiq", "name": "Rafiq — Freedom Fighter", "name_bn": "রফিক — মুক্তিযোদ্ধা", "pos": Vector3(-4, 0, 4), "radius": 2.0, "dialogue_id": "dialogue_rafiq_intro",
+			"outfit": {"style": "lungi", "shirt": Color(0.32, 0.4, 0.26), "lower": Color(0.25, 0.3, 0.25), "beard": Color(0.08, 0.06, 0.05)}},
+		{"npc_id": "npc_ayesha", "name": "Ayesha — Refugee Mother", "name_bn": "আয়েশা — শরণার্থী মা", "pos": Vector3(6, 0, 6), "radius": 1.5, "dialogue_id": "dialogue_ayesha_intro",
+			"outfit": {"style": "sari", "shirt": Color(0.5, 0.3, 0.25), "lower": Color(0.75, 0.6, 0.45), "scale": 0.96}},
+		{"npc_id": "npc_abu", "name": "Abu — Volunteer", "name_bn": "আবু — স্বেচ্ছাসেবক", "pos": Vector3(3, 0, 0), "radius": 2.0, "dialogue_id": "dialogue_volunteer_intro",
+			"outfit": {"style": "trousers", "shirt": Color(0.6, 0.45, 0.25), "lower": Color(0.25, 0.22, 0.2)}},
+		{"npc_id": "npc_elder", "name": "Elder — Haji Karim", "name_bn": "হাজী করিম — মুরব্বি", "pos": Vector3(-2, 0, 9), "radius": 2.0, "dialogue_id": "",
+			"outfit": {"style": "pajama", "shirt": Color(0.9, 0.9, 0.86), "lower": Color(0.8, 0.8, 0.76), "cap": Color(0.9, 0.9, 0.86), "beard": Color(0.8, 0.8, 0.78)}},
+	])

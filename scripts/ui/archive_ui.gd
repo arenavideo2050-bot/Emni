@@ -37,12 +37,14 @@ func open_archive() -> void:
 	visible = true
 	panel.visible = true
 	_rebuild()
+	UIManager.set_cursor_needed("archive", true)
 	get_tree().call_group("player", "set_input_locked", true)
 
 
 func close_archive() -> void:
 	visible = false
 	panel.visible = false
+	UIManager.set_cursor_needed("archive", false)
 	get_tree().call_group("player", "set_input_locked", false)
 
 

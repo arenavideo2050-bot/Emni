@@ -17,6 +17,8 @@ var _ambience_player: AudioStreamPlayer
 var _footstep_player: AudioStreamPlayer
 var _footstep_stream: AudioStreamWAV
 var _ambience_started := false
+var _music_player: AudioStreamPlayer
+var _music_path := ""
 
 
 func _ready() -> void:
@@ -32,6 +34,11 @@ func _ready() -> void:
 	_ambience_player.bus = "SFX"
 	_ambience_player.volume_db = -24.0
 	add_child(_ambience_player)
+	_music_player = AudioStreamPlayer.new()
+	_music_player.bus = "Music"
+	_music_player.volume_db = -8.0
+	_music_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_music_player)
 	_footstep_player = AudioStreamPlayer.new()
 	_footstep_player.bus = "SFX"
 	_footstep_player.volume_db = -16.0
@@ -39,7 +46,7 @@ func _ready() -> void:
 
 
 func play_sfx(path: String, bus: String = "SFX") -> void:
-	if not FileAccess.file_exists(path):
+	if not ResourceLoader.exists(path):  # also true in exported builds
 		return  # No asset yet — stay silent instead of crashing.
 	var stream := load(path) as AudioStream
 	if stream == null:
@@ -54,7 +61,7 @@ func play_sfx(path: String, bus: String = "SFX") -> void:
 ## Play a dialogue voice line, cutting off any line still playing.
 ## Only called when the recorded file exists (Bengali locale).
 func play_voice(path: String) -> void:
-	if not FileAccess.file_exists(path):
+	if not ResourceLoader.exists(path):
 		return
 	var stream := load(path) as AudioStream
 	if stream == null:
@@ -62,6 +69,20 @@ func play_voice(path: String) -> void:
 	_voice_player.stop()
 	_voice_player.stream = stream
 	_voice_player.play()
+
+
+## Loop an original theme (see tools/generate_music.py).
+func play_music(path: String) -> void:
+	if path == _music_path or not ResourceLoader.exists(path):
+		return
+	var stream := load(path) as AudioStreamWAV
+	if stream == null:
+		return
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_end = int(stream.get_length() * stream.mix_rate)
+	_music_path = path
+	_music_player.stream = stream
+	_music_player.play()
 
 
 func play_footstep() -> void:

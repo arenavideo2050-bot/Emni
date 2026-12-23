@@ -29,7 +29,7 @@ static func default_save_data() -> Dictionary:
 			"master_volume_db": 0.0,
 			"music_volume_db": 0.0,
 			"sfx_volume_db": 0.0,
-			"locale": "en",
+			"locale": "bn",
 			"quality": "auto",
 		},
 		"progress": {

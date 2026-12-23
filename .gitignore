@@ -13,3 +13,5 @@ builds/android/*
 Thumbs.db
 *.tmp
 *.log
+*.translation
+shots/

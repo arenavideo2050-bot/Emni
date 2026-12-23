@@ -1,0 +1,8 @@
+{
+	"cutscene_id": "intro_1952",
+	"shots": [
+		{"camera_position": [14.0, 13.0, 20.0], "look_at": [0.0, 4.0, -14.0], "duration": 3.5, "subtitle_key": "intro_1952_1"},
+		{"camera_position": [-6.0, 5.0, 9.0], "look_at": [0.0, 3.0, -12.0], "duration": 3.5, "subtitle_key": "intro_1952_2"},
+		{"camera_position": [0.0, 3.6, 14.0], "look_at": [0.0, 1.4, 4.0], "duration": 3.0, "subtitle_key": "intro_1952_3"}
+	]
+}

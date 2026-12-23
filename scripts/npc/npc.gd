@@ -11,25 +11,27 @@ class_name NPC
 @export var walk_speed: float = 1.2
 @export var wander_radius: float = 4.0
 @export var body_color: Color = Color(0.55, 0.35, 0.2)
+var outfit: Dictionary = {}  ## see CharacterRig.build
 
 @onready var model: Node3D = $Model
 @onready var name_label: Label3D = $NameLabel
-@onready var body_mesh: MeshInstance3D = $Model/Body
 
 var _home: Vector3 = Vector3.ZERO
 var _target: Vector3 = Vector3.ZERO
 var _wait_timer: float = 0.0
 var _bob_time: float = 0.0
 var _talking: bool = false
-var _arm_pivots: Array = []
+var _rig: Dictionary = {}
 
 
 func _ready() -> void:
 	super()
 	_home = global_position
 	name_label.text = display_name
-	_apply_body_color()
-	_arm_pivots = CharacterRig.build_arms(model)
+	var look := outfit.duplicate()
+	if not look.has("shirt"):
+		look["shirt"] = body_color
+	_rig = CharacterRig.build(model, look)
 	_pick_target()
 
 
@@ -46,12 +48,12 @@ func _process(delta: float) -> void:
 	if _talking:
 		_face_player(delta)
 		CharacterRig.idle_bob(model, Time.get_ticks_msec() * 0.001)
-		CharacterRig.animate_arms(_arm_pivots, 0.0, 0.0)
+		CharacterRig.animate(_rig, 0.0, 0.0)
 		return
 	if _wait_timer > 0.0:
 		_wait_timer -= delta
 		CharacterRig.idle_bob(model, Time.get_ticks_msec() * 0.001)
-		CharacterRig.animate_arms(_arm_pivots, 0.0, 0.0)
+		CharacterRig.animate(_rig, 0.0, 0.0)
 		return
 	var to := _target - global_position
 	to.y = 0.0
@@ -64,7 +66,7 @@ func _process(delta: float) -> void:
 	model.rotation.y = lerp_angle(model.rotation.y, atan2(dir.x, dir.z), 8.0 * delta)
 	_bob_time += delta * 8.0
 	model.position.y = abs(sin(_bob_time)) * 0.05
-	CharacterRig.animate_arms(_arm_pivots, _bob_time, 1.0)
+	CharacterRig.animate(_rig, _bob_time, 1.0)
 
 
 func _face_player(delta: float) -> void:
@@ -83,10 +85,3 @@ func _pick_target() -> void:
 		randf_range(-wander_radius, wander_radius)
 	)
 	_target.y = 0.0
-
-
-func _apply_body_color() -> void:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = body_color
-	mat.roughness = 0.8
-	body_mesh.material_override = mat

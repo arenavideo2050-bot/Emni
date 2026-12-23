@@ -124,6 +124,29 @@ func _finish() -> void:
 	finished.emit(_current_id)
 
 
+## Stop without emitting `finished` (quit to menu mid-cutscene).
+func abort() -> void:
+	is_playing = false
+	_camera.current = false
+	_fade_timer = 0.0
+
+
+## A tap, click or key skips to the end (the mission still advances).
+func skip() -> void:
+	if is_playing:
+		_fade_timer = 0.0
+		_set_fade(0.0)
+		_finish()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_playing or _fade_timer > 0.0 or event.is_echo() or not event.is_pressed():
+		return
+	if event is InputEventKey or event is InputEventMouseButton or event is InputEventScreenTouch:
+		skip()
+		get_viewport().set_input_as_handled()
+
+
 func _smooth(t: float) -> float:
 	return t * t * (3.0 - 2.0 * t)
 
