@@ -48,7 +48,7 @@ func _gui_input(event: InputEvent) -> void:
 func _update_knob(local_pos: Vector2) -> void:
 	# _gui_input events arrive in control-local coordinates.
 	var center := size * 0.5
-	_knob_offset = (local - center).limit_length(MAX_RADIUS)
+	_knob_offset = (local_pos - center).limit_length(MAX_RADIUS)
 	InputManager.move_vector = InputManager.clamp_move_vector(
 		Vector2(_knob_offset.x / MAX_RADIUS, _knob_offset.y / MAX_RADIUS)
 	)
