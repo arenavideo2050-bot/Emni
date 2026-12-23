@@ -11,12 +11,12 @@ func _init() -> void:
 		"res://data/characters/student_01.json", "res://data/cutscenes/cutscene_1971_victory.json",
 		"res://data/documents/document_notice_1952.json",
 		"res://data/historical_events/event_1952_02_21.json",
+		"res://localization/bn.csv", "res://localization/en.csv",
 	]
 	for path in required:
 		if not FileAccess.file_exists(path):
 			missing.append(path)
-	for path in ["res://assets/audio/dialogue/abdul_line_1.wav", "res://assets/fonts/NotoSansBengali.ttf",
-			"res://localization/bn.bn.translation"]:
+	for path in ["res://assets/audio/dialogue/abdul_line_1.wav", "res://assets/fonts/NotoSansBengali.ttf"]:
 		if not ResourceLoader.exists(path):
 			missing.append(path)
 	for path in missing:

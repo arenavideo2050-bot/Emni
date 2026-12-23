@@ -209,12 +209,18 @@ for rel in [
     "scripts/missions/mission_system.gd",
     "scripts/player/character_system.gd",
     "scripts/systems/historical_archive.gd",
-    "localization/bn.bn.translation",
-    "localization/en.en.translation",
     "default_bus_layout.tres",
     "icon.svg",
 ]:
     check(f'res://{rel}' in project, f"project.godot does not reference {rel}")
+
+# 4b. Translations load at runtime via TranslationLoader (not the
+# editor CSV importer, which is unreliable in headless CI).
+loader = (ROOT / "scripts/core/translation_loader.gd").read_text(encoding="utf-8")
+check("res://localization/bn.csv" in loader, "translation_loader.gd does not load bn.csv")
+check("res://localization/en.csv" in loader, "translation_loader.gd does not load en.csv")
+check("TranslationLoader.load_all()" in (ROOT / "scripts/core/save_system.gd").read_text(encoding="utf-8"),
+      "SaveSystem._ready does not call TranslationLoader.load_all()")
 
 # 5. GDScript sanity: no empty files, balanced parentheses per file
 for script in ROOT.rglob("*.gd"):

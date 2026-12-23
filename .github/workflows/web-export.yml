@@ -43,7 +43,16 @@ jobs:
           test -f ~/.local/share/godot/export_templates/4.3.stable/web_debug.zip
 
       - name: Import project
-        run: godot --headless --path . --import || true
+        run: |
+          godot --headless --path . --import > import.log 2>&1 || true
+          {
+            echo "--- imported files ---"
+            ls -la .godot/imported/ 2>/dev/null | head -60 || echo "NO .godot/imported"
+            echo "--- csv/translation lines ---"
+            grep -i -E "csv|translation" import.log | head -10 || true
+            echo "--- import.log tail ---"
+            tail -15 import.log
+          } >> import.log
 
       - name: Headless runtime smoke test
         run: |
@@ -62,11 +71,12 @@ jobs:
         run: |
           rm -rf /tmp/logrepo && mkdir -p /tmp/logrepo
           cp runtime.log /tmp/logrepo/runtime.log
+          cp import.log /tmp/logrepo/import.log 2>/dev/null || true
           cd /tmp/logrepo
           git init -q -b debug/export-log
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add runtime.log
+          git add runtime.log import.log 2>/dev/null || git add runtime.log
           git commit -q -m "Runtime log for run ${{ github.run_id }}" || exit 0
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
           git push -q -f origin debug/export-log
