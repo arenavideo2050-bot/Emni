@@ -49,7 +49,22 @@ jobs:
         run: godot --headless --path . --import || true
 
       - name: Export Web build
-        run: godot --headless --path . --export-release "Web" builds/web/index.html
+        run: |
+          set +e
+          godot --headless --path . --export-release "Web" builds/web/index.html > export.log 2>&1
+          rc=$?
+          set -e
+          echo "EXPORT EXIT: $rc"
+          tail -80 export.log
+          exit $rc
+
+      - name: Upload export log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: export-log
+          path: export.log
+          if-no-files-found: warn
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
