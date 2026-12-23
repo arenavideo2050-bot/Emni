@@ -9,16 +9,16 @@ covering Bangladesh's history from **1952 to 2024**.
 > Dhaka** vertical slice. Chapters are added on the same architecture
 > afterwards. See `documentation/ARCHITECTURE.md`.
 
-## Status — Phase 6 (Testing & Release)
+## Status — first verified build (Alpha)
 
-✅ All six phases · Bengali voice acting complete: all 27 dialogue
-lines for all 7 NPCs · quality presets (Auto/Low/Medium/High) ·
-release checklist in `documentation/RELEASE_CHECKLIST.md`.
+Chapters 1952 and 1971 are playable with placeholder (primitive-shape)
+graphics. CI (`.github/workflows/tests.yml`, Godot 4.3) checks that
+every script loads, runs the unit tests, has a bot finish all 10
+missions, and checks the exported pack.
 
-Next: run the checklist on real hardware (Godot headless tests,
-PC/Android smoke tests, exports) and add more chapters
-(1990, 2013, 2018, 2024) on the same architecture.
-See `documentation/PHASE_6_PLAN.md`.
+**Not yet verified:** real Windows and Android devices, touch controls
+by hand, performance, and an independent check of the historical text.
+**Not yet made:** music, Blender models, chapters after 1971.
 
 ## Quick start
 
@@ -42,7 +42,9 @@ See `documentation/PHASE_6_PLAN.md`.
 
 ```bash
 python3 tests/check_structure.py          # no Godot needed
-godot --headless --path . res://tests/run_tests.tscn   # needs Godot
+godot --headless --path . --import        # once, after cloning
+godot --headless --path . res://tests/run_tests.tscn
+godot --headless --path . res://tests/playthrough.tscn   # resets the local save
 ```
 
 ## Structure
