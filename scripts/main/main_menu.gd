@@ -29,6 +29,7 @@ func _ready() -> void:
 	_apply_saved_settings()
 	AudioManager.play_music("res://assets/audio/music/dhaka_morning.wav")
 	_refresh_texts()
+	_style_buttons()
 	continue_button.visible = SaveSystem.has_save_file()
 	settings_panel.visible = false
 	credits_panel.visible = false
@@ -51,7 +52,7 @@ func _ready() -> void:
 
 
 func _apply_saved_settings() -> void:
-	var locale := str(SaveSystem.get_setting("locale", "en"))
+	var locale := str(SaveSystem.get_setting("locale", "bn"))
 	TranslationServer.set_locale(locale)
 	AudioManager.set_volume_db("Master", float(SaveSystem.get_setting("master_volume_db", 0.0)))
 	AudioManager.set_volume_db("Music", float(SaveSystem.get_setting("music_volume_db", 0.0)))
@@ -74,6 +75,21 @@ func _refresh_texts() -> void:
 	settings_back.text = tr("menu_back")
 	credits_back.text = tr("menu_back")
 	chapter_back.text = tr("menu_back")
+
+
+## Solid, rounded, finger-sized buttons over the painted backdrop.
+func _style_buttons() -> void:
+	var looks := {"normal": Color(0.05, 0.22, 0.16, 0.92), "hover": Color(0.1, 0.36, 0.26, 0.96),
+		"pressed": Color(0.62, 0.14, 0.12, 1.0), "focus": Color(0, 0, 0, 0)}
+	for button: Button in [continue_button, new_game_button, chapter_button, settings_button, credits_button]:
+		for state in looks:
+			var style := StyleBoxFlat.new()
+			style.bg_color = looks[state]
+			style.set_corner_radius_all(14)
+			style.set_border_width_all(2)
+			style.border_color = Color(0.95, 0.76, 0.3, 0.85)
+			button.add_theme_stylebox_override(state, style)
+		button.add_theme_font_size_override("font_size", 24)
 
 
 func _set_volume(bus: String, setting_key: String, db: float) -> void:

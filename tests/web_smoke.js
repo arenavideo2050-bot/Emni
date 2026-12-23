@@ -23,7 +23,7 @@ const { chromium } = require('playwright');
     await wait(30);
     await page.screenshot({ path: `${out}/${name}-menu.jpg`, type: 'jpeg', quality: 25, scale: 'css' });
     // First visit has no save, so "New Game" is the first button.
-    await press(size.width * 0.5, size.height * 0.44);
+    await press(size.width * 0.5, size.height * 0.47);
     await wait(25);
     await page.screenshot({ path: `${out}/${name}-intro.jpg`, type: 'jpeg', quality: 24, scale: 'css' });
     await press(size.width * 0.5, size.height * 0.3); // skip the intro
