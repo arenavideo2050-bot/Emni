@@ -45,6 +45,32 @@ jobs:
       - name: Import project
         run: godot --headless --path . --import || true
 
+      - name: Headless runtime smoke test
+        run: |
+          set +e
+          timeout 30 godot --headless --path . > runtime.log 2>&1
+          rc=$?
+          set -e
+          echo "RUNTIME EXIT: $rc (124 = killed by timeout, expected)"
+          tail -60 runtime.log
+          exit 0
+
+      - name: Publish runtime log to debug branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf /tmp/logrepo && mkdir -p /tmp/logrepo
+          cp runtime.log /tmp/logrepo/runtime.log
+          cd /tmp/logrepo
+          git init -q -b debug/export-log
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add runtime.log
+          git commit -q -m "Runtime log for run ${{ github.run_id }}" || exit 0
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git push -q -f origin debug/export-log
+
       - name: Export Web build
         run: |
           mkdir -p builds/web
