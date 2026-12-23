@@ -13,6 +13,7 @@ func _ready() -> void:
 	menu.queue_free()
 	var game: Node = load("res://scenes/main/game.tscn").instantiate()
 	add_child(game)
+	CutscenePlayer.skip()
 	await _shot("game")
 	get_tree().quit()
 

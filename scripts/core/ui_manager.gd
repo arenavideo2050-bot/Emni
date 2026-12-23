@@ -74,5 +74,9 @@ func set_cursor_needed(requester: String, needed: bool) -> void:
 		capture_mouse()
 
 
+func needs_cursor() -> bool:
+	return not _cursor_requests.is_empty()
+
+
 func clear_cursor_requests() -> void:
 	_cursor_requests.clear()

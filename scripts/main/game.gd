@@ -50,8 +50,17 @@ func _ready() -> void:
 	_apply_chapter_lighting(ChapterManager.current_chapter_id)
 	_apply_quality()
 	AudioManager.start_ambience()
-	if not InputManager.touch_mode:
+	AudioManager.play_music("res://assets/audio/music/%s.wav"
+		% ("camp_1971" if ChapterManager.current_chapter_id == "chapter_1971" else "dhaka_morning"))
+	UIManager.clear_cursor_requests()
+	# Browsers only allow capture after a click (see third_person_camera).
+	if not InputManager.touch_mode and not OS.has_feature("web"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# A short fly-in the first time the player arrives in 1952.
+	if ChapterManager.current_chapter_id == "chapter_1952" \
+			and SaveSystem.get_active_mission() == ["mission_01", 0] \
+			and player.position.distance_to(ChapterManager.get_spawn_position()) < 0.6:
+		CutscenePlayer.play("intro_1952")
 
 
 ## Phase 5 lighting: 1952 is a bright noon; the 1971 camp is
@@ -64,10 +73,10 @@ func _apply_chapter_lighting(chapter_id: String) -> void:
 		env.fog_density = 0.016
 		env.ambient_light_energy = 0.55
 	else:
-		sun.light_color = Color(1.0, 0.95, 0.85)
-		sun.light_energy = 1.1
-		env.fog_density = 0.01
-		env.ambient_light_energy = 0.7
+		sun.light_color = Color(1.0, 0.9, 0.74)
+		sun.light_energy = 1.25
+		env.fog_density = 0.006
+		env.ambient_light_energy = 0.6
 
 
 ## Phase 6 quality presets. "auto" resolves to Medium on touch
@@ -94,6 +103,8 @@ func _apply_quality() -> void:
 
 
 func _process(delta: float) -> void:
+	hud.point_to(marker, player, marker.visible and not CutscenePlayer.is_playing \
+		and not DialogueSystem.is_active)
 	_save_timer += delta
 	if _save_timer >= SAVE_INTERVAL:
 		_save_timer = 0.0

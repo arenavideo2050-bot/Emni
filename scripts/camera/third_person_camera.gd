@@ -12,7 +12,7 @@ extends Node3D
 @onready var spring_arm: SpringArm3D = $SpringArm3D
 
 var yaw: float = 0.0
-var pitch: float = -0.35  # slight high-angle view at spawn
+var pitch: float = -0.22  # slight high-angle view at spawn
 
 
 func _ready() -> void:
@@ -20,10 +20,19 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if InputManager.touch_mode or DialogueSystem.is_active:
+		return
+	var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	# Click to grab the mouse (required in browsers).
+	if not captured and event is InputEventMouseButton and event.pressed \
+			and not UIManager.needs_cursor():
+		UIManager.capture_mouse()
 		return
 	if event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
+		# Without capture, dragging still turns the camera.
+		if not captured and motion.button_mask == 0:
+			return
 		yaw -= motion.relative.x * mouse_sensitivity
 		pitch = clampf(pitch - motion.relative.y * mouse_sensitivity, -1.2, 0.6)
 		_apply_rotation()
@@ -31,7 +40,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	# Phase 5 polish: ease the camera closer during dialogues.
-	var target_length := 4.2 if DialogueSystem.is_active else 6.0
+	var target_length := 4.2 if DialogueSystem.is_active else 5.2
 	if is_instance_valid(spring_arm):
 		spring_arm.spring_length = lerpf(spring_arm.spring_length, target_length, delta * 3.0)
 	if not InputManager.touch_mode:

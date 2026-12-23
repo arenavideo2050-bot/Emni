@@ -59,6 +59,9 @@ func _play_chapter(chapter_id: String) -> void:
 	var game: Node = GAME.instantiate()
 	add_child(game)
 	await _frames(10)
+	if chapter_id == "chapter_1952":
+		_check(CutscenePlayer.is_playing, "1952 intro plays on a new game")
+	CutscenePlayer.skip()
 	_check(game.player.global_position.y > -1.0, chapter_id + ": player stands on the ground")
 
 	_check(not game.hud.get_node("Control/LetterboxTop").visible, "letterbox hidden in gameplay")

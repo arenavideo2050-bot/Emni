@@ -27,6 +27,7 @@ extends Control
 
 func _ready() -> void:
 	_apply_saved_settings()
+	AudioManager.play_music("res://assets/audio/music/dhaka_morning.wav")
 	_refresh_texts()
 	continue_button.visible = SaveSystem.has_save_file()
 	settings_panel.visible = false

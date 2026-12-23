@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/camera/third_person_camera.gd" id="2_camera"]
@@ -6,32 +6,6 @@
 [sub_resource type="CapsuleShape3D" id="CollisionShape"]
 radius = 0.35
 height = 1.5
-
-[sub_resource type="StandardMaterial3D" id="BodyMat"]
-albedo_color = Color(0.2, 0.4, 0.7, 1)
-roughness = 0.8
-
-[sub_resource type="CapsuleMesh" id="BodyMesh"]
-material = SubResource("BodyMat")
-radius = 0.35
-height = 1.5
-
-[sub_resource type="SphereMesh" id="HeadMesh"]
-radius = 0.28
-height = 0.56
-radial_segments = 16
-rings = 8
-
-[sub_resource type="StandardMaterial3D" id="CapMat"]
-albedo_color = Color(0.25, 0.3, 0.35, 1)
-roughness = 0.85
-
-[sub_resource type="CylinderMesh" id="CapMesh"]
-material = SubResource("CapMat")
-top_radius = 0.3
-bottom_radius = 0.32
-height = 0.14
-radial_segments = 16
 
 [node name="Player" type="CharacterBody3D"]
 collision_layer = 2
@@ -44,24 +18,12 @@ shape = SubResource("CollisionShape")
 
 [node name="Model" type="Node3D" parent="."]
 
-[node name="Body" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
-mesh = SubResource("BodyMesh")
-
-[node name="Head" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
-mesh = SubResource("HeadMesh")
-
-[node name="Cap" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.86, 0)
-mesh = SubResource("CapMesh")
-
 [node name="CameraRig" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 script = ExtResource("2_camera")
 
 [node name="SpringArm3D" type="SpringArm3D" parent="CameraRig"]
-spring_length = 6.0
+spring_length = 5.2
 margin = 0.3
 
 [node name="Camera3D" type="Camera3D" parent="CameraRig/SpringArm3D"]
