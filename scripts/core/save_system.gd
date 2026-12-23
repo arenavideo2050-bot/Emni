@@ -13,6 +13,8 @@ const SAVE_VERSION := 1
 
 
 func _ready() -> void:
+	# First autoload: load translations before any scene needs tr().
+	TranslationLoader.load_all()
 	data = load_data()
 
 

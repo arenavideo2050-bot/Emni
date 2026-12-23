@@ -102,7 +102,6 @@ dialogue_next={
 [internationalization]
 
 locale/fallback="en"
-locale/translations=PackedStringArray("res://localization/bn.csv", "res://localization/en.csv")
 
 [physics]
 
