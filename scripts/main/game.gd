@@ -29,7 +29,9 @@ func _ready() -> void:
 	player.interact_prompt_changed.connect(hud.set_interact_prompt)
 	world.info_requested.connect(hud.show_info)
 	world.cutscene_requested.connect(CutscenePlayer.play)
-	CutscenePlayer.finished.connect(MissionSystem.notify_cutscene_finished)
+	# Both ends are autoloads, so the link outlives this scene.
+	if not CutscenePlayer.finished.is_connected(MissionSystem.notify_cutscene_finished):
+		CutscenePlayer.finished.connect(MissionSystem.notify_cutscene_finished)
 
 	MissionSystem.load_chapter_missions(ChapterManager.current_chapter_id)
 	MissionSystem.objective_changed.connect(hud.set_mission)

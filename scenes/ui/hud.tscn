@@ -159,6 +159,7 @@ mouse_filter = 2
 color = Color(0, 0, 0, 0)
 
 [node name="LetterboxTop" type="ColorRect" parent="Control"]
+visible = false
 anchors_preset = 10
 anchor_right = 1.0
 offset_bottom = 64.0
@@ -166,6 +167,7 @@ mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
 [node name="LetterboxBottom" type="ColorRect" parent="Control"]
+visible = false
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0

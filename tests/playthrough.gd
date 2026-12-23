@@ -19,6 +19,8 @@ func _ready() -> void:
 		for key in ["menu_new_game", "mission_01_title", "dlg_abdul_1", "cut_1952_1"]:
 			_check(tr(key) != key, "%s translation for %s" % [locale, key])
 
+	_check_all_strings()
+
 	var menu: Node = MENU.instantiate()
 	add_child(menu)
 	await _frames(3)
@@ -34,6 +36,20 @@ func _ready() -> void:
 	get_tree().quit(1 if _failures > 0 else 0)
 
 
+## Every CSV row must survive import in full (catches unquoted commas).
+func _check_all_strings() -> void:
+	for locale in ["en", "bn"]:
+		TranslationServer.set_locale(locale)
+		var file := FileAccess.open("res://localization/%s.csv" % locale, FileAccess.READ)
+		file.get_csv_line()  # header
+		while not file.eof_reached():
+			var row := file.get_csv_line()
+			if row.size() < 2:
+				continue
+			_check(row.size() == 2, "%s.csv %s has an unquoted comma" % [locale, row[0]])
+			_check(tr(row[0]) == row[1].c_unescape(), "%s string %s matches CSV" % [locale, row[0]])
+
+
 func _play_chapter(chapter_id: String) -> void:
 	SaveSystem.set_current_chapter(chapter_id)
 	SaveSystem.clear_active_mission()
@@ -44,6 +60,9 @@ func _play_chapter(chapter_id: String) -> void:
 	add_child(game)
 	await _frames(10)
 	_check(game.player.global_position.y > -1.0, chapter_id + ": player stands on the ground")
+
+	_check(not game.hud.get_node("Control/LetterboxTop").visible, "letterbox hidden in gameplay")
+	_check(game.hud.chapter_label.visible and game.hud.mission_title_label.visible, "HUD shows chapter and mission")
 
 	for mission_id in chapter.get("missions", []):
 		var guard := 0
