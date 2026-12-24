@@ -5,6 +5,7 @@
   'use strict';
 
   const B = window.GutiBoard;
+  const AI = window.GutiAI || null;
   const NS = 'http://www.w3.org/2000/svg';
   const $ = (s) => document.querySelector(s);
 
@@ -13,6 +14,9 @@
   const barEl = { 1: $('#bar1'), 2: $('#bar2') };
   const subEl = { 1: $('#sub1'), 2: $('#sub2') };
   const scoreEl = { 1: $('#score1'), 2: $('#score2') };
+  const name2El = $('#name2');
+  const modeIconEl = $('#modeIcon');
+  const modeLabelEl = $('#modeLabel');
   const movesEl = $('#movesLabel');
   const hintEl = $('#hint');
   const undoBtn = $('#undoBtn');
@@ -36,7 +40,12 @@
   let running = false;
   let lastTick = 0;
   let tickHandle = 0;
-  let lastTapAt = 0;
+  let lastTapAt = null;        // শেষ ট্যাপের ঘর (ডাবল-ফায়ার বন্ধের জন্য)
+  let lastTapTime = 0;
+  let chopTimer = 0;           // কাটা-অ্যানিমেশনের টাইমার
+  let mode = 'ai';             // 'ai' = কম্পিউটারের বিরুদ্ধে, 'two' = দুইজন এক ফোনে
+  let level = 'medium';        // কম্পিউটারের বুদ্ধি: 'easy' | 'medium' | 'hard'
+  let aiTimer = 0;             // কম্পিউটারের "ভাবার" টাইমার
 
   /* ---------------- শব্দ ---------------- */
   let actx = null;
@@ -142,13 +151,16 @@
 
     movesEl.textContent = 'Total Moves: ' + num(g.ply);
     undoBtn.disabled = history.length === 0;
-    chainBtn.hidden = !g.chain;
+    // চেইনের "থামুন" — শুধু মানুষের চেইনে (কম্পিউটারের চেইন সে নিজে সামলায়)
+    chainBtn.hidden = !g.chain || (mode === 'ai' && g.turn === 2);
 
     barEl[1].classList.toggle('active', !g.result && g.turn === 1);
     barEl[2].classList.toggle('active', !g.result && g.turn === 2);
 
     subEl[1].textContent = g.result ? (g.result.winner === 1 ? '🏆 জিতেছেন' : 'খেলা শেষ') : (g.turn === 1 ? 'আপনার চাল' : 'অপেক্ষা করুন');
-    subEl[2].textContent = g.result ? (g.result.winner === 2 ? '🏆 জিতেছেন' : 'খেলা শেষ') : (g.turn === 2 ? 'আপনার চাল' : 'অপেক্ষা করুন');
+    subEl[2].textContent = g.result
+      ? (g.result.winner === 2 ? (mode === 'ai' ? '🤖 জিতেছেন' : '🏆 জিতেছেন') : 'খেলা শেষ')
+      : (g.turn === 2 ? (mode === 'ai' ? '🤖 চাল দিচ্ছে' : 'আপনার চাল') : 'অপেক্ষা করুন');
 
     updateClocks();
 
@@ -183,7 +195,8 @@
     }
 
     if (animate === 'chop') {
-      setTimeout(() => { chopped = []; render(); }, 380);
+      clearTimeout(chopTimer);
+      chopTimer = setTimeout(() => { chopped = []; chopTimer = 0; render(); }, 380);
     }
   }
 
@@ -248,8 +261,10 @@
   }
 
   function flagFall(p) {
+    cancelAI();
     const g = B.clone(game);
-    g.result = { winner: B.opponent(p), reason: 'সময় শেষ — খেলোয়াড় ' + num(p) + ' সময়মতো চাল দিতে পারেননি' };
+    const who = (p === 2 && mode === 'ai') ? 'কম্পিউটার' : 'খেলোয়াড় ' + num(p);
+    g.result = { winner: B.opponent(p), reason: 'সময় শেষ — ' + who + ' সময়মতো চাল দিতে পারেননি' };
     game = g;
     selected = null;
     render();
@@ -266,9 +281,72 @@
     clearInterval(tickHandle);
     tickHandle = 0;
     updateClocks();
+    // নতুন খেলা / ফ্রেশ লোডে ঘড়ি এখনই চালু হয় (আগে এখানে ঘড়ি থেমেই থাকত)
+    if (minutes && !game.result) startClock();
+  }
+
+  /* ---------------- কম্পিউটার প্রতিপক্ষ ---------------- */
+  function turnHint() {
+    if (mode === 'ai' && game.turn === 1) return 'আপনার চাল';
+    return 'খেলোয়াড় ' + num(game.turn) + '-এর চাল';
+  }
+
+  function cancelAI() {
+    if (aiTimer) { clearTimeout(aiTimer); aiTimer = 0; }
+  }
+
+  /* মানুষের চাল শেষ হলে (বা চেইন চললে) কম্পিউটারকে ডাকো */
+  function maybeScheduleAI() {
+    if (!AI || mode !== 'ai' || game.result || game.turn !== 2 || aiTimer) return;
+    hintEl.textContent = game.chain ? '🤖 কম্পিউটার চাল চালাচ্ছে...' : '🤖 কম্পিউটার ভাবছে...';
+    aiTimer = setTimeout(() => {
+      aiTimer = 0;
+      aiTurn();
+    }, game.chain ? 340 : 460);
+  }
+
+  function aiTurn() {
+    if (!AI || mode !== 'ai' || game.result || game.turn !== 2) return;
+    const mv = AI.bestMove(game, level);
+    if (!mv) { if (game.chain) doStopChain(); return; }
+    if (mv.stop) { doStopChain(); return; }
+    if (!play(mv.from, mv.to)) {
+      // দুর্লভ অবস্থা: চালটা গ্রহণ না হলে চেইন থামাও, নয়তো ধরে রাখো
+      if (game.chain) doStopChain();
+      else { cancelAI(); hintEl.textContent = 'কম্পিউটারের চাল নিতে সমস্যা হলো — আবার চেষ্টা করুন'; }
+    }
+  }
+
+  /* চলমান চেইন এখানেই থামানো (মানুষ ও কম্পিউটার — দুজনের জন্য) */
+  function doStopChain() {
+    const r = B.stopChain(game);
+    if (!r.ok) return false;
+    pushHistory();
+    game = r.game;
+    selected = null;
+    sfx.move(); save(); render();
+    hintEl.textContent = turnHint();
+    maybeScheduleAI();
+    return true;
   }
 
   /* ---------------- ইনপুট ---------------- */
+  /* আনডুর জন্য পূর্ণ স্ন্যাপশট — শুধু বোর্ড নয়, ঘড়ির সময়ও ফিরে যায় */
+  function pushHistory() {
+    history.push({ g: game, t: { 1: timeLeft[1], 2: timeLeft[2] } });
+  }
+
+  /* হিস্টরি এন্ট্রি ফিরিয়ে আনা (নতুন ও পুরনো ফরম্যাট — দুটোই) */
+  function restoreHistory(h) {
+    if (h && h.g && Array.isArray(h.g.board)) {
+      game = h.g;
+      if (h.t && typeof h.t[1] === 'number') timeLeft = { 1: h.t[1], 2: h.t[2] };
+      return true;
+    }
+    if (h && Array.isArray(h.board)) { game = h; return true; }
+    return false;
+  }
+
   function selectPiece(id) {
     const mv = B.movesFor(game, id);
     if (!mv.length) {
@@ -285,7 +363,7 @@
     const res = B.move(game, from, to);
     if (!res.ok) { hintEl.textContent = res.message || 'চালটা বৈধ নয়'; sfx.bad(); return false; }
     const before = game.board;
-    history.push(game);
+    pushHistory();
     if (res.jumped) {
       chopped = [];
       for (let i = 0; i < before.length; i++) if (before[i] !== 0 && res.game.board[i] === 0) chopped.push(i);
@@ -299,11 +377,12 @@
       pauseClock();
       setTimeout(showResult, 420);
     } else if (game.chain) {
-      hintEl.textContent = 'আরও লাফ দেওয়া যায় — বা "থামুন" চাপুন';
       selectPiece(game.chain.pos);
+      hintEl.textContent = 'আরও লাফ দেওয়া যায় — বা "থামুন" চাপুন';
     } else {
-      hintEl.textContent = 'খেলোয়াড় ' + num(game.turn) + '-এর চাল';
+      hintEl.textContent = turnHint();
     }
+    maybeScheduleAI();
     return true;
   }
 
@@ -323,9 +402,17 @@
   }
 
   boardEl.addEventListener('click', (e) => {
-    if (Date.now() - lastTapAt < 150) return;
-    const id = pointAt(e);
     if (game.result) { showResult(); return; }
+    // কম্পিউটারের পালায় মানুষ গুটি ছুঁতে পারবে না
+    if (mode === 'ai' && game.turn === 2) {
+      hintEl.textContent = '🤖 কম্পিউটার চাল দিচ্ছে...';
+      return;
+    }
+    const id = pointAt(e);
+    // এক ট্যাপের ডাবল-ফায়ার বন্ধ — একই ঘরে ১৫০ms-এর মধ্যে দ্বিতীয় ট্যাপ অগ্রাহ্য
+    const now = Date.now();
+    if (id != null && lastTapAt === id && now - lastTapTime < 150) return;
+    lastTapAt = id; lastTapTime = now;
     if (id == null) { selected = null; render(); return; }
 
     if (selected) {
@@ -345,17 +432,25 @@
     render();
   });
 
-  // টানা চাপে (drag) ছেড়ে দিলেও চাল হবে না — শুধু ট্যাপ, স্ক্রিনশটের গেমের মতো সরল
-  boardEl.addEventListener('pointerdown', () => { lastTapAt = 0; });
+  // ইনপুট শুধু ট্যাপ — টানা (drag) ছেড়ে দিলেও চাল হয় না, ফোনে ভুল-ট্যাপ কমাতে
 
   /* ---------------- বাটন ---------------- */
   undoBtn.addEventListener('click', () => {
+    cancelAI();
     if (!history.length) return;
-    game = history.pop();
+    // AI মোডে: কম্পিউটারের চালসহ পুরো রাউন্ড পিছোয় — মানুষ নিজের আগের চালে ফেরে
+    for (;;) {
+      const h = history.pop();
+      if (!restoreHistory(h)) return;
+      if (mode !== 'ai' || (game.turn === 1 && !game.chain) || !history.length) break;
+    }
     selected = null; chopped = [];
+    // ফ্ল্যাগ পড়ে আনডু করলে হারানো সময় ফিরে পাওয়া যায় আর ঘড়ি আবার চালু হয়
+    if (minutes && !game.result && !running) startClock();
     sfx.move();
     save(); render();
     hintEl.textContent = 'এক ধাপ পিছিয়ে গেলাম';
+    maybeScheduleAI();
   });
 
   $('#newBtn').addEventListener('click', () => {
@@ -371,13 +466,8 @@
 
   chainBtn.addEventListener('click', () => {
     if (!game.chain) return;
-    const r = B.stopChain(game);
-    if (!r.ok) return;
-    history.push(game);
-    game = r.game;
-    selected = null;
-    sfx.move(); save(); render();
-    hintEl.textContent = 'খেলোয়াড় ' + num(game.turn) + '-এর চাল';
+    if (mode === 'ai' && game.turn === 2) return;   // কম্পিউটারের চেইনে হস্তক্ষেপ নয়
+    doStopChain();
   });
 
   $('#muteBtn').addEventListener('click', (e) => {
@@ -387,6 +477,42 @@
   });
 
   timeBtn.addEventListener('click', showTimeSheet);
+
+  /* ---------------- খেলার ধরন (কম্পিউটার / দুইজন) ---------------- */
+  function showModeSheet() {
+    showSheet(`
+      <h2>খেলার ধরন</h2>
+      <div class="opt-row" id="modeOpts">
+        <button class="opt ${mode === 'ai' ? 'on' : ''}" data-mode="ai">🤖 কম্পিউটার</button>
+        <button class="opt ${mode === 'two' ? 'on' : ''}" data-mode="two">👥 দুইজন</button>
+      </div>
+      <p>কম্পিউটার উপরের দিকে (কমলা গুটি) খেলে, আপনি নিচ থেকে প্রথম চাল দেবেন।</p>
+      <p>কম্পিউটারের বুদ্ধি:</p>
+      <div class="opt-row" id="levelOpts">
+        ${AI ? AI.levels.map((v) => `<button class="opt ${level === v ? 'on' : ''}" data-level="${v}">${LEVEL_BN[v]}</button>`).join('') : ''}
+      </div>
+      <div class="row-btns"><button class="btn primary" data-close4>ঠিক আছে</button></div>
+    `);
+    $('#modeOpts').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-mode]');
+      if (!b || b.dataset.mode === mode) return;
+      mode = b.dataset.mode;
+      saveCfg(); updateModeUI();
+      if (mode !== 'ai') cancelAI(); else maybeScheduleAI();
+      hintEl.textContent = mode === 'ai' ? 'কম্পিউটারের বিরুদ্ধে খেলছেন' : 'দুইজন এক ফোনে খেলছেন';
+      showModeSheet();
+    });
+    $('#levelOpts').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-level]');
+      if (!b || b.dataset.level === level) return;
+      level = b.dataset.level;
+      saveCfg();
+      hintEl.textContent = 'কম্পিউটারের বুদ্ধি: ' + LEVEL_BN[level];
+      showModeSheet();
+    });
+    $('#sheetBody [data-close4]').addEventListener('click', closeSheet);
+  }
+  $('#modeBtn').addEventListener('click', showModeSheet);
 
   $('#backBtn').addEventListener('click', () => {
     showSheet(`
@@ -460,8 +586,11 @@
     const w = game.result.winner;
     const sc = B.score(game.board);
     sfx.win();
+    const champ = !w ? '🤝 ড্র'
+      : mode === 'ai' ? (w === 1 ? '🏆 আপনি জিতেছেন' : '🤖 কম্পিউটার জিতেছেন')
+      : '🏆 খেলোয়াড় ' + num(w) + ' জিতেছেন';
     showSheet(`
-      <p class="big">${w ? '🏆 খেলোয়াড় ' + num(w) + ' জিতেছেন' : '🤝 ড্র'}</p>
+      <p class="big">${champ}</p>
       <p class="sub">${game.result.reason}</p>
       <dl class="kv">
         <dt>Total Moves</dt><dd>${num(game.ply)}</dd>
@@ -479,6 +608,7 @@
 
   /* ---------------- নতুন খেলা / সেভ ---------------- */
   function newGame() {
+    cancelAI();
     game = B.newGame();
     history = [];
     selected = null;
@@ -491,28 +621,42 @@
   }
 
   let saveTimer = 0;
+  function saveNow() {
+    clearTimeout(saveTimer);
+    saveTimer = 0;
+    try {
+      localStorage.setItem(STORE, JSON.stringify({
+        g: { board: game.board, turn: game.turn, chain: game.chain, ply: game.ply, result: game.result, lastMove: game.lastMove },
+        t: timeLeft, h: history.slice(-30),
+      }));
+    } catch (e) {}
+  }
   function save() {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      try {
-        localStorage.setItem(STORE, JSON.stringify({
-          g: { board: game.board, turn: game.turn, chain: game.chain, ply: game.ply, result: game.result, lastMove: game.lastMove },
-          t: timeLeft, h: history.slice(-30),
-        }));
-      } catch (e) {}
-    }, 120);
+    saveTimer = setTimeout(saveNow, 120);
   }
   function saveCfg() {
-    try { localStorage.setItem(CFG, JSON.stringify({ minutes, soundOn })); } catch (e) {}
+    try { localStorage.setItem(CFG, JSON.stringify({ minutes, soundOn, mode, level })); } catch (e) {}
   }
   function loadCfg() {
     try {
       const c = JSON.parse(localStorage.getItem(CFG) || '{}');
       if (typeof c.minutes === 'number') minutes = c.minutes;
       if (typeof c.soundOn === 'boolean') soundOn = c.soundOn;
+      if (c.mode === 'ai' || c.mode === 'two') mode = c.mode;
+      if (AI && AI.levels.indexOf(c.level) >= 0) level = c.level;
     } catch (e) {}
     $('#timeLabel').textContent = minutes ? num(minutes) + ' মিনিট' : 'টাইমার বন্ধ';
     $('#muteBtn').textContent = soundOn ? '🔊' : '🔇';
+    updateModeUI();
+  }
+
+  const LEVEL_BN = { easy: 'সহজ', medium: 'মাঝারি', hard: 'কঠিন' };
+
+  function updateModeUI() {
+    modeIconEl.textContent = mode === 'ai' ? '🤖' : '👥';
+    modeLabelEl.textContent = mode === 'ai' ? 'কম্পিউটার' : 'দুইজন';
+    name2El.textContent = mode === 'ai' ? 'কম্পিউটার 🤖' : 'খেলোয়াড় ২';
   }
   function load() {
     try {
@@ -520,10 +664,13 @@
       if (!raw) return false;
       const d = JSON.parse(raw);
       if (!d || !d.g || !Array.isArray(d.g.board) || d.g.board.length !== 37) return false;
-      game = Object.assign(B.newGame(), d.g);
+      const g = Object.assign(B.newGame(), d.g);
+      if (!(g.ply > 0 && !g.result)) return false;   // খালি বা শেষ হওয়া সেভ — নতুন খেলা দিয়ে শুরু
+      game = g;
       history = Array.isArray(d.h) ? d.h : [];
       if (d.t && typeof d.t[1] === 'number') timeLeft = { 1: d.t[1], 2: d.t[2] };
-      return game.ply > 0 && !game.result;
+      else { const base = (minutes || 5) * 60000; timeLeft = { 1: base, 2: base }; }
+      return true;
     } catch (e) { return false; }
   }
 
@@ -531,6 +678,11 @@
   function boot() {
     loadCfg();
     build();
+    // PWA শর্টকাট "?new=1" (ম্যানিফেস্টের "নতুন খেলা") — সেভ থাকলেও নতুন খেলা শুরু হবে
+    if (new URLSearchParams(location.search).get('new')) {
+      try { localStorage.removeItem(STORE); } catch (e) {}
+      try { window.history.replaceState({}, '', location.pathname); } catch (e) {}
+    }
     const resumed = load();
     if (!resumed) resetClocks();
     render();
@@ -543,23 +695,27 @@
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
-    // অ্যাপ থেকে বেরোলে ঘড়ি থামাও (সময় নষ্ট না হয়)
+    maybeScheduleAI();   // সেভ থেকে ফিরে এলেও কম্পিউটারের পালা হলে চাল নেবে
+    // অ্যাপ থেকে বেরোলে ঘড়ি থামাও ও শেষ চালটা সাথে সাথে সেভ করো
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) pauseClock();
+      if (document.hidden) { pauseClock(); saveNow(); }
       else if (!game.result && minutes) startClock();
     });
-    window.addEventListener('pagehide', pauseClock);
+    window.addEventListener('pagehide', () => { pauseClock(); saveNow(); });
   }
 
   // পরীক্ষার জন্য
   window.__guti = {
     get game() { return game; },
-    set game(g) { game = g; render(); },
+    set game(g) { cancelAI(); game = g; render(); },
     get timeLeft() { return timeLeft; },
+    get running() { return running; },
     get minutes() { return minutes; },
     set minutes(m) { minutes = m; resetClocks(); },
+    get mode() { return mode; },
+    get level() { return level; },
     play, selectPiece, render, newGame, showResult, showRules, showTimeSheet,
-    startClock, pauseClock, tick,
+    startClock, pauseClock, tick, cancelAI,
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

@@ -1,9 +1,9 @@
 /* ষোল গুটি — অফলাইন ক্যাশ (একবার খুললেই ইন্টারনেট ছাড়া চলবে) */
-const VERSION = 'sholo-guti-v3';
+const VERSION = 'sholo-guti-v5';
 const CORE = [
   './', './index.html',
   './css/game.css',
-  './js/board.js', './js/game.js',
+  './js/board.js', './js/ai.js', './js/game.js',
   './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png',
 ];

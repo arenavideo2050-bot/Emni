@@ -1,7 +1,7 @@
 /* সব টেস্ট একসাথে: node test/run.js  (বা npm test) */
 'use strict';
 const { spawnSync } = require('child_process');
-const files = ['rules.test.js', 'ui.test.js'];
+const files = ['rules.test.js', 'ai.test.js', 'ui.test.js'];
 let bad = 0;
 for (const f of files) {
   console.log('\n▶ ' + f);
