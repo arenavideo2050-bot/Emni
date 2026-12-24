@@ -310,6 +310,13 @@ func _test_pursuit() -> void:
 		_check(float(chaser.max_health) > 0.0, "the patrol car can take damage")
 		_check(chaser.has_method("take_damage"), "the patrol car exposes take_damage")
 		chaser.free()
+	var heli_scene: PackedScene = load("res://scenes/vehicles/patrol_helicopter.tscn")
+	_check(heli_scene != null, "patrol_helicopter.tscn loads")
+	if heli_scene != null:
+		var heli := heli_scene.instantiate()
+		_check(heli.has_method("_aim_beam"), "the helicopter can sweep its beam")
+		_check(not bool(heli.is_lit), "the beam starts off the player")
+		heli.free()
 	var vehicle_scene: PackedScene = load("res://scenes/vehicles/vehicle.tscn")
 	if vehicle_scene != null:
 		var car := vehicle_scene.instantiate()

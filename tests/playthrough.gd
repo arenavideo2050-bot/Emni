@@ -67,6 +67,8 @@ func _play_chapter(chapter_id: String) -> void:
 		await _check_driving(game)
 		await _check_weapon_pickup(game)
 		await _check_drive_by(game)
+	else:
+		await _check_helicopter(game)
 
 	_check(not game.hud.get_node("Control/LetterboxTop").visible, "letterbox hidden in gameplay")
 	_check(game.hud.chapter_label.visible and game.hud.mission_title_label.visible, "HUD shows chapter and mission")
@@ -203,6 +205,20 @@ func _check_weapon_pickup(game: Node) -> void:
 	combat.attack()
 	await _frames(2)
 	_check(combat.ammo == before - 1, "firing spends one round")
+
+
+## Phase 11: 1971 sends a searchlight helicopter at two stars.
+func _check_helicopter(game: Node) -> void:
+	game.pursuit.clear()
+	await _frames(2)
+	game.pursuit.raise_heat(2)
+	await _frames(8)
+	_check(get_tree().get_nodes_in_group("helicopter").size() >= 1,
+		"the searchlight helicopter takes off at two stars")
+	game.pursuit.clear()
+	await _frames(6)
+	_check(get_tree().get_nodes_in_group("helicopter").is_empty(),
+		"the helicopter is recalled when the heat ends")
 
 
 ## Phase 9: fire from the driver's seat, watch the wanted level rise and

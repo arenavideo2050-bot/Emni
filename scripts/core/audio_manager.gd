@@ -29,6 +29,7 @@ var _horn_stream: AudioStreamWAV
 var _siren_stream: AudioStreamWAV
 var _radio_stream: AudioStreamWAV
 var _spray_stream: AudioStreamWAV
+var _rotor_stream: AudioStreamWAV
 
 
 func _ready() -> void:
@@ -167,6 +168,26 @@ func play_spray() -> void:
 	if _spray_stream == null:
 		_spray_stream = _make_spray_stream()
 	_play_stream(_spray_stream, -12.0, randf_range(0.96, 1.04))
+
+
+## Helicopter rotor: a low, soft thump repeated while it is overhead.
+func play_rotor() -> void:
+	if _rotor_stream == null:
+		_rotor_stream = _make_rotor_stream()
+	_play_stream(_rotor_stream, -13.0, randf_range(0.94, 1.04))
+
+
+func _make_rotor_stream() -> AudioStreamWAV:
+	var frames := int(SAMPLE_RATE * 0.32)
+	var data := PackedByteArray()
+	data.resize(frames)
+	for i in frames:
+		var t := float(i) / SAMPLE_RATE
+		var env := exp(-t / 0.07)
+		var tone := sin(TAU * (58.0 - 30.0 * t) * t) * 0.8
+		var value := (tone + randf_range(-1.0, 1.0) * 0.25) * env
+		data[i] = int(clampf(128.0 + value * 105.0, 0.0, 255.0))
+	return _make_wav(data)
 
 
 func _make_siren_stream() -> AudioStreamWAV:

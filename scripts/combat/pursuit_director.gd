@@ -15,6 +15,7 @@ signal wanted_changed(level: int)
 
 const PURSUIT_SCENE: PackedScene = preload("res://scenes/vehicles/pursuit_vehicle.tscn")
 const ENEMY_SCENE: PackedScene = preload("res://scenes/combat/enemy_fighter.tscn")
+const HELI_SCENE: PackedScene = preload("res://scenes/vehicles/patrol_helicopter.tscn")
 
 const MAX_WANTED := 3
 const HEAT_SECONDS := 26.0
@@ -31,6 +32,8 @@ var _heat_timer: float = 0.0
 var _spawn_timer: float = 0.0
 var _escape_timer: float = 0.0
 var _pursuers: Array = []
+var _heli: PatrolHelicopter = null
+var _heli_hint_shown: bool = false
 
 
 func _ready() -> void:
@@ -57,6 +60,7 @@ func clear() -> void:
 	var had := wanted_level
 	wanted_level = 0
 	_clear_pursuers()
+	_despawn_helicopter()
 	if had != 0:
 		wanted_changed.emit(0)
 
@@ -80,11 +84,10 @@ func foot_count() -> int:
 
 
 func _process(delta: float) -> void:
-	if wanted_level <= 0:
-		return
 	_prune()
 	var player := _player_body()
-	if player == null:
+	_update_helicopter(player)
+	if wanted_level <= 0 or player == null:
 		return
 	_heat_timer = maxf(_heat_timer - delta, 0.0)
 	var driving := _driving_vehicle(player) != null
@@ -118,7 +121,46 @@ func _set_wanted(level: int) -> void:
 	wanted_level = clamped
 	if wanted_level == 0:
 		_clear_pursuers()
+		_despawn_helicopter()
 	wanted_changed.emit(wanted_level)
+
+
+## 1971 only: a searchlight helicopter at two stars and up. Its beam
+## keeps the heat alive (see _update_helicopter), so it has to be shaken
+## off rather than waited out.
+func _update_helicopter(player: Node3D) -> void:
+	var wanted_heli := wanted_level >= 2 \
+		and SaveSystem.get_current_chapter() == "chapter_1971"
+	if not wanted_heli:
+		_despawn_helicopter()
+		return
+	if player == null:
+		return
+	if _heli == null or not is_instance_valid(_heli):
+		var heli := HELI_SCENE.instantiate() as PatrolHelicopter
+		if heli == null:
+			return
+		add_child(heli)
+		heli.target = player
+		heli.global_position = player.global_position + Vector3(0.0, 13.0, 7.0)
+		_heli = heli
+		if is_inside_tree() and not _heli_hint_shown:
+			_heli_hint_shown = true
+			get_tree().call_group("hud", "show_toast", tr("hud_helicopter_hint"))
+		return
+	if not is_instance_valid(_heli):
+		_heli = null
+		return
+	# The beam keeps you hot: the wanted level cannot cool while it is on you.
+	if _heli.is_lit:
+		_heat_timer = maxf(_heat_timer, 6.0)
+		_escape_timer = 0.0
+
+
+func _despawn_helicopter() -> void:
+	if _heli != null and is_instance_valid(_heli):
+		(_heli as Node).queue_free()
+	_heli = null
 
 
 func _spawn_chaser(player: Node3D) -> void:

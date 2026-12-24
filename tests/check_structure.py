@@ -52,6 +52,8 @@ REQUIRED_FILES = [
     "scripts/vehicles/traffic_director.gd",
     "scripts/vehicles/pursuit_vehicle.gd",
     "scripts/vehicles/spray_garage.gd",
+    "scripts/vehicles/patrol_helicopter.gd",
+    "scenes/vehicles/patrol_helicopter.tscn",
     "scripts/combat/pursuit_director.gd",
     "scripts/player/player_combat.gd",
     "scenes/combat/enemy_fighter.tscn",

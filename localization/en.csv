@@ -162,3 +162,4 @@ hud_spray_no_money,Not enough taka for the garage.
 hud_spray_done,"Repainted, repaired, and the patrol lost you."
 garage_sign,GARAGE
 hud_radio_dispatch,"Control: all units — shots fired, city centre."
+hud_helicopter_hint,"A searchlight is up. Stay out of the beam or it never cools down."
