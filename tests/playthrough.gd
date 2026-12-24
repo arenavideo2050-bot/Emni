@@ -100,6 +100,9 @@ func _do_stage(game: Node, stage: Dictionary) -> void:
 	if type == "survive":
 		await _hold_out(float(stage.get("duration", 10.0)))
 		return
+	if type == "escape":
+		await _evade(float(stage.get("duration", 12.0)))
+		return
 	if type == "reach":
 		# Approach from the front (+Z) so walls do not push the bot away.
 		game.player.global_position = target + Vector3(0, 0, float(stage.get("radius", 3.0)) - 0.2)
@@ -315,6 +318,19 @@ func _hold_out(duration: float) -> void:
 		await get_tree().create_timer(0.5).timeout
 		waited += 0.5
 	_check(waited < duration + 6.0, "the survive stage finished in time")
+
+
+## Phase 11: stay alive until the scripted chase is over (or slip it).
+func _evade(duration: float) -> void:
+	var waited := 0.0
+	while waited < duration + 8.0:
+		var stage := MissionSystem.get_active_stage()
+		if stage.is_empty() or str(stage.get("type", "")) != "escape":
+			return
+		CombatSystem.heal_player(999.0)
+		await get_tree().create_timer(0.5).timeout
+		waited += 0.5
+	_check(waited < duration + 8.0, "the escape stage finished in time")
 
 
 func _alive_enemies() -> Array:

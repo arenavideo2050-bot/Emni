@@ -163,3 +163,6 @@ hud_spray_done,"Repainted, repaired, and the patrol lost you."
 garage_sign,GARAGE
 hud_radio_dispatch,"Control: all units — shots fired, city centre."
 hud_helicopter_hint,"A searchlight is up. Stay out of the beam or it never cools down."
+fight_escape_progress,"Lose the patrol: %d s"
+mission_03_obj_3,"Shake the mastans' friends off your tail."
+mission_1971_03_obj_3,"Lose the Razakar patrol."

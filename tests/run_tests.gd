@@ -26,6 +26,7 @@ func _ready() -> void:
 	_test_vehicle_assets()
 	_test_pursuit()
 	_test_garage()
+	_test_escape_stage()
 	_test_voice_files()
 	_test_localization_files()
 
@@ -332,6 +333,29 @@ func _test_pursuit() -> void:
 			if str(entry.get("name", "")) == "shot_fired":
 				has_shot = true
 		_check(has_shot, "PlayerCombat reports shots for heat")
+
+
+## Phase 11: escape stages validate and ship inside the missions.
+func _test_escape_stage() -> void:
+	var mission_script: GDScript = load("res://scripts/missions/mission_system.gd")
+	if mission_script == null or not mission_script.can_instantiate():
+		_check(false, "mission_system.gd loads for escape validation")
+		return
+	var good := {
+		"mission_id": "t", "title_key": "t",
+		"stages": [{"objective_key": "o", "type": "escape", "duration": 12.0, "wanted": 2}],
+	}
+	_check(mission_script.validate_mission_data(good).is_empty(), "an escape stage validates")
+	var bad := {
+		"mission_id": "t", "title_key": "t",
+		"stages": [{"objective_key": "o", "type": "escape"}],
+	}
+	_check(not mission_script.validate_mission_data(bad).is_empty(),
+		"an escape stage without a duration is rejected")
+	for name in ["mission_03", "mission_1971_03"]:
+		var path := "res://data/missions/%s.json" % name
+		var text := FileAccess.get_file_as_string(path)
+		_check(text.contains("\"escape\""), "%s ends with an escape stage" % name)
 
 
 ## Phase 10: the spray garage, its fee and its repairs.

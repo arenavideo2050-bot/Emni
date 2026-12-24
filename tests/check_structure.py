@@ -224,6 +224,19 @@ for mission_path in sorted((ROOT / "data/missions").glob("*.json")):
         else:
             check(float(stage.get("duration", 0.0)) > 0.0, f"{label} has a positive duration")
 
+# 2c. Escape stages carry a duration and a wanted level.
+for mission_path in sorted((ROOT / "data" / "missions").glob("*.json")):
+    try:
+        mission = json.loads(mission_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        continue
+    for stage in mission.get("stages", []):
+        if stage.get("type") != "escape":
+            continue
+        label = f"{mission_path.name} escape stage"
+        check(float(stage.get("duration", 0.0)) > 0.0, f"{label} has a positive duration")
+        check(1 <= int(stage.get("wanted", 0)) <= 3, f"{label} wants 1-3 stars")
+
 # 3. Localization keys match between languages
 def csv_keys(path):
     with path.open(encoding="utf-8", newline="") as f:

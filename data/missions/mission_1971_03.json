@@ -1,30 +1,60 @@
 {
-	"mission_id": "mission_1971_03",
-	"chapter_id": "chapter_1971",
-	"title_key": "mission_1971_03_title",
-	"stages": [
-		{
-			"objective_key": "mission_1971_03_obj",
-			"type": "reach",
-			"marker_position": [-8.0, 0.0, -8.0],
-			"radius": 3.0
-		},
-		{
-			"objective_key": "mission_1971_03_obj_2",
-			"type": "eliminate",
-			"encounter_id": "1971_patrol",
-			"enemy_type": "razakar",
-			"count": 4,
-			"marker_position": [-8.0, 0.0, -7.0],
-			"spawn_points": [
-				[-11.0, 0.0, -10.0],
-				[-6.0, 0.0, -3.0],
-				[-12.0, 0.0, -6.0],
-				[-4.0, 0.0, -11.0]
-			]
-		}
-	],
-	"reward_money": 300,
-	"reward_document": "document_1971_radio",
-	"next_mission": "mission_1971_04"
+  "mission_id": "mission_1971_03",
+  "chapter_id": "chapter_1971",
+  "title_key": "mission_1971_03_title",
+  "stages": [
+    {
+      "objective_key": "mission_1971_03_obj",
+      "type": "reach",
+      "marker_position": [
+        -8.0,
+        0.0,
+        -8.0
+      ],
+      "radius": 3.0
+    },
+    {
+      "objective_key": "mission_1971_03_obj_2",
+      "type": "eliminate",
+      "encounter_id": "1971_patrol",
+      "enemy_type": "razakar",
+      "count": 4,
+      "marker_position": [
+        -8.0,
+        0.0,
+        -7.0
+      ],
+      "spawn_points": [
+        [
+          -11.0,
+          0.0,
+          -10.0
+        ],
+        [
+          -6.0,
+          0.0,
+          -3.0
+        ],
+        [
+          -12.0,
+          0.0,
+          -6.0
+        ],
+        [
+          -4.0,
+          0.0,
+          -11.0
+        ]
+      ]
+    },
+    {
+      "objective_key": "mission_1971_03_obj_3",
+      "type": "escape",
+      "duration": 12.0,
+      "wanted": 2
+    }
+  ],
+  "reward_money": 300,
+  "reward_document": "document_1971_radio",
+  "next_mission": "mission_1971_04"
 }

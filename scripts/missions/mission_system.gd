@@ -11,6 +11,7 @@ extends Node
 ##   "cutscene"  — play a cutscene at a target
 ##   "eliminate" — defeat `count` enemies of an `encounter_id` (Phase 7)
 ##   "survive"   — stay alive for `duration` seconds (Phase 7)
+##   "escape"    — shake off a forced chase for `duration` seconds (Phase 11)
 ##
 ## Combat stages are filled with enemies by CombatDirector. Enemies
 ## call CombatSystem.register_enemy_defeated(), which lands in
@@ -55,7 +56,7 @@ static func validate_mission_data(data: Dictionary) -> Array:
 			errors.append("stage is not a dictionary")
 			continue
 		var stage_type := str(stage.get("type", ""))
-		if stage_type not in ["interact", "talk", "reach", "cutscene", "eliminate", "survive"]:
+		if stage_type not in ["interact", "talk", "reach", "cutscene", "eliminate", "survive", "escape"]:
 			errors.append("unknown stage type: " + stage_type)
 		if str(stage.get("objective_key", "")) == "":
 			errors.append("stage missing objective_key")
@@ -72,6 +73,8 @@ static func validate_mission_data(data: Dictionary) -> Array:
 				errors.append("cutscene stage missing cutscene_id")
 		if stage_type in ["eliminate", "survive"]:
 			errors.append_array(_validate_combat_stage(stage, stage_type))
+		if stage_type == "escape" and float(stage.get("duration", 0.0)) <= 0.0:
+			errors.append("escape stage needs a positive duration")
 	return errors
 
 
@@ -211,6 +214,25 @@ func _process(delta: float) -> void:
 		var radius := float(stage.get("radius", 3.0))
 		if player.global_position.distance_to(Vector3(float(marker_pos[0]), 0.0, float(marker_pos[2]))) <= radius:
 			_advance_stage()
+	elif stage_type == "escape":
+		if CombatSystem.is_dead:
+			return
+		_survive_elapsed += delta
+		var escape_time := float(stage.get("duration", 12.0))
+		var director := get_tree().get_first_node_in_group("pursuit")
+		var level := 0
+		if director != null:
+			level = int(director.get("wanted_level"))
+		# Slipping the chase early also finishes the stage.
+		if _survive_elapsed > 2.0 and level <= 0:
+			_finish_escape()
+			return
+		var escape_left := int(ceil(maxf(escape_time - _survive_elapsed, 0.0)))
+		if escape_left != _last_progress_second:
+			_last_progress_second = escape_left
+			objective_progress.emit(tr("fight_escape_progress") % escape_left)
+		if _survive_elapsed >= escape_time:
+			_finish_escape()
 	elif stage_type == "survive":
 		if CombatSystem.is_dead:
 			return
@@ -222,6 +244,14 @@ func _process(delta: float) -> void:
 			objective_progress.emit(tr("fight_survive_progress") % remaining)
 		if _survive_elapsed >= duration:
 			_advance_stage()
+
+
+## An escape stage is over: the patrol is recalled before the next stage.
+func _finish_escape() -> void:
+	var director := get_tree().get_first_node_in_group("pursuit")
+	if director != null and director.has_method("clear"):
+		director.call("clear")
+	_advance_stage()
 
 
 func get_mission_title(mission_id: String) -> String:
@@ -253,6 +283,13 @@ func _activate_stage() -> void:
 	var stage := _active_stage()
 	if stage.is_empty():
 		return
+	if str(stage.get("type", "")) == "escape":
+		# A scripted chase: the patrol is called in and has to be lost.
+		var director := get_tree().get_first_node_in_group("pursuit")
+		if director != null and director.has_method("raise_heat"):
+			director.call("raise_heat", clampi(int(stage.get("wanted", 2)), 1, 3))
+			objective_progress.emit(tr("fight_escape_progress")
+				% int(ceil(float(stage.get("duration", 12.0)))))
 	stage_changed.emit(stage)
 	objective_changed.emit(
 		tr(str(missions[active_mission_id].get("title_key", ""))),
