@@ -54,7 +54,7 @@ func _draw() -> void:
 		var enemy := node as EnemyFighter
 		if enemy == null or enemy.is_dead:
 			continue
-		_dot(center, origin, enemy.global_position, Color(0.9, 0.22, 0.18), 3.2)
+		_dot(center, origin, enemy.global_position, Color(1.0, 0.26, 0.2), 3.6)
 
 	for node in get_tree().get_nodes_in_group("mission_marker"):
 		var marker := node as Node3D
@@ -69,9 +69,9 @@ func _draw() -> void:
 	var forward := Vector2(sin(yaw), cos(yaw))
 	var side := Vector2(forward.y, -forward.x)
 	var arrow := PackedVector2Array([
-		center + forward * 7.0,
-		center - forward * 4.0 + side * 4.5,
-		center - forward * 4.0 - side * 4.5,
+		center + forward * 8.0,
+		center - forward * 4.5 + side * 5.0,
+		center - forward * 4.5 - side * 5.0,
 	])
 	draw_colored_polygon(arrow, Color(1.0, 0.95, 0.75))
 

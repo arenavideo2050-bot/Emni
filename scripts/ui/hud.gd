@@ -30,6 +30,7 @@ var _encounter_label: Label
 var _death_label: Label
 var _damage_rect: ColorRect
 var _radar: GameRadar
+var _layout_touch: bool = false
 
 
 func _ready() -> void:
@@ -74,16 +75,43 @@ func _layout() -> void:
 	subtitle_label.offset_left = 24.0
 	subtitle_label.offset_right = -24.0
 	subtitle_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	if _health_bar != null:
-		var bottom := -150.0 if portrait else -78.0
-		_health_bar.offset_left = 16.0
-		_health_bar.offset_right = 276.0
-		_health_bar.offset_top = bottom
-		_health_bar.offset_bottom = bottom + 16.0
-		_armor_bar.offset_left = 16.0
-		_armor_bar.offset_right = 276.0
-		_armor_bar.offset_top = bottom + 20.0
-		_armor_bar.offset_bottom = bottom + 31.0
+	_layout_bars(portrait)
+
+
+## Health under the taka counter on PC. On phones the bottom-left belongs
+## to the virtual joystick, so the bars sit under the radar instead.
+func _layout_bars(portrait: bool) -> void:
+	if _health_bar == null or _armor_bar == null:
+		return
+	if InputManager.touch_mode:
+		for bar: ProgressBar in [_health_bar, _armor_bar]:
+			bar.anchor_left = 1.0
+			bar.anchor_right = 1.0
+			bar.anchor_top = 0.0
+			bar.anchor_bottom = 0.0
+		_health_bar.offset_left = -176.0
+		_health_bar.offset_right = -16.0
+		_health_bar.offset_top = 210.0
+		_health_bar.offset_bottom = 226.0
+		_armor_bar.offset_left = -176.0
+		_armor_bar.offset_right = -16.0
+		_armor_bar.offset_top = 230.0
+		_armor_bar.offset_bottom = 241.0
+		return
+	var bottom := -150.0 if portrait else -78.0
+	for bar: ProgressBar in [_health_bar, _armor_bar]:
+		bar.anchor_left = 0.0
+		bar.anchor_right = 0.0
+		bar.anchor_top = 1.0
+		bar.anchor_bottom = 1.0
+	_health_bar.offset_left = 16.0
+	_health_bar.offset_right = 276.0
+	_health_bar.offset_top = bottom
+	_health_bar.offset_bottom = bottom + 16.0
+	_armor_bar.offset_left = 16.0
+	_armor_bar.offset_right = 276.0
+	_armor_bar.offset_top = bottom + 20.0
+	_armor_bar.offset_bottom = bottom + 31.0
 
 
 ## Outlines keep text readable over bright sky and walls.
@@ -133,6 +161,9 @@ func point_to(marker: Node3D, player: Node3D, enabled: bool) -> void:
 func _process(delta: float) -> void:
 	if _damage_rect != null and _damage_rect.color.a > 0.0:
 		_damage_rect.color.a = maxf(_damage_rect.color.a - delta * 1.1, 0.0)
+	if InputManager.touch_mode != _layout_touch:
+		_layout_touch = InputManager.touch_mode
+		_layout()
 	_hint.visible = not InputManager.touch_mode and OS.has_feature("web") \
 		and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not UIManager.needs_cursor() \
 		and not CutscenePlayer.is_playing
@@ -261,7 +292,7 @@ func _make_bar(color: Color, height: float) -> ProgressBar:
 	bar.show_percentage = false
 	bar.max_value = 100.0
 	bar.value = 100.0
-	bar.custom_minimum_size = Vector2(260.0, height)
+	bar.custom_minimum_size = Vector2(0.0, height)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var background := StyleBoxFlat.new()
 	background.bg_color = Color(0.0, 0.0, 0.0, 0.55)

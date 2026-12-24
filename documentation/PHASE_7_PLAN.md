@@ -43,6 +43,8 @@ Chapter content now uses them:
 * 1971 · mission 05 — hold the camp gate for 12 seconds (endless
   waves) before the victory cutscene plays.
 
+![Combat HUD, enemies and radar](combat_preview.jpg)
+
 ## Rules kept
 
 * **No civilians are targets.** Only nodes in the `enemy` group can be
