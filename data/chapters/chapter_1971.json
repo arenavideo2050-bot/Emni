@@ -1,0 +1,21 @@
+{
+	"chapter_id": "chapter_1971",
+	"year": 1971,
+	"title": "Liberation War",
+	"title_bn": "মুক্তিযুদ্ধ",
+	"location": "Rural Bangladesh / Refugee Camp",
+	"playable_character": "fighter_01",
+	"environment": "camp_1971",
+	"missions": [
+		"mission_1971_01",
+		"mission_1971_02",
+		"mission_1971_03",
+		"mission_1971_04",
+		"mission_1971_05"
+	],
+	"historical_events": [
+		"event_1971_03_25",
+		"event_1971_12_16"
+	],
+	"spawn": [0.0, 0.5, 12.0]
+}

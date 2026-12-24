@@ -1,90 +1,71 @@
-# ষোল গুটি — Sixteen Soldiers
+# BANGLADESH: THE UNTOLD JOURNEY
 
-বাংলার চিরচেনা **ষোল গুটি** (Sholo Guti / Sixteen Soldiers) বোর্ড খেলা — ফোনে ইনস্টল করে **কম্পিউটারের বিরুদ্ধে একা** বা **দুইজন এক ফোনেই** খেলবে। ইন্টারনেট লাগে না, কোনো অ্যাকাউন্ট/সাইন-আপ নেই, কোনো বিজ্ঞাপন নেই।
+A zero-budget, solo-developed historical third-person open-world game
+covering Bangladesh's history from **1952 to 2024**.
 
-## খেলার নিয়ম
+**Engine:** Godot 4.x · **Language:** GDScript · **Targets:** Windows PC + Android
 
-| | |
+> Realistic first goal: a small, beautiful, fully playable **1952
+> Dhaka** vertical slice. Chapters are added on the same architecture
+> afterwards. See `documentation/ARCHITECTURE.md`.
+
+## Status — first verified build (Alpha)
+
+Chapters 1952 and 1971 are playable with placeholder (primitive-shape)
+graphics and original synthesized music. CI (`.github/workflows/tests.yml`, Godot 4.3) checks that
+every script loads, runs the unit tests, has a bot finish all 10
+missions, and checks the exported pack, and plays the Web build in Chromium (PC and phone).
+
+**Not yet verified:** real Windows and Android devices, touch controls
+by hand, performance, and an independent check of the historical text.
+**Not yet made:** Blender models, chapters after 1971.
+
+## Quick start
+
+1. Install Godot 4.3+ (<https://godotengine.org/>).
+2. Open this folder as a project and press **Run**.
+3. **New Game** → WASD to walk, mouse to look, **E** to interact,
+   **Shift** to sprint, **Space** to jump, **Esc** to pause.
+
+## Controls
+
+| PC | Android |
 |---|---|
-| বোর্ড | **৩৭ বিন্দু** — ৫×৫ আলকের্ক জাল (২৫) + উপরে-নিচে দুটো ত্রিভুজ (৬+৬) |
-| গুটি | প্রত্যেকে **১৬টি** — নিজের দুই সারি + নিজের ত্রিভুজ, মাঝের সারি খালি |
-| চাল | একবারে এক গুটি — **এক ঘর হাঁটা** (দাগ ধরে, যেকোনো দিকে) **অথবা লাফ দিয়ে কাটা** |
-| কাটা | পাশের ঘরের শত্রু গুটির ওপর দিয়ে লাফিয়ে পরের খালি ঘরে — একই সরলরেখায় |
-| চেইন | একই চালে একাধিক লাফ, মাঝে দিক বদলানো যায়; মাঝপথে থামাও যায় |
-| বাধ্যতামূলক নয় | কাটতে না চাইলে না-ও কাটা যায় (হেনরি পার্কারের প্রাচীন নিয়ম অনুযায়ী কাটা ঐচ্ছিক; alquerque-এ কাটা বাধ্যতামূলক, ষোল গুটিতে নয়) |
-| ঘড়ি | **দাবার মতো টাইমার** — প্রতি খেলোয়াড় ৩/৫/১০ মিনিট (বা বন্ধ); সময় শেষ = হার |
-| জয় | প্রতিপক্ষের সব গুটি কাটা, অথবা প্রতিপক্ষের কোনো বৈধ চাল না থাকা |
-| বিশেষ নিয়ম | নেই — রানি হয় না, গুটির ক্ষমতা বাড়ে না, কাটা গুটি ফেরে না |
+| WASD — move | Virtual joystick |
+| Mouse — camera | Drag right half — camera |
+| E — interact | LOOK button |
+| Shift — sprint | RUN toggle |
+| Space — jump | JUMP button |
+| Esc / P — pause | II button |
 
-বিস্তারিত + ছবি সহ নিয়ম অ্যাপের ভেতরেই আছে (**?** বাটন)।
-
-## ফিচার
-
-- 🎨 **স্ক্রিনশট-স্টাইল UI** — গাঢ় পার্পল থিম, মোটা সাদা লাইন, চকচকে কমলা/সবুজ তারা-গুটি, উপরে-নিচে Player One/Two বার + Score + Total Moves
-- ⏱ **দাবার ঘড়ি** — প্রতি খেলোয়াড়ের আলাদা কাউন্টডাউন, শেষ ১০ সেকে টিক শব্দ, সময় শেষে হার
-- 🤖 **কম্পিউটার প্রতিপক্ষ (ডিফল্ট)** — সহজ/মাঝারি/কঠিন তিন লেভের AI (minimax + α-β), একা খেলার জন্য; টুলবারের 🤖 চিপ থেকে সহজে **দুইজন মোডেও** যাওয়া যায়
-- 📱 **এক ফোনে দুইজন** — খেলোয়াড় ২ উপরে (কমলা), খেলোয়াড় ১ নিচে (সবুজ), পালা করে
-- 🎯 **সহজ ইনপুট** — গুটিতে ট্যাপ করে খালি ঘরে ট্যাপ (দুই ধাপেই ট্যাপ; ড্র্যাগ নয় — ফোনে ভুল-ট্যাপ কমে)
-- ✨ **হাইলাইট** — কোন ঘরে যাওয়া যাবে, কোন গুটি কাটা হবে তা আগেই দেখায়
-- 🍃 **আনডু** — ভুল হলে পিছিয়ে যান (চেইনের মাঝেও; কম্পিউটার মোডে মানুষ+কম্পিউটার — পুরো রাউন্ড একসাথে)
-- 🔊 **শব্দ** — কাঠের টোকা ও গুটি কাটার শব্দ (বন্ধও করা যায়)
-- 💾 **অটো-সেভ** — রিফ্রেশ/ফোন বন্ধ করলেও খেলা ফিরে আসে
-- 📴 **অফলাইন** — service worker, প্রথমবার খোলার পরে ইন্টারনেট ছাড়াই চলে
-- 🎨 **মোবাইল-ফার্স্ট** — নিরাপদ এরিয়া (notch), ডার্ক ওয়ার্ম থিম, রিডিউসড-মোশন সাপোর্ট
-
-## চালানো
+## Tests
 
 ```bash
-npm start        # http://localhost:4173
+python3 tests/check_structure.py          # no Godot needed
+godot --headless --path . --import        # once, after cloning
+godot --headless --path . res://tests/run_tests.tscn
+godot --headless --path . res://tests/playthrough.tscn   # resets the local save
 ```
 
-`server.js`-এ কোনো ডিপেন্ডেন্সি নেই (শুধু Node-এর `http`), তাই `npm install` ছাড়াও চলে।
-
-### ইনস্টল লিংক (এক ট্যাপ)
-
-সরাসরি ফোনে খুলুন → ব্রাউজারের মেনু থেকে **Install app / Add to Home Screen**।
-
-- **এই মুহূর্তে (লাইভ প্রিভিউ):** Arena-র প্রিভিউ প্যানেলের লিংকটাই ব্যবহার করুন — সেটাও HTTPS, তাই ইনস্টল বাটন কাজ করে।
-- **স্থায়ী লিংক (GitHub Pages):** `docs/` ফোল্ডার GitHub Pages-এর জন্য প্রস্তুত, ওয়ার্কফ্লোও (`.github/workflows/pages.yml`) দেওয়া আছে। একবার রেপো সেটিংসে চালু করলেই লিংক সক্রিয় হবে:
-  1. https://github.com/arenavideo2050-bot/Emni/settings/pages
-  2. **Build and deployment → Source: GitHub Actions**
-  3. Actions ট্যাব → *Deploy ষোল গুটি to GitHub Pages* → **Re-run** (অথবা `main`-এ নতুন কমিট)
-  4. লিংক: **https://arenavideo2050-bot.github.io/Emni/**
-
-### ফোনে ইনস্টল (PWA)
-
-- **Android/Chrome:** ⋮ মেনু → *Install app*
-- **iPhone/Safari:** Share → *Add to Home Screen*
-
-> **ইনস্টল লিংক:** অ্যাপটা এই মুহূর্তে স্যান্ডবক্সের লাইভ প্রিভিউতে চলছে। স্থায়ী লিংক পেতে চাইলে রেপোটা GitHub Pages-এ হোস্ট করুন (`docs/` ফোল্ডারটাই যথেষ্ট) — তারপর সেই URL ফোনে খুলে উপরের নিয়মে ইনস্টল করুন।
-
-## টেস্ট
-
-```bash
-npm install --include=dev   # শুধু jsdom
-npm test
-```
-
-- `test/rules.test.js` — **২৮টি** টেস্ট: ৩৭ বিন্দু/১০০ লাইন, ডিগ্রি হিস্টোগ্রাম, লম্ব-প্রতিসাম্য, লাইন-ওভারল্যাপহীনতা, শুরুতে ১৬+১৬, প্রথম চালে কোনো কাটা নেই, এক ঘর/লাফ/চেইন/দিক বদল, ভুল লাফ প্রত্যাখ্যান, জয়ের তিন শর্ত, এবং **৩০০টা র্যান্ডম খেলা** (সব চাল বৈধ কি না, গুটির সংখ্যা কখনো বাড়ে কি না)
-- `test/ai.test.js` — **৯টি** টেস্ট: তিন লেভের বৈধ চাল, গতি, কাটা-খোঁজ, ব্লান্ডার এড়ানো, চেইন চালিয়ে যাওয়া, জয়/হার মূল্যায়ন, এবং **সহজ-বনাম-সহজ পুরো খেলা** (সব চাল বৈধ)
-- `test/ui.test.js` — **৬৮টি** টেস্ট: jsdom-এ আসল পাতা চালিয়ে বোর্ড রেন্ডার, ক্লিক করে চাল, সিলেক্ট/টার্গেট, আনডু (ঘড়ি-সময়সহ), সেভ/রিলোড, চেইন-স্টপ, জয়ের স্ক্রিন, নতুন খেলায় ঘড়ি চালু থাকা, ফ্ল্যাগ-পড়ে আনডু, `?new=1` শর্টকাট, শেষ হওয়া খেলার সেভ, কম্পিউটারের চাল-জবাব/ইনপুট-ব্লক/মোড-সুইচ, নিয়মের ট্যাব
-
-## গঠন
+## Structure
 
 ```
-docs/
-  index.html            # একমাত্র পেজ (বোর্ড + স্কোর + শিট)
-  css/game.css          # থিম, লেআউট, অ্যানিমেশন
-  js/board.js           # বোর্ড জ্যামিতি, নিয়ম, চাল তৈরি/প্রয়োগ (UI-নিরপেক্ষ, টেস্টেবল)
-  js/ai.js              # কম্পিউটার প্রতিপক্ষ: minimax + α-β, সহজ/মাঝারি/কঠিন (UI-নিরপেক্ষ, টেস্টেবল)
-  js/game.js            # SVG রেন্ডার, ট্যাপ ইনপুট, AI-সমন্বয়, শব্দ, আনডু, সেভ
-  sw.js                 # অফলাইন ক্যাশ
-  manifest.webmanifest  # PWA
-  icons/                # 192 / 512 / maskable / apple
-test/                   # rules + ui টেস্ট
-server.js               # ডিপেন্ডেন্সি-মুক্ত স্ট্যাটিক সার্ভার
+project.godot            # engine config, input actions, autoloads
+scenes/                  # main menu, game, player, NPC, UI
+scripts/                 # core autoloads, player, camera, systems, UI
+data/                    # chapters, missions, characters, events (JSON)
+localization/             # bn.csv, en.csv
+assets/                  # free, licence-verified assets only
+tests/ · documentation/ · builds/
 ```
 
-## লাইসেন্স
+## Publishing plan
 
-MIT। খেলাটা লোকজ ঐতিহ্য (বাংলা/শ্রীলঙ্কা) — কোডটা অবাধে ব্যবহার করুন।
+PC via GitHub Releases / itch.io (free). Android via direct APK first,
+Google Play Store later ($25 one-time registration fee).
+
+---
+
+## 🎮 অন্য প্রজেক্ট: ষোল গুটি (`docs/`)
+
+এই রিপোতে আরেকটা খেলা আছে — বাংলার ক্লাসিক **ষোল গুটি** (১৬ গুটির বোর্ড খেলা) একটা ছোট PWA, `docs/` ফোল্ডারে: কম্পিউটার প্রতিপক্ষ (সহজ/মাঝারি/কঠিন AI), দাবার ঘড়ি, অফলাইন ইনস্টল, দুইজন মোড। সম্পূর্ণ নিয়ম ও ডকুমেন্টেশন: [docs/README.md](docs/README.md)। চালান: `npm start` → `http://localhost:4173`।

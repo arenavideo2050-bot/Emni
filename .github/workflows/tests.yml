@@ -1,0 +1,139 @@
+name: Godot tests
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: ["arena/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Godot 4.3
+        run: |
+          curl -fsSL -o /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo mv /tmp/godot/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+
+      - name: Static structure checks
+        run: python3 tests/check_structure.py
+
+      - name: Import assets
+        run: godot --headless --path . --import
+
+      - name: Run Godot tests
+        run: |
+          fail=0
+          run() {
+            echo "=== $*"
+            timeout 240 godot --headless --path . "$@" > one.log 2>&1 || { echo "exit code $?"; fail=1; }
+            # The headless dummy renderer prints this for every mesh; not a game bug.
+            grep -v -e 'Parameter "m" is null' -e 'resources still in use at exit' one.log | grep -v "^ *at: " > clean.log
+            cat clean.log
+            grep -qE "^(SCRIPT ERROR|ERROR|FAIL):" clean.log && fail=1
+            return 0
+          }
+          run res://tests/check_scripts.tscn > test.log
+          run res://tests/run_tests.tscn >> test.log
+          run res://tests/playthrough.tscn >> test.log
+          cat test.log
+          exit $fail
+
+      # Exported builds drop source files (e.g. .wav), so check the
+      # packed game separately from the project folder.
+      - name: Check exported pack
+        if: always()
+        run: |
+          godot --headless --path . --export-pack "Web" /tmp/game.pck
+          cp tests/check_pack.gd /tmp/check_pack.gd
+          cd /tmp
+          set +e
+          timeout 120 godot --headless --main-pack /tmp/game.pck -s /tmp/check_pack.gd > pack.log 2>&1
+          rc=$?
+          echo "::notice title=pack-00::$(grep -E 'PACK|FAIL' pack.log | head -30 | awk '{printf "%s%%0A", $0}')"
+          exit $rc
+
+      # Annotations are readable through the API without downloading
+      # logs. Each is capped at 4096 chars, so the text is chunked.
+      - name: Publish test log
+        if: always()
+        run: |
+          [ -f test.log ] || exit 0
+          grep -v "^ *at: " test.log | tail -c 32000 > short.log
+          python3 tests/annotate.py log short.log
+
+      - name: Screenshots (software OpenGL)
+        if: always()
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
+          mkdir -p builds
+          timeout 120 xvfb-run -a godot --path . --rendering-driver opengl3 --audio-driver Dummy res://tests/screenshots.tscn || true
+
+      - name: Publish menu screenshot
+        if: always()
+        run: python3 tests/annotate.py menu builds/menu.jpg
+
+      - name: Publish game screenshot
+        if: always()
+        run: python3 tests/annotate.py game builds/game.jpg
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: builds/*.jpg
+          if-no-files-found: ignore
+
+  # The build players actually open: exported Web game in a browser.
+  web:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Godot 4.3 and Web templates
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/4.3-stable
+          curl -fsSL -o /tmp/godot.zip $base/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo mv /tmp/godot/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          curl -fsSL -o /tmp/tpl.tpz $base/Godot_v4.3-stable_export_templates.tpz
+          dir=~/.local/share/godot/export_templates/4.3.stable
+          mkdir -p $dir
+          unzip -q -j /tmp/tpl.tpz 'templates/web_*' 'templates/version.txt' -d $dir
+
+      - name: Export Web build
+        run: |
+          godot --headless --path . --import
+          mkdir -p builds/web
+          godot --headless --path . --export-release "Web" builds/web/index.html
+
+      - name: Play it in Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1 > /dev/null
+          npx playwright install --with-deps chromium > /dev/null
+          python3 -m http.server 8000 --directory builds/web > /dev/null 2>&1 &
+          mkdir -p shots
+          set +e
+          node tests/web_smoke.js http://localhost:8000/ shots > web.log 2>&1
+          rc=$?
+          cat web.log
+          python3 tests/annotate.py weblog web.log
+          exit $rc
+
+      - { name: s1, if: always(), run: "python3 tests/annotate.py tall-menu shots/tall-menu.jpg" }
+      - { name: s2, if: always(), run: "python3 tests/annotate.py tall-intro shots/tall-intro.jpg" }
+      - { name: s3, if: always(), run: "python3 tests/annotate.py tall-start shots/tall-start.jpg" }
+      - { name: s4, if: always(), run: "python3 tests/annotate.py tall-walked shots/tall-walked.jpg" }
+      - { name: s5, if: always(), run: "python3 tests/annotate.py tall-looked shots/tall-looked.jpg" }
+      - { name: s6, if: always(), run: "python3 tests/annotate.py wide-start shots/wide-start.jpg" }
+      - { name: s7, if: always(), run: "python3 tests/annotate.py wide-walked shots/wide-walked.jpg" }
+      - { name: s8, if: always(), run: "python3 tests/annotate.py wide-looked shots/wide-looked.jpg" }
+      - { name: s9, if: always(), run: "python3 tests/annotate.py pc-start shots/pc-start.jpg" }

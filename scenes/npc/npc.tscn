@@ -1,0 +1,16 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/npc.gd" id="1_npc"]
+
+[node name="NPC" type="Node3D"]
+script = ExtResource("1_npc")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="NameLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
+pixel_size = 0.0028
+billboard = 1
+font_size = 64
+outline_size = 14
+text = "NPC"

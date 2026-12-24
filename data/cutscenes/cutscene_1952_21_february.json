@@ -1,0 +1,29 @@
+{
+	"cutscene_id": "cutscene_1952_21_february",
+	"shots": [
+		{
+			"camera_position": [0.0, 2.5, 8.0],
+			"look_at": [0.0, 1.5, -18.0],
+			"duration": 3.0,
+			"subtitle_key": "cut_1952_1"
+		},
+		{
+			"camera_position": [-5.0, 2.6, -21.5],
+			"look_at": [0.0, 1.2, -18.0],
+			"duration": 3.0,
+			"subtitle_key": "cut_1952_2"
+		},
+		{
+			"camera_position": [1.4, 1.7, -15.6],
+			"look_at": [0.0, 1.0, -18.0],
+			"duration": 3.0,
+			"subtitle_key": "cut_1952_3"
+		},
+		{
+			"camera_position": [0.0, 3.0, -10.2],
+			"look_at": [0.0, 1.0, -18.0],
+			"duration": 3.0,
+			"subtitle_key": "cut_1952_4"
+		}
+	]
+}

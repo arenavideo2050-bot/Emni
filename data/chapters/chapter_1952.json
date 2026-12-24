@@ -1,0 +1,20 @@
+{
+	"chapter_id": "chapter_1952",
+	"year": 1952,
+	"title": "Language Movement",
+	"title_bn": "ভাষা আন্দোলন",
+	"location": "Dhaka",
+	"playable_character": "student_01",
+	"environment": "dhaka_1952",
+	"missions": [
+		"mission_01",
+		"mission_02",
+		"mission_03",
+		"mission_04",
+		"mission_05"
+	],
+	"historical_events": [
+		"event_1952_02_21"
+	],
+	"spawn": [0.0, 0.5, 8.0]
+}

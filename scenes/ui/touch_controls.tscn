@@ -1,0 +1,74 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="1_touch"]
+[ext_resource type="Script" path="res://scripts/ui/virtual_joystick.gd" id="2_joy"]
+
+[node name="TouchControls" type="CanvasLayer"]
+layer = 2
+script = ExtResource("1_touch")
+
+[node name="CameraArea" type="Control" parent="."]
+anchor_left = 0.45
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Joystick" type="Control" parent="."]
+anchor_top = 0.2
+anchor_right = 0.45
+anchor_bottom = 1.0
+script = ExtResource("2_joy")
+
+[node name="JumpButton" type="Button" parent="."]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -170.0
+offset_top = -170.0
+offset_right = -50.0
+offset_bottom = -50.0
+text = "JUMP"
+
+[node name="InteractButton" type="Button" parent="."]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -320.0
+offset_top = -170.0
+offset_right = -200.0
+offset_bottom = -50.0
+text = "LOOK"
+
+[node name="SprintButton" type="Button" parent="."]
+toggle_mode = true
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -170.0
+offset_top = -310.0
+offset_right = -50.0
+offset_bottom = -190.0
+text = "RUN"
+
+[node name="PauseButton" type="Button" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -76.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 66.0
+text = "II"
+
+[node name="ArchiveButton" type="Button" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -196.0
+offset_top = 16.0
+offset_right = -86.0
+offset_bottom = 66.0
+text = "Archive"

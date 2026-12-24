@@ -1,0 +1,15 @@
+{
+	"mission_id": "mission_01",
+	"chapter_id": "chapter_1952",
+	"title_key": "mission_01_title",
+	"stages": [
+		{
+			"objective_key": "mission_01_obj",
+			"type": "interact",
+			"target": "notice_board",
+			"marker_position": [1.6, 0.0, 5.4]
+		}
+	],
+	"reward_document": "document_notice_1952",
+	"next_mission": "mission_02"
+}

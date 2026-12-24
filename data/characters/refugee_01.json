@@ -1,0 +1,14 @@
+{
+	"character_id": "refugee_01",
+	"name": "Ayesha",
+	"name_bn": "আয়েশা",
+	"era": 1971,
+	"role": "playable_refugee",
+	"description": "A refugee mother who fled to the camp with her children. Fictional character.",
+	"fictional": true,
+	"walk_speed": 4.8,
+	"sprint_speed": 8.0,
+	"color": [0.75, 0.55, 0.45],
+	"chapters": ["chapter_1971"],
+	"spawn": [0.0, 0.5, 12.0]
+}

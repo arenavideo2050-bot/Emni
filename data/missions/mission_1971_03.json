@@ -1,0 +1,15 @@
+{
+	"mission_id": "mission_1971_03",
+	"chapter_id": "chapter_1971",
+	"title_key": "mission_1971_03_title",
+	"stages": [
+		{
+			"objective_key": "mission_1971_03_obj",
+			"type": "reach",
+			"marker_position": [-8.0, 0.0, -8.0],
+			"radius": 3.0
+		}
+	],
+	"reward_document": "document_1971_radio",
+	"next_mission": "mission_1971_04"
+}

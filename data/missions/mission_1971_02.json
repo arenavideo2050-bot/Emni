@@ -1,0 +1,15 @@
+{
+	"mission_id": "mission_1971_02",
+	"chapter_id": "chapter_1971",
+	"title_key": "mission_1971_02_title",
+	"stages": [
+		{
+			"objective_key": "mission_1971_02_obj",
+			"type": "interact",
+			"target": "ration_table",
+			"marker_position": [5.0, 0.0, 2.0]
+		}
+	],
+	"reward_document": "document_1971_ration",
+	"next_mission": "mission_1971_03"
+}

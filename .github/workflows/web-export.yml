@@ -1,0 +1,133 @@
+name: Web Export → GitHub Pages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - ".github/**"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.3
+        run: |
+          curl -L -o /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo mv /tmp/godot/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          godot --version
+
+      - name: Install export templates
+        run: |
+          curl -fL -o /tmp/templates.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          mkdir -p ~/.local/share/godot/export_templates/4.3.stable /tmp/tpl
+          unzip -q -o /tmp/templates.tpz -d /tmp/tpl
+          # tpz layout varies (flat or nested); copy every template zip flat
+          find /tmp/tpl -name '*.zip' -exec cp {} ~/.local/share/godot/export_templates/4.3.stable/ \;
+          find /tmp/tpl -name 'version.txt' -exec cp {} ~/.local/share/godot/export_templates/4.3.stable/ \; || true
+          ls -la ~/.local/share/godot/export_templates/4.3.stable/
+          test -f ~/.local/share/godot/export_templates/4.3.stable/web_release.zip
+          test -f ~/.local/share/godot/export_templates/4.3.stable/web_debug.zip
+
+      - name: Import project
+        run: |
+          godot --headless --path . --import > import.log 2>&1 || true
+          {
+            echo "--- imported files ---"
+            ls -la .godot/imported/ 2>/dev/null | head -60 || echo "NO .godot/imported"
+            echo "--- csv/translation lines ---"
+            grep -i -E "csv|translation" import.log | head -10 || true
+            echo "--- import.log tail ---"
+            tail -15 import.log
+          } >> import.log
+
+      - name: Headless runtime smoke test
+        run: |
+          set +e
+          timeout 30 godot --headless --path . > runtime.log 2>&1
+          rc=$?
+          set -e
+          echo "RUNTIME EXIT: $rc (124 = killed by timeout, expected)"
+          tail -60 runtime.log
+          exit 0
+
+      - name: Publish runtime log to debug branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf /tmp/logrepo && mkdir -p /tmp/logrepo
+          cp runtime.log /tmp/logrepo/runtime.log
+          cp import.log /tmp/logrepo/import.log 2>/dev/null || true
+          cd /tmp/logrepo
+          git init -q -b debug/export-log
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add runtime.log import.log 2>/dev/null || git add runtime.log
+          git commit -q -m "Runtime log for run ${{ github.run_id }}" || exit 0
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git push -q -f origin debug/export-log
+
+      - name: Export Web build
+        run: |
+          mkdir -p builds/web
+          set +e
+          godot --headless --path . --export-release "Web" builds/web/index.html > export.log 2>&1
+          rc=$?
+          set -e
+          echo "EXPORT EXIT: $rc"
+          tail -80 export.log
+          exit $rc
+
+      - name: Upload export log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: export-log
+          path: export.log
+          if-no-files-found: warn
+
+      - name: Publish export log to debug branch on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf /tmp/logrepo && mkdir -p /tmp/logrepo
+          cp export.log /tmp/logrepo/debug-export.log
+          cd /tmp/logrepo
+          git init -q -b debug/export-log
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add debug-export.log
+          git commit -q -m "Export log for run ${{ github.run_id }}"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git push -q -f origin debug/export-log
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: builds/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-22.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

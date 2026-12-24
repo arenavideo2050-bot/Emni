@@ -1,0 +1,60 @@
+extends Node3D
+## ThirdPersonCamera — orbit camera rig (yaw on this node, pitch on the
+## SpringArm3D child).
+##
+## PC: mouse motion while the pointer is captured.
+## Android: drag deltas accumulated by InputManager (TouchControls).
+## Negative pitch raises the camera above the player and looks down.
+
+@export var mouse_sensitivity: float = 0.0025
+@export var touch_sensitivity: float = 0.006
+
+@onready var spring_arm: SpringArm3D = $SpringArm3D
+
+var yaw: float = 0.0
+var pitch: float = -0.22  # slight high-angle view at spawn
+
+
+func _ready() -> void:
+	_apply_rotation()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if InputManager.touch_mode or DialogueSystem.is_active:
+		return
+	var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	# Click to grab the mouse (required in browsers).
+	if not captured and event is InputEventMouseButton and event.pressed \
+			and not UIManager.needs_cursor():
+		UIManager.capture_mouse()
+		return
+	if event is InputEventMouseMotion:
+		var motion := event as InputEventMouseMotion
+		# Without capture, dragging still turns the camera.
+		if not captured and motion.button_mask == 0:
+			return
+		yaw -= motion.relative.x * mouse_sensitivity
+		pitch = clampf(pitch - motion.relative.y * mouse_sensitivity, -1.2, 0.6)
+		_apply_rotation()
+
+
+func _process(delta: float) -> void:
+	# Wider lens on upright phones so the street is not cropped.
+	($SpringArm3D/Camera3D as Camera3D).fov = 84.0 if UIManager.is_portrait() else 70.0
+	# Phase 5 polish: ease the camera closer during dialogues.
+	var target_length := 4.2 if DialogueSystem.is_active else 5.2
+	if is_instance_valid(spring_arm):
+		spring_arm.spring_length = lerpf(spring_arm.spring_length, target_length, delta * 3.0)
+	if not InputManager.touch_mode:
+		return
+	var drag := InputManager.consume_look()
+	if drag != Vector2.ZERO:
+		yaw -= drag.x * touch_sensitivity
+		pitch = clampf(pitch - drag.y * touch_sensitivity, -1.2, 0.6)
+		_apply_rotation()
+
+
+func _apply_rotation() -> void:
+	rotation.y = yaw
+	if is_instance_valid(spring_arm):
+		spring_arm.rotation.x = pitch
