@@ -15,7 +15,30 @@ func _ready() -> void:
 	add_child(game)
 	CutscenePlayer.skip()
 	await _shot("game")
+	await _combat_shot(game)
 	get_tree().quit()
+
+
+## Phase 7: pose a street fight so the combat HUD, enemy bars, radar
+## blips and the punch animation are all visible in CI screenshots.
+func _combat_shot(game: Node) -> void:
+	game.combat_director._on_stage_changed({
+		"type": "eliminate",
+		"encounter_id": "screenshot_fight",
+		"enemy_type": "mastan",
+		"count": 3,
+		"marker_position": [0.0, 0.0, 6.0],
+		"spawn_points": [[-3.0, 0.0, 4.5], [3.0, 0.0, 4.5], [0.0, 0.0, 5.5]],
+	})
+	game.player.global_position = Vector3(0.0, 0.6, 9.0)
+	game.player.get_node("Model").rotation.y = PI
+	CombatSystem.add_armor(40.0)
+	CombatSystem.add_money(150)
+	CombatSystem.damage_player(28.0, Vector3(0.0, 0.0, 5.0))
+	await get_tree().create_timer(1.2).timeout
+	game.player.attack()
+	await get_tree().create_timer(0.12).timeout
+	await _shot("combat")
 
 
 func _shot(file_name: String) -> void:

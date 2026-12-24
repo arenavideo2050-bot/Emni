@@ -32,8 +32,8 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var center := size * 0.5
-	draw_circle(center, RADIUS, Color(0.04, 0.06, 0.05, 0.6))
-	draw_arc(center, RADIUS, 0.0, TAU, 48, Color(1.0, 0.85, 0.4, 0.5), 2.0)
+	draw_circle(center, RADIUS, Color(0.03, 0.05, 0.04, 0.82))
+	draw_arc(center, RADIUS, 0.0, TAU, 48, Color(1.0, 0.85, 0.4, 0.75), 2.0)
 	draw_line(center + Vector2(-RADIUS, 0.0), center + Vector2(RADIUS, 0.0),
 		Color(1.0, 1.0, 1.0, 0.08), 1.0)
 	draw_line(center + Vector2(0.0, -RADIUS), center + Vector2(0.0, RADIUS),

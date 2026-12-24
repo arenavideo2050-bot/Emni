@@ -57,8 +57,8 @@ static func get_preset(kind: String) -> Dictionary:
 			}
 		"razakar":
 			return {
-				"health": 60.0, "damage": 9.0, "speed": 3.4, "attack_range": 13.0,
-				"attack_cooldown": 1.9, "windup": 0.45, "weapon": "rifle", "money": 70,
+				"health": 60.0, "damage": 7.0, "speed": 3.4, "attack_range": 13.0,
+				"attack_cooldown": 2.2, "windup": 0.45, "weapon": "rifle", "money": 70,
 				"name_key": "enemy_razakar",
 				"outfit": {
 					"style": "trousers", "shirt": Color(0.36, 0.4, 0.29),
@@ -67,8 +67,8 @@ static func get_preset(kind: String) -> Dictionary:
 			}
 		"soldier":
 			return {
-				"health": 85.0, "damage": 12.0, "speed": 3.1, "attack_range": 15.0,
-				"attack_cooldown": 2.1, "windup": 0.5, "weapon": "rifle", "money": 120,
+				"health": 85.0, "damage": 10.0, "speed": 3.1, "attack_range": 15.0,
+				"attack_cooldown": 2.4, "windup": 0.5, "weapon": "rifle", "money": 120,
 				"name_key": "enemy_soldier",
 				"outfit": {
 					"style": "trousers", "shirt": Color(0.45, 0.44, 0.3),
@@ -267,7 +267,10 @@ func _strike(distance: float) -> void:
 		if _has_line_of_sight():
 			_fire_tracer()
 			AudioManager.play_shot()
-			CombatSystem.damage_player(damage, global_position)
+			# Farther shots are less reliable, so a firefight can be closed.
+			var hit_chance: float = clampf(1.15 - distance / 22.0, 0.35, 1.0)
+			if randf() <= hit_chance:
+				CombatSystem.damage_player(damage, global_position)
 	else:
 		AudioManager.play_impact(0.45)
 		CombatSystem.damage_player(damage, global_position)

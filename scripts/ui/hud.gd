@@ -210,6 +210,11 @@ func _build_combat_ui() -> void:
 	_health_bar = _make_bar(Color(0.78, 0.16, 0.13), 16.0)
 	_armor_bar = _make_bar(Color(0.25, 0.55, 0.85), 10.0)
 	_armor_bar.visible = false
+	for bar: ProgressBar in [_health_bar, _armor_bar]:
+		bar.anchor_left = 0.0
+		bar.anchor_right = 0.0
+		bar.anchor_top = 1.0
+		bar.anchor_bottom = 1.0
 	_money_label = _make_label(20, Color(1.0, 0.9, 0.55))
 	_money_label.text = ""
 	_money_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT

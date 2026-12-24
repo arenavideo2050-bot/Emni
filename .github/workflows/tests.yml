@@ -84,6 +84,10 @@ jobs:
         if: always()
         run: python3 tests/annotate.py game builds/game.jpg
 
+      - name: Publish combat screenshot
+        if: always()
+        run: python3 tests/annotate.py combat builds/combat.jpg
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
