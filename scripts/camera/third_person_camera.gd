@@ -39,6 +39,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	# Wider lens on upright phones so the street is not cropped.
+	($SpringArm3D/Camera3D as Camera3D).fov = 84.0 if UIManager.is_portrait() else 70.0
 	# Phase 5 polish: ease the camera closer during dialogues.
 	var target_length := 4.2 if DialogueSystem.is_active else 5.2
 	if is_instance_valid(spring_arm):

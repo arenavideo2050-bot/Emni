@@ -128,9 +128,12 @@ jobs:
           python3 tests/annotate.py weblog web.log
           exit $rc
 
-      - { name: s1, if: always(), run: "python3 tests/annotate.py pc-menu shots/pc-menu.jpg" }
-      - { name: s2, if: always(), run: "python3 tests/annotate.py pc-intro shots/pc-intro.jpg" }
-      - { name: s3, if: always(), run: "python3 tests/annotate.py pc-game shots/pc-game.jpg" }
-      - { name: s4, if: always(), run: "python3 tests/annotate.py phone-menu shots/phone-menu.jpg" }
-      - { name: s5, if: always(), run: "python3 tests/annotate.py phone-intro shots/phone-intro.jpg" }
-      - { name: s6, if: always(), run: "python3 tests/annotate.py phone-game shots/phone-game.jpg" }
+      - { name: s1, if: always(), run: "python3 tests/annotate.py tall-menu shots/tall-menu.jpg" }
+      - { name: s2, if: always(), run: "python3 tests/annotate.py tall-intro shots/tall-intro.jpg" }
+      - { name: s3, if: always(), run: "python3 tests/annotate.py tall-start shots/tall-start.jpg" }
+      - { name: s4, if: always(), run: "python3 tests/annotate.py tall-walked shots/tall-walked.jpg" }
+      - { name: s5, if: always(), run: "python3 tests/annotate.py tall-looked shots/tall-looked.jpg" }
+      - { name: s6, if: always(), run: "python3 tests/annotate.py wide-start shots/wide-start.jpg" }
+      - { name: s7, if: always(), run: "python3 tests/annotate.py wide-walked shots/wide-walked.jpg" }
+      - { name: s8, if: always(), run: "python3 tests/annotate.py wide-looked shots/wide-looked.jpg" }
+      - { name: s9, if: always(), run: "python3 tests/annotate.py pc-start shots/pc-start.jpg" }

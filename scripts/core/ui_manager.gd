@@ -14,6 +14,19 @@ var _cursor_requests: Dictionary = {}  ## UI panels that need a free mouse
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().root.size_changed.connect(_fit_screen)
+	_fit_screen()
+
+
+func is_portrait() -> bool:
+	var size := get_tree().root.size
+	return size.y > size.x
+
+
+## Phones are often held upright (or have auto-rotate off), so swap
+## the design resolution instead of shrinking a landscape layout.
+func _fit_screen() -> void:
+	get_tree().root.content_scale_size = Vector2i(648, 1152) if is_portrait() else Vector2i(1152, 648)
 
 
 func register_pause_overlay(overlay: Control) -> void:

@@ -119,7 +119,6 @@ intro_1952_3,"Your journey begins. Follow the golden light. (tap to skip)"
 hud_touch_talk,Talk
 hud_touch_look,Look
 hud_click_to_look,Click to look around with the mouse
-hud_rotate,Please turn your phone sideways
 touch_jump,Jump
 touch_run,Run
 touch_archive,Archive
