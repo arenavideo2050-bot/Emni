@@ -123,6 +123,18 @@ func add_armor(amount: float) -> void:
 	armor_changed.emit(armor, MAX_ARMOR)
 
 
+## Try to pay for something (the garage). Returns false if you are short.
+func spend_money(amount: int) -> bool:
+	if amount <= 0:
+		return true
+	if money < amount:
+		return false
+	money -= amount
+	SaveSystem.set_money(money)
+	money_changed.emit(money)
+	return true
+
+
 func add_money(amount: int) -> void:
 	if amount == 0:
 		return

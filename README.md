@@ -36,8 +36,11 @@ each era: civilians are never targets and there is no gore. See
 0–3 star wanted level: a patrol jeep hunts your car, armed pursuers come
 after you on foot at two stars, and either can shoot your car until it
 smokes and finally wrecks (driver thrown out, nobody can drive it).
-Escape by distance or by outlasting the heat. See
-`documentation/PHASE_9_PLAN.md` (`documentation/chase_preview.jpg`).
+Escape by distance or by outlasting the heat, or drive into the **spray
+garage** (৳60) to be repainted, repaired and forgotten. Patrol jeeps
+strobe red/blue and wail a siren, and the radio crackles a dispatch line
+when the heat rises. See `documentation/PHASE_9_PLAN.md` and
+`documentation/PHASE_10_PLAN.md` (`documentation/chase_preview.jpg`).
 
 **Not yet verified:** real Windows and Android devices, touch controls
 by hand, performance, and an independent check of the historical text.

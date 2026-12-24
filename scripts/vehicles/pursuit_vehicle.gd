@@ -13,8 +13,16 @@ const FIRE_RANGE := 26.0
 const FIRE_COOLDOWN := 1.9
 const SHOT_DAMAGE := 6.0
 const CONE_DOT := 0.35
+const SIREN_RANGE := 55.0
+const SIREN_INTERVAL := 1.5
+const FLASH_INTERVAL := 0.28
 
 var _fire_cooldown: float = 0.0
+var _siren_timer: float = 0.0
+var _flash_timer: float = 0.0
+var _beacon_red: MeshInstance3D = null
+var _beacon_blue: MeshInstance3D = null
+var _radio_done: bool = false
 
 
 func _ready() -> void:
@@ -22,15 +30,65 @@ func _ready() -> void:
 	# Chasers are not for hire.
 	remove_from_group("interactable")
 	interact_distance = 0.0
+	_build_light_bar()
 
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if is_wrecked:
 		return
+	_update_beacons(delta)
 	_fire_cooldown = maxf(_fire_cooldown - delta, 0.0)
 	if _fire_cooldown <= 0.0:
 		_try_fire()
+
+
+## Red/blue bar on the roof, plus a siren when the player is in earshot.
+func _update_beacons(delta: float) -> void:
+	_flash_timer += delta
+	var red_on := int(_flash_timer / FLASH_INTERVAL) % 2 == 0
+	if _beacon_red != null:
+		_beacon_red.visible = red_on
+	if _beacon_blue != null:
+		_beacon_blue.visible = not red_on
+	var target := _aim_body()
+	if target == null:
+		return
+	var distance := global_position.distance_to(target.global_position)
+	if distance > SIREN_RANGE:
+		return
+	_siren_timer = maxf(_siren_timer - delta, 0.0)
+	if _siren_timer <= 0.0:
+		_siren_timer = SIREN_INTERVAL
+		AudioManager.play_siren()
+	if not _radio_done:
+		_radio_done = true
+		AudioManager.play_radio()
+
+
+func _build_light_bar() -> void:
+	var model := get_node_or_null("Model")
+	if model == null:
+		return
+	_beacon_red = _make_beacon(model, Vector3(-0.34, 1.62, -0.68), Color(1.0, 0.16, 0.12))
+	_beacon_blue = _make_beacon(model, Vector3(0.34, 1.62, -0.68), Color(0.25, 0.45, 1.0))
+
+
+func _make_beacon(parent: Node3D, pos: Vector3, color: Color) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.32, 0.14, 0.24)
+	node.mesh = mesh
+	node.position = pos
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = 1.3
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	node.material_override = mat
+	parent.add_child(node)
+	return node
 
 
 ## The body the patrol shoots at: the player's car if they are driving.

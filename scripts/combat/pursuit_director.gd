@@ -33,6 +33,10 @@ var _escape_timer: float = 0.0
 var _pursuers: Array = []
 
 
+func _ready() -> void:
+	add_to_group("pursuit")
+
+
 ## A gunshot (or anything else loud) in public.
 func raise_heat(amount: int = 1) -> void:
 	if amount <= 0:

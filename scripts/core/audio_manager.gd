@@ -26,6 +26,9 @@ var _door_stream: AudioStreamWAV
 var _pickup_stream: AudioStreamWAV
 var _engine_stream: AudioStreamWAV
 var _horn_stream: AudioStreamWAV
+var _siren_stream: AudioStreamWAV
+var _radio_stream: AudioStreamWAV
+var _spray_stream: AudioStreamWAV
 
 
 func _ready() -> void:
@@ -143,6 +146,71 @@ func play_horn() -> void:
 	if _horn_stream == null:
 		_horn_stream = _make_horn_stream()
 	_play_stream(_horn_stream, -11.0, randf_range(0.98, 1.02))
+
+
+## Patrol siren: a rising and falling wail, played in a loop by chasers.
+func play_siren() -> void:
+	if _siren_stream == null:
+		_siren_stream = _make_siren_stream()
+	_play_stream(_siren_stream, -13.0, randf_range(0.98, 1.02))
+
+
+## Radio dispatch: static with a couple of clicks.
+func play_radio() -> void:
+	if _radio_stream == null:
+		_radio_stream = _make_radio_stream()
+	_play_stream(_radio_stream, -15.0, 1.0)
+
+
+## Spray booth: pressurised hiss while the car is being repainted.
+func play_spray() -> void:
+	if _spray_stream == null:
+		_spray_stream = _make_spray_stream()
+	_play_stream(_spray_stream, -12.0, randf_range(0.96, 1.04))
+
+
+func _make_siren_stream() -> AudioStreamWAV:
+	var frames := int(SAMPLE_RATE * 1.4)
+	var data := PackedByteArray()
+	data.resize(frames)
+	var phase := 0.0
+	for i in frames:
+		var t := float(i) / SAMPLE_RATE
+		var env := clampf(t / 0.06, 0.0, 1.0) * clampf((1.4 - t) / 0.18, 0.0, 1.0)
+		var freq := 620.0 + 380.0 * sin(TAU * t / 1.4)
+		phase += TAU * freq / float(SAMPLE_RATE)
+		var value := (sin(phase) * 0.6 + sin(phase * 2.0) * 0.2) * env
+		data[i] = int(clampf(128.0 + value * 95.0, 0.0, 255.0))
+	return _make_wav(data)
+
+
+func _make_radio_stream() -> AudioStreamWAV:
+	var frames := int(SAMPLE_RATE * 0.45)
+	var data := PackedByteArray()
+	data.resize(frames)
+	var smoothed := 0.0
+	for i in frames:
+		var t := float(i) / SAMPLE_RATE
+		smoothed = smoothed * 0.5 + randf_range(-1.0, 1.0) * 0.5
+		var env := clampf(t / 0.02, 0.0, 1.0) * clampf((0.45 - t) / 0.12, 0.0, 1.0)
+		var click := sin(TAU * 1800.0 * t) * exp(-fmod(t, 0.15) / 0.01) * 0.3
+		var value := (smoothed * 0.5 + click) * env
+		data[i] = int(clampf(128.0 + value * 90.0, 0.0, 255.0))
+	return _make_wav(data)
+
+
+func _make_spray_stream() -> AudioStreamWAV:
+	var frames := int(SAMPLE_RATE * 0.9)
+	var data := PackedByteArray()
+	data.resize(frames)
+	var smoothed := 0.0
+	for i in frames:
+		var t := float(i) / SAMPLE_RATE
+		var env := clampf(t / 0.05, 0.0, 1.0) * clampf((0.9 - t) / 0.2, 0.0, 1.0)
+		smoothed = smoothed * 0.35 + randf_range(-1.0, 1.0) * 0.65
+		var pulse := 0.62 + 0.38 * sin(TAU * 7.0 * t)
+		data[i] = int(clampf(128.0 + smoothed * pulse * env * 85.0, 0.0, 255.0))
+	return _make_wav(data)
 
 
 func _make_horn_stream() -> AudioStreamWAV:

@@ -236,6 +236,15 @@ func _check_drive_by(game: Node) -> void:
 	# The patrol only shows up after a short delay.
 	await get_tree().create_timer(2.6).timeout
 	_check(int(game.pursuit.chaser_count()) >= 1, "a patrol car joins the chase")
+	# Phase 10: drive into the garage to lose the patrol and get a new colour.
+	CombatSystem.add_money(300)
+	var before_money: int = CombatSystem.money
+	var car: Node3D = game.player.current_vehicle()
+	if car != null:
+		car.global_position = game.garage.global_position + Vector3(1.5, 0.3, 0.0)
+	await _frames(24)
+	_check(int(game.pursuit.wanted_level) == 0, "the garage calls off the patrol")
+	_check(CombatSystem.money < before_money, "the garage charges for the spray")
 	InputManager.interact_pressed = true
 	await _frames(6)
 	game.pursuit.clear()

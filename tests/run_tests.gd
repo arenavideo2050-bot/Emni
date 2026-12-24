@@ -25,6 +25,7 @@ func _ready() -> void:
 	_test_weapon_stats()
 	_test_vehicle_assets()
 	_test_pursuit()
+	_test_garage()
 	_test_voice_files()
 	_test_localization_files()
 
@@ -324,6 +325,25 @@ func _test_pursuit() -> void:
 			if str(entry.get("name", "")) == "shot_fired":
 				has_shot = true
 		_check(has_shot, "PlayerCombat reports shots for heat")
+
+
+## Phase 10: the spray garage, its fee and its repairs.
+func _test_garage() -> void:
+	var garage_script: GDScript = load("res://scripts/vehicles/spray_garage.gd")
+	_check(garage_script != null and garage_script.can_instantiate(), "spray_garage.gd loads")
+	CombatSystem.add_money(120)
+	_check(CombatSystem.spend_money(60), "the garage fee can be paid")
+	_check(not CombatSystem.spend_money(9999), "the garage refuses an empty wallet")
+	_check(CombatSystem.money >= 0, "money never goes negative")
+	var vehicle_scene: PackedScene = load("res://scenes/vehicles/vehicle.tscn")
+	if vehicle_scene != null:
+		var car := vehicle_scene.instantiate()
+		car.take_damage(999.0)
+		_check(bool(car.is_wrecked), "the car is a wreck before the booth")
+		car.repaint(Color(0.2, 0.5, 0.8))
+		_check(not bool(car.is_wrecked), "the booth repairs a wreck")
+		_check(is_equal_approx(float(car.health), float(car.max_health)), "the booth refills the car")
+		car.free()
 
 
 func _test_voice_files() -> void:

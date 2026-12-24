@@ -156,3 +156,9 @@ hud_chase_hint,"Gunfire draws the patrol. Drive out of sight or outlast the heat
 hud_wanted_cleared,You lost them.
 hud_driveby_hint,"You can shoot from the driver's seat — click or F."
 hud_vehicle_wrecked,"The car is wrecked. Get out and run."
+hud_prompt_spray,"E — Repair & repaint (৳%d)"
+hud_spray_need_car,Drive a car into the garage.
+hud_spray_no_money,Not enough taka for the garage.
+hud_spray_done,"Repainted, repaired, and the patrol lost you."
+garage_sign,GARAGE
+hud_radio_dispatch,"Control: all units — shots fired, city centre."

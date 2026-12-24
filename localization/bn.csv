@@ -156,3 +156,9 @@ hud_chase_hint,"গুলি চালালে টহলদল আসবে। 
 hud_wanted_cleared,তারা আর খুঁজছে না।
 hud_driveby_hint,"চালকের সিট থেকেও গুলি করা যায় — ক্লিক বা F।"
 hud_vehicle_wrecked,"গাড়িটি ভেঙে গেছে। নেমে দৌড়ান।"
+hud_prompt_spray,"E — মেরামত ও রঙ (৳%d)"
+hud_spray_need_car,গাড়ি নিয়ে গ্যারেজে ঢুকুন।
+hud_spray_no_money,গ্যারেজের জন্য যথেষ্ট টাকা নেই।
+hud_spray_done,"রঙ ও মেরামত হয়ে গেল, টহলদলও হারাল।"
+garage_sign,গ্যারেজ
+hud_radio_dispatch,"কন্ট্রোল: সব ইউনিট — শহরের মাঝে গুলি পড়েছে।"

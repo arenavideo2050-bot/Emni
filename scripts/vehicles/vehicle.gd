@@ -208,6 +208,23 @@ func _start_smoke(strength: float) -> void:
 	_smoke = smoke
 
 
+## Spray booth: new paint, full health, no smoke, drivable again even if
+## it was a wreck. `color` black means "pick something loud".
+func repaint(color: Color = Color(0, 0, 0)) -> void:
+	if color.r <= 0.001 and color.g <= 0.001 and color.b <= 0.001:
+		body_color = Color(randf_range(0.25, 0.85), randf_range(0.3, 0.8), randf_range(0.35, 0.9))
+	else:
+		body_color = color
+	is_wrecked = false
+	health = max_health
+	add_to_group("interactable")
+	if _smoke != null:
+		_smoke.queue_free()
+		_smoke = null
+	_build_model()
+	AudioManager.play_spray()
+
+
 # --- Driving ------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
