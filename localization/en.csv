@@ -171,3 +171,18 @@ hud_buy_car_ok,"Bought a racer. It is waiting in the lot."
 hud_buy_car_no_money,Not enough taka for the racer.
 hud_buy_car_on_foot,Get out of the car to buy one.
 dealer_sign,AUTO
+hud_prompt_fare,E — Take a fare
+hud_fare_need_car,You need wheels to carry a fare.
+hud_fare_started,"Fare aboard — reach the gold beam in %d s (৳%d)"
+hud_fare_paid,"Fare paid: ৳%d"
+hud_fare_failed,The passenger lost patience and got out.
+fare_drop_label,DROP
+hud_prompt_tea,"E — Tea (৳%d)"
+hud_tea_ok,Tea and a rest — health restored.
+hud_tea_no_money,Not enough taka for tea.
+hud_tea_full,You are already at full health.
+hud_prompt_rest,E — Rest and save
+hud_rest_ok,"Rested, saved, and the patrol moved on."
+tea_sign,TEA
+rest_sign,REST
+fare_sign,FARE

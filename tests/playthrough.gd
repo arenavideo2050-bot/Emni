@@ -195,6 +195,41 @@ func _check_car_dealer(game: Node) -> void:
 	_check(get_tree().get_nodes_in_group("vehicle").size() > cars, "a new car waits in the lot")
 
 
+## Phase 12: tea heals for taka.
+func _check_tea(game: Node) -> void:
+	CombatSystem.add_money(80)
+	CombatSystem.damage_player(25.0)
+	await _frames(2)
+	var health_before: float = CombatSystem.health
+	var money_before: int = CombatSystem.money
+	game.player.global_position = game.tea_stall.global_position + Vector3(1.4, 0.6, 0.0)
+	await _frames(6)
+	InputManager.interact_pressed = true
+	await _frames(8)
+	if CombatSystem.health <= health_before:
+		game.tea_stall.call("interact", game.player)
+		await _frames(4)
+	_check(CombatSystem.health > health_before, "tea heals the player")
+	_check(CombatSystem.money < money_before, "tea costs taka")
+
+
+## Phase 12: resting at the safehouse heals, clears the heat and saves.
+func _check_rest(game: Node) -> void:
+	CombatSystem.damage_player(30.0)
+	game.pursuit.raise_heat(2)
+	await _frames(6)
+	game.player.global_position = game.safehouse.global_position + Vector3(1.2, 0.6, 0.0)
+	await _frames(6)
+	InputManager.interact_pressed = true
+	await _frames(8)
+	if int(game.pursuit.wanted_level) > 0:
+		game.safehouse.call("interact", game.player)
+		await _frames(4)
+	_check(CombatSystem.health >= CombatSystem.get_max_health() - 0.5, "resting heals the player")
+	_check(int(game.pursuit.wanted_level) == 0, "resting calls off the patrol")
+	_check(SaveSystem.has_save_file(), "resting writes a save")
+
+
 ## Phase 8: dropped firearms are picked up, fire and spend ammo.
 func _check_weapon_pickup(game: Node) -> void:
 	var scene: PackedScene = load("res://scenes/combat/weapon_pickup.tscn")
@@ -283,12 +318,30 @@ func _check_drive_by(game: Node) -> void:
 	await _frames(24)
 	_check(int(game.pursuit.wanted_level) == 0, "the garage calls off the patrol")
 	_check(CombatSystem.money < before_money, "the garage charges for the spray")
+	# Phase 12: stop at the stand, let the fare climb in, drive to the beam.
+	var fare_before: int = CombatSystem.money
+	if car != null:
+		for i in 6:
+			car.global_position = game.fare_stand.global_position + Vector3(1.8, 0.35, 0.0)
+			if car.get("throttle_override") != null:
+				car.set("throttle_override", 0.0)
+			if car.get("speed") != null:
+				car.set("speed", 0.0)
+			await _frames(40)
+	var drop := get_tree().get_first_node_in_group("fare_drop")
+	_check(drop != null, "stopping at the stand picks up a fare")
+	if drop != null and car != null:
+		car.global_position = (drop as Node3D).global_position + Vector3(0.0, 0.35, 0.0)
+		await _frames(16)
+		_check(CombatSystem.money > fare_before, "the fare pays out in taka")
 	InputManager.interact_pressed = true
 	await _frames(6)
 	game.pursuit.clear()
 	await _frames(3)
 	_check(int(game.pursuit.wanted_level) == 0, "the wanted level can be cleared again")
 	await _check_car_dealer(game)
+	await _check_tea(game)
+	await _check_rest(game)
 	combat.switch_to_fists()
 	await _frames(2)
 	_check(combat.weapon_kind == "fists", "the player can go back to fists")

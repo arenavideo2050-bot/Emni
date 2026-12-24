@@ -171,3 +171,18 @@ hud_buy_car_ok,"রেসার কেনা হলো। লটে দাঁড
 hud_buy_car_no_money,রেসারের জন্য যথেষ্ট টাকা নেই।
 hud_buy_car_on_foot,কিনতে গাড়ি থেকে নেমে যান।
 dealer_sign,গাড়ি
+hud_prompt_fare,E — ভাড়া নিন
+hud_fare_need_car,ভাড়া নিতে গাড়ি দরকার।
+hud_fare_started,"যাত্রী উঠেছে — %d সেকেন্ডে সোনালি আলোয় পৌঁছান (৳%d)"
+hud_fare_paid,"ভাড়া পাওয়া গেল: ৳%d"
+hud_fare_failed,যাত্রীর ধৈর্য শেষ — নেমে গেল।
+fare_drop_label,নামুন
+hud_prompt_tea,"E — চা (৳%d)"
+hud_tea_ok,চা আর একটু জিরিয়ে শরীর ভালো লাগছে।
+hud_tea_no_money,চায়ের জন্য যথেষ্ট টাকা নেই।
+hud_tea_full,তোমার শরীর এখনই পুরো সুস্থ।
+hud_prompt_rest,E — বিশ্রাম আর সেভ
+hud_rest_ok,"বিশ্রাম হলো, খেলা সেভ হয়েছে, টহলও সরে গেছে।"
+tea_sign,চা
+rest_sign,বিশ্রাম
+fare_sign,ভাড়া

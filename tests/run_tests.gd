@@ -28,6 +28,7 @@ func _ready() -> void:
 	_test_garage()
 	_test_escape_stage()
 	_test_car_dealer()
+	_test_side_jobs()
 	_test_voice_files()
 	_test_localization_files()
 
@@ -334,6 +335,41 @@ func _test_pursuit() -> void:
 			if str(entry.get("name", "")) == "shot_fired":
 				has_shot = true
 		_check(has_shot, "PlayerCombat reports shots for heat")
+
+
+## Phase 12: fares pay, tea costs, the safehouse has a prompt.
+func _test_side_jobs() -> void:
+	var fare_script: GDScript = load("res://scripts/vehicles/fare_stand.gd")
+	if fare_script == null or not fare_script.can_instantiate():
+		_check(false, "fare_stand.gd loads")
+	else:
+		var consts: Dictionary = fare_script.get_script_constant_map()
+		_check(int(consts.get("PAY", 0)) > 0, "a fare pays taka")
+		_check(float(consts.get("TIME_LIMIT", 0.0)) > 0.0, "a fare has a clock")
+		var stand: Node = fare_script.new()
+		if stand != null:
+			_check(str(stand.call("get_prompt")).length() > 0, "the stand has a prompt")
+			_check(not bool(stand.call("is_fare_active")), "no fare runs at spawn")
+			stand.free()
+	var tea_script: GDScript = load("res://scripts/systems/tea_stall.gd")
+	if tea_script == null or not tea_script.can_instantiate():
+		_check(false, "tea_stall.gd loads")
+	else:
+		var tea_consts: Dictionary = tea_script.get_script_constant_map()
+		_check(int(tea_consts.get("PRICE", 0)) > 0, "tea has a price")
+		var stall: Node = tea_script.new()
+		if stall != null:
+			_check(str(stall.call("get_prompt")).contains(str(tea_consts.get("PRICE", 0))),
+				"the tea prompt names the price")
+			stall.free()
+	var rest_script: GDScript = load("res://scripts/systems/safehouse.gd")
+	if rest_script == null or not rest_script.can_instantiate():
+		_check(false, "safehouse.gd loads")
+	else:
+		var hut: Node = rest_script.new()
+		if hut != null:
+			_check(str(hut.call("get_prompt")).length() > 0, "the safehouse has a prompt")
+			hut.free()
 
 
 ## Phase 11: the car lot sells a racer for taka.
