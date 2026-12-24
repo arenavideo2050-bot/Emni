@@ -31,8 +31,9 @@ func _drive_shot(game: Node) -> void:
 			break
 	if parked == null:
 		return
-	parked.global_position = Vector3(1.4, 0.35, 2.0)
-	parked.rotation.y = 0.0
+	# Face south down the main road so the run ahead is clear.
+	parked.global_position = Vector3(1.4, 0.35, 9.0)
+	parked.rotation.y = PI
 	game.player.global_position = parked.global_position + Vector3(1.6, 0.6, 0.0)
 	await get_tree().create_timer(0.3).timeout
 	parked.enter(game.player)
@@ -41,7 +42,7 @@ func _drive_shot(game: Node) -> void:
 	await _shot("drive")
 	# Phase 9: call the patrol in and freeze it for the chase photo.
 	game.pursuit.raise_heat(2)
-	await get_tree().create_timer(2.8).timeout
+	await get_tree().create_timer(3.4).timeout
 	var chaser: DriveableVehicle = null
 	for node in get_tree().get_nodes_in_group("pursuer"):
 		if node is DriveableVehicle:
@@ -53,7 +54,7 @@ func _drive_shot(game: Node) -> void:
 		if scene != null:
 			chaser = scene.instantiate() as DriveableVehicle
 			if chaser != null:
-				add_child(chaser)
+				game.pursuit.add_child(chaser)
 	if chaser != null:
 		# Pose the patrol in front of the player, guns facing them.
 		chaser.chase_target = null
