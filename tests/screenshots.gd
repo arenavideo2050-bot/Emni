@@ -42,10 +42,18 @@ func _drive_shot(game: Node) -> void:
 	# Phase 9: call the patrol in and freeze it for the chase photo.
 	game.pursuit.raise_heat(2)
 	await get_tree().create_timer(2.8).timeout
+	var chaser: DriveableVehicle = null
 	for node in get_tree().get_nodes_in_group("pursuer"):
 		if node is DriveableVehicle:
-			(node as DriveableVehicle).chase_target = null
-			(node as DriveableVehicle).speed = 0.0
+			chaser = node as DriveableVehicle
+			break
+	if chaser != null:
+		# Pose the patrol in front of the player, guns facing them.
+		chaser.chase_target = null
+		chaser.speed = 0.0
+		chaser.rotation.y = parked.rotation.y + PI
+		chaser.global_position = parked.global_position \
+			+ parked.global_transform.basis.z * 11.0 + Vector3(2.6, 0.2, 0.0)
 	await _shot("chase")
 	game.pursuit.clear()
 	parked.throttle_override = 0.0
