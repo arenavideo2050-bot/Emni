@@ -1,0 +1,28 @@
+=== res://tests/check_scripts.tscn
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+
+CHECK SCRIPTS: 63 files, 0 failures
+=== res://tests/run_tests.tscn
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+
+ALL TESTS PASSED (281 checks)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+=== res://tests/playthrough.tscn
+exit code 1
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+
+FAIL: the garage calls off the patrol
+FAIL: the garage charges for the spray
+OK mission mission_01
+OK mission mission_02
+OK mission mission_03
+OK mission mission_04
+OK mission mission_05
+OK mission mission_1971_01
+OK mission mission_1971_02
+OK mission mission_1971_03
+OK mission mission_1971_04
+OK mission mission_1971_05
+PLAYTHROUGH: 2 failures
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+

@@ -25,16 +25,17 @@ of the city.
 ## 2. The spray garage
 
 `scripts/vehicles/spray_garage.gd`, placed by `Game` per chapter
-(`(-9.5, 0, 13.5)` in 1952, `(-9.0, 0, 10.0)` in 1971, next to the
-parked car).
+(`(-9.5, 0, 16.5)` in 1952, `(-10.5, 0, 8.0)` in 1971 — off the same
+road as the parked car, but far enough that parking does not trigger it).
 
 - Drive a car into the bay (**4.6 m**) and the service is **automatic** —
   the owner does not want a conversation.
 - Effect for **৳60**: the car is **repainted** (random loud colour),
   **repaired to full health** (even a blackened wreck becomes drivable
   again) and the **wanted level is cleared**, so the patrol is called off.
-- If you cannot pay, the HUD says so and nothing happens; a 6 s cooldown
-  stops the message from spamming while you sit in the bay.
+- If you cannot pay, the HUD says so once (5 s of quiet afterwards) and
+  nothing is charged; a successful spray starts a 6 s cooldown so the bay
+  cannot be farmed on the same frame.
 - On foot the garage explains `hud_spray_need_car` instead of servicing.
 - `CombatSystem.spend_money()` is new: money can never go negative, and
   the HUD taka counter updates through the existing signal.

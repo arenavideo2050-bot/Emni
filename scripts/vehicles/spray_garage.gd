@@ -14,6 +14,7 @@ const COOLDOWN := 6.0
 var interact_distance: float = 4.6
 
 var _cooldown: float = 0.0
+var _message_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -25,9 +26,9 @@ func _ready() -> void:
 ## Placed by Game once the chapter is known.
 func set_chapter(chapter_id: String) -> void:
 	if chapter_id == "chapter_1971":
-		global_position = Vector3(-9.0, 0.0, 10.0)
+		global_position = Vector3(-10.5, 0.0, 8.0)
 	else:
-		global_position = Vector3(-9.5, 0.0, 13.5)
+		global_position = Vector3(-9.5, 0.0, 16.5)
 	rotation.y = PI * 0.5
 
 
@@ -43,6 +44,7 @@ func interact(player: Node3D) -> void:
 
 func _physics_process(delta: float) -> void:
 	_cooldown = maxf(_cooldown - delta, 0.0)
+	_message_timer = maxf(_message_timer - delta, 0.0)
 	if _cooldown > 0.0:
 		return
 	var player := _player_body()
@@ -57,10 +59,13 @@ func _physics_process(delta: float) -> void:
 
 
 func _service(vehicle: Node3D) -> void:
-	_cooldown = COOLDOWN
 	if not CombatSystem.spend_money(PRICE):
-		get_tree().call_group("hud", "show_toast", tr("hud_spray_no_money"))
+		# Broke? Say it once, then stay quiet until the player earns some.
+		if _message_timer <= 0.0:
+			_message_timer = 5.0
+			get_tree().call_group("hud", "show_toast", tr("hud_spray_no_money"))
 		return
+	_cooldown = COOLDOWN
 	if vehicle.has_method("repaint"):
 		vehicle.call("repaint")
 	var director := get_tree().get_first_node_in_group("pursuit")
