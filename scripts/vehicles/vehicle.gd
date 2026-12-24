@@ -1,0 +1,316 @@
+class_name DriveableVehicle
+extends CharacterBody3D
+## DriveableVehicle — a car / rickshaw / jeep the player can get into.
+##
+## The body is a CharacterBody3D (simple, predictable physics on the flat
+## maps). Walk up and press E to take the wheel; WASD (or the touch
+## joystick) drives, E gets out. Vehicles without a driver can also run
+## on autopilot along a list of waypoints — that is the street traffic
+## TrafficDirector spawns.
+##
+## The node joins the "interactable" group and implements get_prompt() /
+## interact() so PlayerController's interaction scan picks it up.
+
+signal driving_changed(active: bool)
+
+const GRAVITY := 18.0
+const KMH_PER_UNIT := 3.6
+
+@export var vehicle_kind: String = "car"
+@export var body_color: Color = Color(0.32, 0.45, 0.62)
+@export var max_speed: float = 13.0
+@export var reverse_speed: float = 5.0
+@export var acceleration: float = 8.0
+@export var brake: float = 14.0
+@export var steer_rate: float = 1.7
+@export var autopilot: bool = false
+@export var waypoints: Array = []
+
+## Interaction contract (see PlayerController._update_interaction).
+var interact_distance: float = 3.0
+
+var driver: Node3D = null
+var speed: float = 0.0
+var throttle_override: float = 0.0
+var steer_override: float = 0.0
+
+var _wheels: Array = []
+var _waypoint_index: int = 0
+var _model: Node3D = null
+
+
+func _ready() -> void:
+	add_to_group("interactable")
+	add_to_group("vehicle")
+	_model = get_node_or_null("Model")
+	_build_shape()
+	_build_model()
+
+
+func get_prompt() -> String:
+	return tr("hud_prompt_vehicle")
+
+
+func interact(player: Node3D) -> void:
+	enter(player)
+
+
+## Drive speed in km/h, for the HUD.
+func kmh() -> int:
+	return int(absf(speed) * KMH_PER_UNIT)
+
+
+func _build_shape() -> void:
+	var shape_node := get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if shape_node == null:
+		return
+	var box := BoxShape3D.new()
+	match vehicle_kind:
+		"rickshaw":
+			box.size = Vector3(1.5, 1.1, 2.6)
+		"jeep":
+			box.size = Vector3(1.9, 1.4, 3.8)
+		_:
+			box.size = Vector3(1.9, 1.3, 4.1)
+	shape_node.shape = box
+	shape_node.position = Vector3(0.0, box.size.y * 0.5 + 0.1, 0.0)
+
+
+# --- Enter / exit -------------------------------------------------------------
+
+func enter(player: Node3D) -> void:
+	if driver != null or player == null:
+		return
+	driver = player
+	player.call("begin_driving", self)
+	AudioManager.play_door()
+	AudioManager.play_engine()
+	driving_changed.emit(true)
+
+
+func exit() -> void:
+	if driver == null:
+		return
+	var player := driver
+	driver = null
+	speed = 0.0
+	throttle_override = 0.0
+	steer_override = 0.0
+	var spot := global_position + global_transform.basis.x * 2.4
+	spot.y = global_position.y + 0.7
+	player.call("end_driving", spot)
+	driving_changed.emit(false)
+
+
+## Where the driver sits, in world space.
+func seat_position() -> Vector3:
+	var offset := Vector3(0.0, 0.9, 0.0)
+	match vehicle_kind:
+		"rickshaw":
+			offset = Vector3(0.0, 1.05, 0.55)
+		"jeep":
+			offset = Vector3(0.0, 0.95, -0.15)
+	return to_global(offset)
+
+
+# --- Driving ------------------------------------------------------------------
+
+func _physics_process(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y -= GRAVITY * delta
+	else:
+		velocity.y = -1.0
+
+	if driver != null:
+		_drive_by_player(delta)
+	elif autopilot:
+		_drive_autopilot(delta)
+	else:
+		speed = move_toward(speed, 0.0, brake * delta)
+
+	var forward := global_transform.basis.z
+	velocity.x = forward.x * speed
+	velocity.z = forward.z * speed
+	move_and_slide()
+	_spin_wheels(delta)
+	if driver != null:
+		_carry_driver()
+
+
+func _drive_by_player(delta: float) -> void:
+	if Input.is_action_just_pressed("interact") or InputManager.consume_interact():
+		exit()
+		return
+	if Input.is_action_just_pressed("jump") or InputManager.consume_jump():
+		AudioManager.play_horn()
+	var throttle := _read_throttle()
+	var steer := _read_steer()
+	if throttle > 0.05:
+		speed = move_toward(speed, max_speed * throttle, acceleration * delta)
+	elif throttle < -0.05:
+		speed = move_toward(speed, -reverse_speed, brake * delta)
+	else:
+		speed = move_toward(speed, 0.0, brake * 0.6 * delta)
+	_steer(steer, delta)
+
+
+func _drive_autopilot(delta: float) -> void:
+	if waypoints.is_empty():
+		speed = move_toward(speed, 0.0, brake * delta)
+		return
+	# Dhaka drivers brake for pedestrians (and it keeps traffic from
+	# shoving the player around during a mission).
+	if _player_close():
+		speed = move_toward(speed, 0.0, brake * 1.5 * delta)
+		return
+	var point: Variant = waypoints[_waypoint_index % waypoints.size()]
+	if not (point is Array) or (point as Array).size() < 3:
+		return
+	var raw := point as Array
+	var target := Vector3(float(raw[0]), 0.0, float(raw[2]))
+	var to := target - global_position
+	to.y = 0.0
+	if to.length() < 2.5:
+		_waypoint_index = (_waypoint_index + 1) % waypoints.size()
+		return
+	var desired := atan2(to.x, to.z)
+	rotation.y = lerp_angle(rotation.y, desired, 2.0 * delta)
+	speed = move_toward(speed, max_speed * 0.55, acceleration * delta)
+
+
+func _player_close() -> bool:
+	for node in get_tree().get_nodes_in_group("player"):
+		var body := node as Node3D
+		if body == null:
+			continue
+		var to := body.global_position - global_position
+		to.y = 0.0
+		if to.length() < 3.4:
+			return true
+	return false
+
+
+func _steer(steer: float, delta: float) -> void:
+	if absf(steer) < 0.05:
+		return
+	var grip: float = clampf(absf(speed) / maxf(max_speed, 0.1), 0.12, 1.0)
+	rotation.y += steer * steer_rate * grip * delta * signf(speed if absf(speed) > 0.1 else 1.0)
+
+
+func _read_throttle() -> float:
+	if absf(throttle_override) > 0.01:
+		return throttle_override
+	if InputManager.touch_mode and InputManager.move_vector.length() > 0.15:
+		return -InputManager.move_vector.y
+	return Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")
+
+
+func _read_steer() -> float:
+	if absf(steer_override) > 0.01:
+		return steer_override
+	if InputManager.touch_mode and InputManager.move_vector.length() > 0.15:
+		return InputManager.move_vector.x
+	return Input.get_action_strength("move_right") - Input.get_action_strength("move_left")
+
+
+func _carry_driver() -> void:
+	if driver == null or not is_instance_valid(driver):
+		return
+	driver.global_position = seat_position()
+
+
+func _spin_wheels(delta: float) -> void:
+	for wheel in _wheels:
+		var node := wheel as Node3D
+		if node != null:
+			node.rotate_x(speed * delta * 2.2)
+
+
+# --- Models (primitives, like the rest of the project) ------------------------
+
+func _build_model() -> void:
+	if _model == null:
+		return
+	for child in _model.get_children():
+		_model.remove_child(child)
+		child.queue_free()
+	_wheels.clear()
+	match vehicle_kind:
+		"rickshaw":
+			_build_rickshaw()
+		"jeep":
+			_build_jeep()
+		_:
+			_build_car()
+
+
+func _box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	node.mesh = mesh
+	node.position = pos
+	node.material_override = CharacterRig.material(color)
+	parent.add_child(node)
+	return node
+
+
+func _wheel(parent: Node3D, pos: Vector3, radius: float, width: float) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = width
+	mesh.radial_segments = 14
+	node.mesh = mesh
+	node.position = pos
+	node.rotation.z = PI * 0.5
+	node.material_override = CharacterRig.material(Color(0.09, 0.09, 0.1))
+	parent.add_child(node)
+	_wheels.append(node)
+	return node
+
+
+func _build_car() -> void:
+	var paint: Color = body_color
+	_box(_model, Vector3(1.85, 0.55, 4.1), Vector3(0, 0.68, 0), paint)
+	_box(_model, Vector3(1.6, 0.52, 1.9), Vector3(0, 1.18, -0.15), paint.lightened(0.08))
+	_box(_model, Vector3(1.62, 0.34, 1.55), Vector3(0, 1.2, -0.15), Color(0.13, 0.17, 0.21))
+	_box(_model, Vector3(1.9, 0.16, 0.28), Vector3(0, 0.5, 2.05), Color(0.22, 0.22, 0.24))
+	_box(_model, Vector3(1.9, 0.16, 0.28), Vector3(0, 0.5, -2.05), Color(0.22, 0.22, 0.24))
+	for x in [-0.62, 0.62]:
+		_box(_model, Vector3(0.26, 0.16, 0.1), Vector3(x, 0.78, 2.04), Color(1.0, 0.95, 0.72))
+	for x in [-0.96, 0.96]:
+		for z in [-1.35, 1.35]:
+			_wheel(_model, Vector3(x, 0.42, z), 0.42, 0.24)
+
+
+func _build_rickshaw() -> void:
+	var paint: Color = body_color
+	_box(_model, Vector3(1.15, 0.14, 1.0), Vector3(0, 0.75, -0.25), paint)
+	_box(_model, Vector3(1.15, 0.5, 0.12), Vector3(0, 1.05, -0.72), paint.darkened(0.1))
+	_box(_model, Vector3(1.3, 0.08, 1.25), Vector3(0, 1.72, -0.25), Color(0.15, 0.16, 0.18))
+	for x in [-0.55, 0.55]:
+		_box(_model, Vector3(0.06, 0.95, 0.06), Vector3(x, 1.25, 0.32), Color(0.3, 0.24, 0.18))
+		_box(_model, Vector3(0.06, 0.95, 0.06), Vector3(x, 1.25, -0.8), Color(0.3, 0.24, 0.18))
+	_box(_model, Vector3(0.12, 0.12, 1.5), Vector3(0, 0.9, 0.9), Color(0.3, 0.24, 0.18))
+	_box(_model, Vector3(0.55, 0.1, 0.4), Vector3(0, 0.95, 1.45), Color(0.35, 0.28, 0.2))
+	_wheel(_model, Vector3(-0.62, 0.36, -0.5), 0.36, 0.18)
+	_wheel(_model, Vector3(0.62, 0.36, -0.5), 0.36, 0.18)
+	_wheel(_model, Vector3(0.0, 0.36, 1.15), 0.36, 0.18)
+
+
+func _build_jeep() -> void:
+	var paint: Color = body_color
+	_box(_model, Vector3(1.8, 0.6, 3.7), Vector3(0, 0.72, 0), paint)
+	_box(_model, Vector3(1.7, 0.5, 1.3), Vector3(0, 1.25, -0.7), paint.darkened(0.08))
+	_box(_model, Vector3(1.72, 0.4, 0.1), Vector3(0, 1.35, 0.2), Color(0.16, 0.2, 0.18))
+	_box(_model, Vector3(1.9, 0.18, 0.3), Vector3(0, 0.55, 1.9), Color(0.2, 0.22, 0.19))
+	# Spare wheel on the back.
+	var spare := _wheel(_model, Vector3(0, 0.95, -1.95), 0.34, 0.2)
+	_wheels.erase(spare)
+	spare.rotation.z = 0.0
+	spare.rotation.x = PI * 0.5
+	for x in [-0.95, 0.95]:
+		for z in [-1.2, 1.2]:
+			_wheel(_model, Vector3(x, 0.44, z), 0.44, 0.26)

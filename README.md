@@ -24,6 +24,14 @@ spawn and restart the encounter. Enemies are fictional armed
 combatants of each era — civilians are never targets and there is no
 gore. See `documentation/PHASE_7_PLAN.md`.
 
+**Phase 8 — streets on wheels.** Cars, rickshaws and jeeps drive on
+autopilot and can be taken by pressing **E**; WASD (or the touch stick)
+steers, **Space** is the horn, **E** gets out. Rifle-armed enemies drop
+their weapon, which you pick up and fire with **Left click / F** — ammo
+sits under the taka counter. Enemies stay fictional armed combatants of
+each era: civilians are never targets and there is no gore. See
+`documentation/PHASE_8_PLAN.md`.
+
 **Not yet verified:** real Windows and Android devices, touch controls
 by hand, performance, and an independent check of the historical text.
 **Not yet made:** Blender models, chapters after 1971.
@@ -46,6 +54,8 @@ by hand, performance, and an independent check of the historical text.
 | Left click / F — attack | HIT button |
 | Right click / Q — block | BLOCK toggle |
 | Shift — sprint | RUN toggle |
+| E — drive / get out | DRIVE button |
+| Space — horn (while driving) | JUMP button |
 | Space — jump | JUMP button |
 | Esc / P — pause | II button |
 
@@ -62,7 +72,7 @@ godot --headless --path . res://tests/playthrough.tscn   # resets the local save
 
 ```
 project.godot            # engine config, input actions, autoloads
-scenes/                  # main menu, game, player, NPC, UI
+scenes/                  # main menu, game, player, NPC, UI, vehicles
 scripts/                 # core autoloads, player, camera, systems, UI
 data/                    # chapters, missions, characters, events (JSON)
 localization/             # bn.csv, en.csv

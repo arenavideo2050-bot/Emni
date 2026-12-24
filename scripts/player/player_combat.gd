@@ -15,6 +15,16 @@ const COMBO_WINDOW := 1.1
 const COMBO_DAMAGE := [16.0, 19.0, 28.0]
 const BLOCK_MULTIPLIER := 0.3
 const LUNGE_SPEED := 1.6
+const AIM_ASSIST_DOT := 0.965  ## about 15 degrees either side of the aim
+
+## Phase 8: firearms. Mission enemies with rifles drop these.
+const WEAPONS := {
+	"fists": {"damage": 16.0, "cooldown": 0.42, "range": 2.35},
+	"pistol": {"damage": 18.0, "cooldown": 0.38, "range": 30.0},
+	"rifle": {"damage": 26.0, "cooldown": 0.55, "range": 42.0},
+}
+
+signal weapon_changed(kind: String, ammo: int)
 
 var _player = null
 var _arms: Array = []
@@ -24,6 +34,8 @@ var _combo_window: float = 0.0
 var _swing: float = 0.0
 var _blocking: bool = false
 var _was_blocking: bool = false
+var weapon_kind: String = "fists"
+var ammo: int = 0
 
 
 func _ready() -> void:
@@ -61,10 +73,37 @@ func is_blocking() -> bool:
 	return _blocking
 
 
+func is_armed() -> bool:
+	return weapon_kind != "fists"
+
+
+static func weapon_stats(kind: String) -> Dictionary:
+	if WEAPONS.has(kind):
+		return WEAPONS[kind]
+	return WEAPONS["fists"]
+
+
+## Pick up a dropped firearm. Pistols and rifles share the same ammo pool.
+func equip(kind: String, rounds: int) -> void:
+	if not WEAPONS.has(kind) or kind == "fists":
+		return
+	weapon_kind = kind
+	ammo += maxi(rounds, 1)
+	weapon_changed.emit(weapon_kind, ammo)
+
+
+func switch_to_fists() -> void:
+	weapon_kind = "fists"
+	ammo = 0
+	weapon_changed.emit(weapon_kind, ammo)
+
+
 ## Swing once. Returns false while on cooldown / locked out.
 func attack() -> bool:
 	if not can_act() or _cooldown > 0.0:
 		return false
+	if is_armed():
+		return _fire()
 	_combo = mini(_combo + 1, COMBO_DAMAGE.size())
 	var damage: float = COMBO_DAMAGE[_combo - 1]
 	_cooldown = ATTACK_COOLDOWN
@@ -76,6 +115,91 @@ func attack() -> bool:
 	if _strike(damage, forward) > 0:
 		AudioManager.play_impact(1.0)
 	return true
+
+
+## One shot: aim-assist picks a hostile in a narrow cone with a clear
+## line, so mouse players do not need a pixel-perfect reticle.
+func _fire() -> bool:
+	var stats := weapon_stats(weapon_kind)
+	if ammo <= 0:
+		switch_to_fists()
+		return false
+	ammo -= 1
+	_cooldown = float(stats.get("cooldown", 0.5))
+	_swing = 0.7
+	var forward := _forward()
+	var reach := float(stats.get("range", 30.0))
+	var origin: Vector3 = _player.global_position + Vector3(0.0, 1.25, 0.0)
+	var hit_point: Vector3 = origin + forward * minf(reach, 24.0)
+	var target := _best_target(reach, forward)
+	if target != null:
+		hit_point = target.global_position + Vector3(0.0, 1.2, 0.0)
+		target.take_damage(float(stats.get("damage", 20.0)), forward)
+		AudioManager.play_impact(0.8)
+	_spawn_tracer(origin, hit_point)
+	AudioManager.play_shot()
+	weapon_changed.emit(weapon_kind, ammo)
+	if ammo <= 0:
+		switch_to_fists()
+	return true
+
+
+func _best_target(reach: float, forward: Vector3) -> EnemyFighter:
+	var best: EnemyFighter = null
+	var best_score: float = 2.0
+	for node in get_tree().get_nodes_in_group("enemy"):
+		var enemy := node as EnemyFighter
+		if enemy == null or enemy.is_dead or not is_instance_valid(enemy):
+			continue
+		var offset: Vector3 = enemy.global_position - _player.global_position
+		offset.y = 0.0
+		var distance := offset.length()
+		if distance < 0.2 or distance > reach:
+			continue
+		var dot := forward.dot(offset.normalized())
+		if dot < AIM_ASSIST_DOT:
+			continue
+		if not _line_clear(enemy):
+			continue
+		var score := 1.0 - dot
+		if score < best_score:
+			best_score = score
+			best = enemy
+	return best
+
+
+func _line_clear(enemy: EnemyFighter) -> bool:
+	var space := _player.get_world_3d().direct_space_state
+	if space == null:
+		return true
+	var query := PhysicsRayQueryParameters3D.create(
+		_player.global_position + Vector3(0.0, 1.25, 0.0),
+		enemy.global_position + Vector3(0.0, 1.2, 0.0),
+		1
+	)
+	return space.intersect_ray(query).is_empty()
+
+
+func _spawn_tracer(from: Vector3, to: Vector3) -> void:
+	var host: Node = _player.get_parent()
+	if host == null:
+		return
+	var length := from.distance_to(to)
+	if length < 0.2:
+		return
+	var tracer := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.03, 0.03, length)
+	tracer.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(1.0, 0.92, 0.6, 0.85)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tracer.material_override = mat
+	host.add_child(tracer)
+	tracer.global_position = (from + to) * 0.5
+	tracer.look_at(to, Vector3.UP)
+	get_tree().create_timer(0.06).timeout.connect(tracer.queue_free)
 
 
 func _strike(damage: float, forward: Vector3) -> int:

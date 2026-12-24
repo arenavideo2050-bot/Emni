@@ -22,6 +22,10 @@ var _music_path := ""
 var _impact_stream: AudioStreamWAV
 var _whoosh_stream: AudioStreamWAV
 var _shot_stream: AudioStreamWAV
+var _door_stream: AudioStreamWAV
+var _pickup_stream: AudioStreamWAV
+var _engine_stream: AudioStreamWAV
+var _horn_stream: AudioStreamWAV
 
 
 func _ready() -> void:
@@ -111,6 +115,93 @@ func play_shot() -> void:
 	if _shot_stream == null:
 		_shot_stream = _make_shot_stream()
 	_play_stream(_shot_stream, -8.0, randf_range(0.92, 1.06))
+
+
+## Car / rickshaw door: a hollow thunk plus a latch click.
+func play_door() -> void:
+	if _door_stream == null:
+		_door_stream = _make_door_stream()
+	_play_stream(_door_stream, -6.0, randf_range(0.94, 1.06))
+
+
+## Picking up a dropped weapon: a short rising two-tone.
+func play_pickup() -> void:
+	if _pickup_stream == null:
+		_pickup_stream = _make_pickup_stream()
+	_play_stream(_pickup_stream, -9.0, randf_range(0.97, 1.03))
+
+
+## Engine catching when the player gets behind the wheel.
+func play_engine() -> void:
+	if _engine_stream == null:
+		_engine_stream = _make_engine_stream()
+	_play_stream(_engine_stream, -11.0, randf_range(0.95, 1.05))
+
+
+## Two-tone horn: the universal sound of Dhaka traffic.
+func play_horn() -> void:
+	if _horn_stream == null:
+		_horn_stream = _make_horn_stream()
+	_play_stream(_horn_stream, -11.0, randf_range(0.98, 1.02))
+
+
+func _make_horn_stream() -> AudioStreamWAV:
+	var frames := int(SAMPLE_RATE * 0.34)
+	var data := PackedByteArray()
+	data.resize(frames)
+	for i in frames:
+		var t := float(i) / SAMPLE_RATE
+		var env := clampf(t / 0.02, 0.0, 1.0) * clampf((0.34 - t) / 0.06, 0.0, 1.0)
+		var value := 0.0
+		for freq: float in [392.0, 494.0]:
+			var phase := fmod(freq * t, 1.0)
+			value += (1.0 if phase < 0.5 else -1.0) * 0.28
+		data[i] = int(clampf(128.0 + value * env * 95.0, 0.0, 255.0))
+	return _make_wav(data)
+
+
+func _make_door_stream() -> AudioStreamWAV:
+	var frames := int(SAMPLE_RATE * 0.22)
+	var data := PackedByteArray()
+	data.resize(frames)
+	var smoothed := 0.0
+	for i in frames:
+		var t := float(i) / SAMPLE_RATE
+		var env := exp(-t / 0.05)
+		smoothed = smoothed * 0.9 + randf_range(-1.0, 1.0) * 0.1
+		var tone := sin(TAU * 140.0 * t) * 0.45
+		var latch := sin(TAU * 1400.0 * t) * exp(-t / 0.012) * 0.25
+		var value := (smoothed * 3.0 + tone) * env + latch
+		data[i] = int(clampf(128.0 + value * 110.0, 0.0, 255.0))
+	return _make_wav(data)
+
+
+func _make_pickup_stream() -> AudioStreamWAV:
+	var frames := int(SAMPLE_RATE * 0.20)
+	var data := PackedByteArray()
+	data.resize(frames)
+	for i in frames:
+		var t := float(i) / SAMPLE_RATE
+		var freq := 660.0 if t < 0.09 else 990.0
+		var env := exp(-fmod(t, 0.09) / 0.05)
+		var value := sin(TAU * freq * t) * env * 0.6
+		data[i] = int(clampf(128.0 + value * 100.0, 0.0, 255.0))
+	return _make_wav(data)
+
+
+func _make_engine_stream() -> AudioStreamWAV:
+	# Low, slightly detuned rumble that lifts like a starter motor.
+	var frames := int(SAMPLE_RATE * 0.7)
+	var data := PackedByteArray()
+	data.resize(frames)
+	for i in frames:
+		var t := float(i) / SAMPLE_RATE
+		var env := clampf(t / 0.12, 0.0, 1.0) * clampf((0.7 - t) / 0.25, 0.0, 1.0)
+		var freq := lerpf(42.0, 68.0, clampf(t / 0.45, 0.0, 1.0))
+		var tone := sin(TAU * freq * t) * 0.6 + sin(TAU * freq * 2.02 * t) * 0.25
+		var value := (tone + randf_range(-1.0, 1.0) * 0.22) * env
+		data[i] = int(clampf(128.0 + value * 105.0, 0.0, 255.0))
+	return _make_wav(data)
 
 
 func _play_stream(stream: AudioStream, volume_db: float, pitch: float = 1.0) -> void:

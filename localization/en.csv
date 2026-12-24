@@ -141,3 +141,14 @@ touch_block,Block
 mission_03_obj_2,"Fight off the mastans attacking the procession."
 mission_1971_03_obj_2,"Clear the Razakar patrol around the radio mast."
 mission_1971_05_obj_1,"Hold the camp gate for 12 seconds."
+hud_prompt_vehicle,E — Drive
+hud_prompt_exit,E — Get out
+hud_prompt_weapon,E — Pick up %s
+hud_touch_drive,Drive
+hud_touch_pickup,Pick up
+weapon_fists,Fists
+weapon_pistol,Pistol
+weapon_rifle,Rifle
+hud_vehicle_speed,%d km/h
+hud_drive_hint,"WASD or the stick drives. E gets you out, Space is the horn."
+hud_weapon_hint,Click or F fires the weapon you picked up. Ammo sits under your money.

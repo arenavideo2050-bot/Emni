@@ -14,10 +14,13 @@ const SAVE_INTERVAL: float = 15.0
 @onready var world_environment: WorldEnvironment = $WorldEnvironment
 @onready var dust_motes: CPUParticles3D = $DustMotes
 @onready var combat_director: CombatDirector = $CombatDirector
+@onready var traffic: TrafficDirector = $TrafficDirector
 
 var _save_timer: float = 0.0
 var _respawning: bool = false
 var _combat_hint_shown: bool = false
+var _drive_hint_shown: bool = false
+var _weapon_hint_shown: bool = false
 
 
 func _ready() -> void:
@@ -27,6 +30,9 @@ func _ready() -> void:
 	# Load the chapter the player was last in (fall back to 1952).
 	if not ChapterManager.start_chapter(SaveSystem.get_current_chapter()):
 		ChapterManager.start_chapter("chapter_1952")
+
+	# Phase 8: cars and rickshaws for the chapter we are actually in.
+	traffic.setup(ChapterManager.current_chapter_id)
 
 	player.position = SaveSystem.get_player_position()
 	player.interact_prompt_changed.connect(hud.set_interact_prompt)
@@ -123,6 +129,11 @@ func _connect_combat() -> void:
 		MissionSystem.objective_progress.connect(hud.set_objective_progress)
 	if not combat_director.encounter_changed.is_connected(hud.set_encounter):
 		combat_director.encounter_changed.connect(hud.set_encounter)
+	var combat := player.combat
+	if combat != null and not combat.weapon_changed.is_connected(_on_weapon_changed):
+		combat.weapon_changed.connect(_on_weapon_changed)
+	if combat != null:
+		hud.set_weapon_state(combat.weapon_kind, combat.ammo)
 	CombatSystem.sync_from_save()
 	hud.set_health(CombatSystem.health, CombatSystem.get_max_health())
 	hud.set_armor(CombatSystem.armor, CombatSystem.get_max_armor())
@@ -133,12 +144,24 @@ func _on_player_damaged(_amount: float) -> void:
 	hud.flash_damage()
 
 
+## Phase 8: the HUD keeps the firearm and ammo readout in sync.
+func _on_weapon_changed(kind: String, ammo: int) -> void:
+	hud.set_weapon_state(kind, ammo)
+	if ammo > 0 and not _weapon_hint_shown:
+		_weapon_hint_shown = true
+		hud.show_toast(tr("hud_weapon_hint"))
+
+
 ## Knocked out: black out, wake up at the chapter spawn point and let
 ## the current mission stage start over (CombatDirector respawns it).
 func _on_player_died() -> void:
 	if _respawning:
 		return
 	_respawning = true
+	# Being knocked out behind the wheel puts you back on your feet.
+	var wheel := player.current_vehicle()
+	if wheel != null and wheel.has_method("exit"):
+		wheel.call("exit")
 	player.set_input_locked(true)
 	hud.show_death(tr("hud_player_down"))
 	await get_tree().create_timer(1.2).timeout
@@ -159,6 +182,14 @@ func _on_player_died() -> void:
 func _process(delta: float) -> void:
 	hud.point_to(marker, player, marker.visible and not CutscenePlayer.is_playing \
 		and not DialogueSystem.is_active)
+	var wheel := player.current_vehicle()
+	if wheel != null and wheel.has_method("kmh"):
+		hud.set_vehicle_speed(int(wheel.call("kmh")))
+		if not _drive_hint_shown and ChapterManager.current_chapter_id == "chapter_1952":
+			_drive_hint_shown = true
+			hud.show_toast(tr("hud_drive_hint"))
+	else:
+		hud.set_vehicle_speed(-1)
 	_save_timer += delta
 	if _save_timer >= SAVE_INTERVAL:
 		_save_timer = 0.0

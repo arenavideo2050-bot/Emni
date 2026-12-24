@@ -16,6 +16,8 @@ signal defeated(enemy: EnemyFighter)
 const GRAVITY := 18.0
 const AGGRO_RADIUS := 26.0
 const LEASH_RADIUS := 36.0
+const DROP_CHANCE := 0.7
+const WEAPON_PICKUP_SCENE: PackedScene = preload("res://scenes/combat/weapon_pickup.tscn")
 
 @export var enemy_type: String = "mastan"
 @export var encounter_id: String = ""
@@ -317,6 +319,23 @@ func _fire_tracer() -> void:
 	get_tree().create_timer(0.07).timeout.connect(tracer.queue_free)
 
 
+## Rifle-armed enemies leave their weapon behind so the player can
+## fight back at range (Phase 8). Fists-only mastans drop nothing.
+func _drop_weapon() -> void:
+	var kind := str(_preset.get("weapon", "fists"))
+	if kind == "fists" or randf() > DROP_CHANCE:
+		return
+	var parent := get_parent()
+	if parent == null:
+		return
+	var pickup := WEAPON_PICKUP_SCENE.instantiate()
+	if pickup.has_method("configure"):
+		pickup.call("configure", kind, 14 if kind == "rifle" else 22)
+	parent.add_child(pickup)
+	if pickup is Node3D:
+		(pickup as Node3D).global_position = global_position
+
+
 # --- Damage ---------------------------------------------------------------
 
 func take_damage(amount: float, from_dir: Vector3 = Vector3.ZERO) -> void:
@@ -348,6 +367,7 @@ func die() -> void:
 	CombatSystem.register_enemy_defeated(encounter_id, int(_preset.get("money", 0)))
 	defeated.emit(self)
 	AudioManager.play_impact(1.0)
+	_drop_weapon()
 	var tween := create_tween()
 	tween.set_parallel(true)
 	tween.tween_property(model, "rotation:x", -PI * 0.5, 0.5) \

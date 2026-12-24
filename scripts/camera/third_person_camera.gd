@@ -1,3 +1,4 @@
+class_name ThirdPersonCamera
 extends Node3D
 ## ThirdPersonCamera — orbit camera rig (yaw on this node, pitch on the
 ## SpringArm3D child).
@@ -13,6 +14,9 @@ extends Node3D
 
 var yaw: float = 0.0
 var pitch: float = -0.22  # slight high-angle view at spawn
+## Set by PlayerController while driving: the camera eases behind the
+## car / rickshaw so steering lines up with what the player sees.
+var drive_target: Node3D = null
 
 
 func _ready() -> void:
@@ -39,6 +43,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if drive_target != null and is_instance_valid(drive_target):
+		yaw = lerp_angle(yaw, drive_target.rotation.y + PI, 3.0 * delta)
+		_apply_rotation()
 	# Wider lens on upright phones so the street is not cropped.
 	($SpringArm3D/Camera3D as Camera3D).fov = 84.0 if UIManager.is_portrait() else 70.0
 	# Phase 5 polish: ease the camera closer during dialogues.

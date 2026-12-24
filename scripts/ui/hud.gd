@@ -28,6 +28,8 @@ var _money_label: Label
 var _progress_label: Label
 var _encounter_label: Label
 var _death_label: Label
+var _ammo_label: Label
+var _speed_label: Label
 var _damage_rect: ColorRect
 var _radar: GameRadar
 var _layout_touch: bool = false
@@ -97,6 +99,15 @@ func _layout_bars(portrait: bool) -> void:
 		_armor_bar.offset_right = -16.0
 		_armor_bar.offset_top = 230.0
 		_armor_bar.offset_bottom = 241.0
+		# The joystick owns the bottom-left corner, so the speed readout
+		# rides above the objective line in the middle.
+		if _speed_label != null:
+			_speed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			_speed_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+			_speed_label.offset_left = -140.0
+		_speed_label.offset_right = 140.0
+		_speed_label.offset_top = -196.0
+		_speed_label.offset_bottom = -164.0
 		return
 	var bottom := -150.0 if portrait else -78.0
 	for bar: ProgressBar in [_health_bar, _armor_bar]:
@@ -104,6 +115,13 @@ func _layout_bars(portrait: bool) -> void:
 		bar.anchor_right = 0.0
 		bar.anchor_top = 1.0
 		bar.anchor_bottom = 1.0
+	if _speed_label != null:
+		_speed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_speed_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+		_speed_label.offset_left = 18.0
+		_speed_label.offset_right = 300.0
+		_speed_label.offset_top = -172.0
+		_speed_label.offset_bottom = -138.0
 	_health_bar.offset_left = 16.0
 	_health_bar.offset_right = 276.0
 	_health_bar.offset_top = bottom
@@ -219,8 +237,21 @@ func set_interact_prompt(prompt: String) -> void:
 	prompt_label.text = prompt
 	# Touch screens show the action on the button instead of "E — ...".
 	prompt_label.visible = prompt != "" and not InputManager.touch_mode
-	get_tree().call_group("touch_controls", "set_action",
-		"" if prompt == "" else tr("hud_touch_talk" if prompt == tr("hud_prompt_talk") else "hud_touch_look"))
+	get_tree().call_group("touch_controls", "set_action", _touch_label_for(prompt))
+
+
+## Touch screens show a single verb on the action button, so the prompt
+## itself has to be mapped to the matching verb.
+func _touch_label_for(prompt: String) -> String:
+	if prompt == "":
+		return ""
+	if prompt == tr("hud_prompt_talk"):
+		return tr("hud_touch_talk")
+	if prompt == tr("hud_prompt_vehicle"):
+		return tr("hud_touch_drive")
+	if prompt.begins_with(str(tr("hud_prompt_weapon")).split("%")[0]):
+		return tr("hud_touch_pickup")
+	return tr("hud_touch_look")
 
 
 func show_info(title: String, body: String) -> void:
@@ -268,6 +299,22 @@ func _build_combat_ui() -> void:
 	_encounter_label.offset_right = 240.0
 	_encounter_label.offset_top = 92.0
 	_encounter_label.offset_bottom = 116.0
+	_ammo_label = _make_label(18, Color(0.94, 0.9, 0.76))
+	_ammo_label.text = ""
+	_ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_ammo_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_ammo_label.offset_left = 18.0
+	_ammo_label.offset_top = 76.0
+	_ammo_label.offset_right = 320.0
+	_ammo_label.offset_bottom = 104.0
+	_speed_label = _make_label(22, Color(0.85, 0.95, 1.0))
+	_speed_label.text = ""
+	_speed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_speed_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_speed_label.offset_left = 18.0
+	_speed_label.offset_top = -172.0
+	_speed_label.offset_right = 300.0
+	_speed_label.offset_bottom = -138.0
 	_death_label = _make_label(44, Color(0.95, 0.3, 0.25))
 	_death_label.text = tr("hud_player_down")
 	_death_label.visible = false
@@ -319,6 +366,24 @@ func set_armor(value: float, max_value: float) -> void:
 	_armor_bar.max_value = maxf(max_value, 1.0)
 	_armor_bar.value = clampf(value, 0.0, max_value)
 	_armor_bar.visible = value > 0.5
+
+
+## Phase 8: firearm readout under the money counter. Fists show nothing.
+func set_weapon_state(kind: String, ammo: int) -> void:
+	if _ammo_label == null:
+		return
+	if kind == "" or kind == "fists" or ammo <= 0:
+		_ammo_label.text = ""
+		return
+	_ammo_label.text = "%s · %d" % [tr("weapon_%s" % kind), ammo]
+
+
+## Phase 8: km/h while driving; pass -1 when on foot.
+func set_vehicle_speed(kmh: int) -> void:
+	if _speed_label == null:
+		return
+	_speed_label.text = "" if kmh < 0 else tr("hud_vehicle_speed") % kmh
+	_speed_label.visible = kmh >= 0
 
 
 func set_money(amount: int) -> void:

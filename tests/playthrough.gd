@@ -63,6 +63,9 @@ func _play_chapter(chapter_id: String) -> void:
 		_check(CutscenePlayer.is_playing, "1952 intro plays on a new game")
 	CutscenePlayer.skip()
 	_check(game.player.global_position.y > -1.0, chapter_id + ": player stands on the ground")
+	if chapter_id == "chapter_1952":
+		await _check_driving(game)
+		await _check_weapon_pickup(game)
 
 	_check(not game.hud.get_node("Control/LetterboxTop").visible, "letterbox hidden in gameplay")
 	_check(game.hud.chapter_label.visible and game.hud.mission_title_label.visible, "HUD shows chapter and mission")
@@ -128,6 +131,80 @@ func _do_stage(game: Node, stage: Dictionary) -> void:
 		await get_tree().create_timer(0.5).timeout
 		waited += 0.5
 	await _frames(5)
+
+
+## Phase 8: the 1952 streets have moving traffic plus a parked car the
+## bot can drive and leave again through the normal interact path.
+func _check_driving(game: Node) -> void:
+	var traffic: Array = get_tree().get_nodes_in_group("vehicle")
+	_check(traffic.size() >= 3, "street traffic is running in 1952")
+	var parked: DriveableVehicle = null
+	for node in traffic:
+		var vehicle := node as DriveableVehicle
+		if vehicle != null and not vehicle.autopilot:
+			parked = vehicle
+			break
+	_check(parked != null, "a parked vehicle waits for the player")
+	if parked == null:
+		return
+	game.player.global_position = parked.global_position + Vector3(1.6, 0.6, 0.0)
+	await _frames(6)
+	InputManager.interact_pressed = true
+	await _frames(6)
+	if not game.player.is_driving():
+		# Something else was closer; enter through the same contract.
+		parked.call("interact", game.player)
+		await _frames(4)
+	_check(game.player.is_driving(), "E puts the player behind the wheel")
+	if game.player.is_driving():
+		var start: Vector3 = parked.global_position
+		parked.throttle_override = 0.8
+		await _frames(40)
+		_check(parked.global_position.distance_to(start) > 0.5, "the car drives when throttled")
+		_check(parked.kmh() > 5, "the speedometer reads a speed")
+		parked.throttle_override = 0.0
+		InputManager.interact_pressed = true
+		await _frames(6)
+		_check(not game.player.is_driving(), "E gets the player out again")
+	game.player.global_position = ChapterManager.get_spawn_position()
+	await _frames(4)
+
+
+## Phase 8: dropped firearms are picked up, fire and spend ammo.
+func _check_weapon_pickup(game: Node) -> void:
+	var scene: PackedScene = load("res://scenes/combat/weapon_pickup.tscn")
+	if scene == null:
+		_check(false, "weapon_pickup.tscn loads for the bot")
+		return
+	var pickup := scene.instantiate()
+	game.add_child(pickup)
+	if pickup is Node3D:
+		(pickup as Node3D).global_position = game.player.global_position + Vector3(1.0, 0.0, 0.0)
+	await _frames(4)
+	_check(str(pickup.call("get_prompt")) != "", "a dropped weapon shows a prompt")
+	InputManager.interact_pressed = true
+	await _frames(5)
+	var combat = game.player.combat
+	if combat.weapon_kind != "pistol":
+		if is_instance_valid(pickup):
+			pickup.call("interact", game.player)
+		await _frames(3)
+	var steps := 0
+	while DialogueSystem.is_active and steps < 12:
+		steps += 1
+		DialogueSystem.advance()
+		await _frames(2)
+	_check(combat.weapon_kind == "pistol", "picking the pistol up arms the player")
+	_check(combat.ammo > 0, "the pickup carries rounds")
+	# Let the melee/dialogue cooldown expire so the shot is allowed.
+	await get_tree().create_timer(0.4).timeout
+	var before: int = combat.ammo
+	combat.attack()
+	await _frames(2)
+	_check(combat.ammo == before - 1, "firing spends one round")
+	combat.switch_to_fists()
+	await _frames(2)
+	_check(combat.weapon_kind == "fists", "the player can go back to fists")
 
 
 ## Phase 7: walk up to every hostile and punch until the stage is cleared.

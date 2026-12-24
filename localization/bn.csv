@@ -141,3 +141,14 @@ touch_block,আটকাও
 mission_03_obj_2,"মিছিলে হামলাকারী মাস্তানদের হটিয়ে দিন।"
 mission_1971_03_obj_2,"রেডিও মাস্টের চারপাশের রাজাকার টহলদলকে পরাজিত করুন।"
 mission_1971_05_obj_1,"শিবিরের গেট ১২ সেকেন্ড ধরে রক্ষা করুন।"
+hud_prompt_vehicle,E — গাড়ি চালান
+hud_prompt_exit,E — নেমে যান
+hud_prompt_weapon,E — %s তুলে নিন
+hud_touch_drive,চালান
+hud_touch_pickup,তুলুন
+weapon_fists,হাতাহাতি
+weapon_pistol,পিস্তল
+weapon_rifle,রাইফেল
+hud_vehicle_speed,%d কিমি/ঘণ্টা
+hud_drive_hint,"চালাতে WASD বা জয়স্টিক। নামতে E, হর্নে Space।"
+hud_weapon_hint,যে অস্ত্র তুলেছেন তা ক্লিক বা F দিয়ে চালান। গুলির সংখ্যা টাকার নিচে।

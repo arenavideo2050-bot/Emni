@@ -14,14 +14,15 @@ signal interact_prompt_changed(prompt: String)
 @export var jump_velocity: float = 5.2
 @export var gravity: float = 18.0
 
-@onready var camera_rig: Node3D = $CameraRig
+@onready var camera_rig: ThirdPersonCamera = $CameraRig
 @onready var model: Node3D = $Model
 @onready var combat: PlayerCombat = $Combat
 
 var _walk_time: float = 0.0
 var _walk_phase: float = 0.0
 var _step_timer: float = 0.0
-var _current_interactable: Interactable = null
+var _current_interactable: Node3D = null
+var _driving: Node3D = null
 var input_locked: bool = false
 var _rig: Dictionary = {}
 
@@ -33,6 +34,49 @@ func _ready() -> void:
 
 func set_input_locked(locked: bool) -> void:
 	input_locked = locked
+
+
+# --- Vehicles ----------------------------------------------------------------
+
+func is_driving() -> bool:
+	return _driving != null and is_instance_valid(_driving)
+
+
+func current_vehicle() -> Node3D:
+	return _driving if is_driving() else null
+
+
+## Called by DriveableVehicle. The body stops simulating while it rides
+## along; the vehicle moves the player to its seat every physics frame.
+func begin_driving(vehicle: Node3D) -> void:
+	_driving = vehicle
+	_current_interactable = null
+	interact_prompt_changed.emit("")
+	set_input_locked(true)
+	velocity = Vector3.ZERO
+	if model != null:
+		model.visible = false
+		model.position.y = 0.0
+	if camera_rig != null:
+		camera_rig.drive_target = vehicle
+	set_physics_process(false)
+	var shape := get_node_or_null("CollisionShape3D")
+	if shape is CollisionShape3D:
+		(shape as CollisionShape3D).set_deferred("disabled", true)
+
+
+func end_driving(exit_position: Vector3) -> void:
+	_driving = null
+	global_position = exit_position
+	if model != null:
+		model.visible = true
+	if camera_rig != null:
+		camera_rig.drive_target = null
+	var shape := get_node_or_null("CollisionShape3D")
+	if shape is CollisionShape3D:
+		(shape as CollisionShape3D).set_deferred("disabled", false)
+	set_physics_process(true)
+	set_input_locked(false)
 
 
 ## Apply a character definition (speeds + body colour).
@@ -107,7 +151,7 @@ func _physics_process(delta: float) -> void:
 	_update_interaction()
 
 	if wants_interact and can_act and _current_interactable != null:
-		_current_interactable.interact(self)
+		_current_interactable.call("interact", self)
 
 
 # --- Input abstraction (PC <-> Android) --------------------------------------
@@ -155,20 +199,29 @@ func _face_direction(direction: Vector3, delta: float) -> void:
 
 # --- Interaction ---------------------------------------------------------------
 
+## Duck-typed so vehicles (a CharacterBody3D) can join the interaction
+## group next to the Node3D interactables.
 func _update_interaction() -> void:
-	var nearest: Interactable = null
+	if is_driving():
+		return
+	var nearest: Node3D = null
 	var nearest_dist: float = INF
 	for node in get_tree().get_nodes_in_group("interactable"):
-		var interactable := node as Interactable
-		if interactable == null:
+		var candidate := node as Node3D
+		if candidate == null or not candidate.has_method("interact") \
+				or not candidate.has_method("get_prompt"):
 			continue
-		var dist := global_position.distance_to(interactable.global_position)
-		if dist <= interactable.interact_distance and dist < nearest_dist:
-			nearest = interactable
+		var raw_reach: Variant = candidate.get("interact_distance")
+		var reach: float = 2.5
+		if raw_reach is float or raw_reach is int:
+			reach = float(raw_reach)
+		var dist := global_position.distance_to(candidate.global_position)
+		if dist <= reach and dist < nearest_dist:
+			nearest = candidate
 			nearest_dist = dist
 	if nearest != _current_interactable:
 		_current_interactable = nearest
 		if nearest != null:
-			interact_prompt_changed.emit(nearest.get_prompt())
+			interact_prompt_changed.emit(str(nearest.call("get_prompt")))
 		else:
 			interact_prompt_changed.emit("")

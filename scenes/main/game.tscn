@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/main/game.gd" id="1_game"]
 [ext_resource type="Script" path="res://scripts/systems/world_builder.gd" id="2_world"]
@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_ui.tscn" id="8_dialogue"]
 [ext_resource type="PackedScene" path="res://scenes/ui/archive_ui.tscn" id="9_archive"]
 [ext_resource type="Script" path="res://scripts/combat/combat_director.gd" id="10_combat"]
+[ext_resource type="Script" path="res://scripts/vehicles/traffic_director.gd" id="11_traffic"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.28, 0.5, 0.82, 1)
@@ -81,6 +82,9 @@ visible = false
 
 [node name="CombatDirector" type="Node3D" parent="."]
 script = ExtResource("10_combat")
+
+[node name="TrafficDirector" type="Node3D" parent="."]
+script = ExtResource("11_traffic")
 
 [node name="DialogueUI" parent="." instance=ExtResource("8_dialogue")]
 

@@ -22,6 +22,8 @@ func _ready() -> void:
 	_test_combat_damage()
 	_test_enemy_presets()
 	_test_combat_missions()
+	_test_weapon_stats()
+	_test_vehicle_assets()
 	_test_voice_files()
 	_test_localization_files()
 
@@ -237,6 +239,55 @@ func _mission_has_stage(mission_id: String, stage_type: String) -> bool:
 		if str(stage.get("type", "")) == stage_type:
 			return true
 	return false
+
+
+## Phase 8: firearms are data, so their balance is checked like the
+## enemy presets — the HUD and the bot both read these stats.
+func _test_weapon_stats() -> void:
+	var combat_script: GDScript = load("res://scripts/player/player_combat.gd")
+	_check(combat_script != null, "player_combat.gd loads")
+	if combat_script == null:
+		return
+	var fists: Dictionary = combat_script.weapon_stats("fists")
+	var pistol: Dictionary = combat_script.weapon_stats("pistol")
+	var rifle: Dictionary = combat_script.weapon_stats("rifle")
+	_check(float(fists.get("range", 99.0)) <= 3.0, "fists stay a melee weapon")
+	_check(float(pistol.get("range", 0.0)) >= 20.0, "pistol reaches across the street")
+	_check(float(rifle.get("range", 0.0)) > float(pistol.get("range", 0.0)), "rifle outranges the pistol")
+	_check(float(rifle.get("damage", 0.0)) > float(pistol.get("damage", 0.0)), "rifle hits harder than the pistol")
+	_check(float(pistol.get("cooldown", 0.0)) > 0.0, "pistol has a fire delay")
+	var fallback: Dictionary = combat_script.weapon_stats("laser")
+	_check(is_equal_approx(float(fallback.get("damage", -1.0)), float(fists.get("damage", 0.0))),
+		"unknown weapon falls back to fists")
+
+
+## Phase 8: vehicles and weapon pickups must stay loadable and wired
+## into the game scene, or the streets are empty.
+func _test_vehicle_assets() -> void:
+	var vehicle_script: GDScript = load("res://scripts/vehicles/vehicle.gd")
+	_check(vehicle_script != null, "vehicle.gd loads")
+	var traffic_script: GDScript = load("res://scripts/vehicles/traffic_director.gd")
+	_check(traffic_script != null, "traffic_director.gd loads")
+	var vehicle_scene: PackedScene = load("res://scenes/vehicles/vehicle.tscn")
+	_check(vehicle_scene != null, "vehicle.tscn loads")
+	var pickup_scene: PackedScene = load("res://scenes/combat/weapon_pickup.tscn")
+	_check(pickup_scene != null, "weapon_pickup.tscn loads")
+	if vehicle_scene != null:
+		var vehicle := vehicle_scene.instantiate()
+		_check(vehicle is CharacterBody3D, "a vehicle drives as a CharacterBody3D")
+		_check(int(vehicle.collision_layer) == 8, "vehicles live on collision layer 8")
+		_check(vehicle.has_method("get_prompt") and vehicle.has_method("interact"),
+			"vehicles honour the interaction contract")
+		_check(vehicle.has_method("seat_position") and vehicle.has_method("kmh"),
+			"vehicles expose seat and speed helpers")
+		vehicle.free()
+	if pickup_scene != null:
+		var pickup := pickup_scene.instantiate()
+		_check(pickup.has_method("get_prompt") and pickup.has_method("interact"),
+			"weapon pickups honour the interaction contract")
+		pickup.free()
+	var game_text := FileAccess.get_file_as_string("res://scenes/main/game.tscn")
+	_check(game_text.contains("traffic_director.gd"), "game.tscn runs the TrafficDirector")
 
 
 func _test_voice_files() -> void:

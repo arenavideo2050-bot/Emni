@@ -15,8 +15,32 @@ func _ready() -> void:
 	add_child(game)
 	CutscenePlayer.skip()
 	await _shot("game")
+	await _drive_shot(game)
 	await _combat_shot(game)
 	get_tree().quit()
+
+
+## Phase 8: sit the player in the parked car on the 1952 road so the
+## car model, the driving camera and the km/h readout all appear.
+func _drive_shot(game: Node) -> void:
+	var parked: DriveableVehicle = null
+	for node in get_tree().get_nodes_in_group("vehicle"):
+		var vehicle := node as DriveableVehicle
+		if vehicle != null and not vehicle.autopilot:
+			parked = vehicle
+			break
+	if parked == null:
+		return
+	parked.global_position = Vector3(0.0, 0.35, 6.0)
+	parked.rotation.y = 0.0
+	game.player.global_position = parked.global_position + Vector3(1.6, 0.6, 0.0)
+	await get_tree().create_timer(0.3).timeout
+	parked.enter(game.player)
+	parked.throttle_override = 0.6
+	await get_tree().create_timer(2.5).timeout
+	await _shot("drive")
+	parked.throttle_override = 0.0
+	parked.exit()
 
 
 ## Phase 7: pose a street fight so the combat HUD, enemy bars, radar
