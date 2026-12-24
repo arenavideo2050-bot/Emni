@@ -1,0 +1,85 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+
+ERROR: No loader found for resource: res://assets/fonts/NotoSansBengali.ttf (expected type: )
+   at: _load (core/io/resource_loader.cpp:291)
+ERROR: Error loading custom project font 'res://assets/fonts/NotoSansBengali.ttf'
+   at: initialize_theme (scene/theme/theme_db.cpp:82)
+--- imported files ---
+total 18492
+drwxr-xr-x 2 runner runner   12288 Dec 24 14:16 .
+drwxr-xr-x 4 runner runner    4096 Dec 24 14:16 ..
+-rw-rw-rw- 1 runner runner  335162 Dec 24 14:16 NotoSansBengali.ttf-f940daade26043c2f66faadb56e37cc2.fontdata
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 NotoSansBengali.ttf-f940daade26043c2f66faadb56e37cc2.md5
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 abdul_line_1.wav-afedae51c2d0addac14a267645cf654c.md5
+-rw-rw-rw- 1 runner runner  321014 Dec 24 14:16 abdul_line_1.wav-afedae51c2d0addac14a267645cf654c.sample
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 abdul_line_2.wav-1c7d40e4ff3d4b9809abd09d34d0ca22.md5
+-rw-rw-rw- 1 runner runner  307574 Dec 24 14:16 abdul_line_2.wav-1c7d40e4ff3d4b9809abd09d34d0ca22.sample
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 abdul_line_3a.wav-4453cf1cb1def66a21d063a63e5e6439.md5
+-rw-rw-rw- 1 runner runner  520694 Dec 24 14:16 abdul_line_3a.wav-4453cf1cb1def66a21d063a63e5e6439.sample
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 abdul_line_3b.wav-2b3a04943a0c07b9ac238db12528d50d.md5
+-rw-rw-rw- 1 runner runner  344054 Dec 24 14:16 abdul_line_3b.wav-2b3a04943a0c07b9ac238db12528d50d.sample
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 abdul_line_4.wav-f0d435a7c777e2ddb13c998d8363e58b.md5
+-rw-rw-rw- 1 runner runner  292214 Dec 24 14:16 abdul_line_4.wav-f0d435a7c777e2ddb13c998d8363e58b.sample
+-rw-rw-rw- 1 runner runner   27530 Dec 24 14:16 apple-touch-icon.png-4519dcb83032055e14400e7ebcf99f8b.ctex
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 apple-touch-icon.png-4519dcb83032055e14400e7ebcf99f8b.md5
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 ayesha_line_1.wav-39abd26b72d643db30bb2a7c63d3095f.md5
+-rw-rw-rw- 1 runner runner  297974 Dec 24 14:16 ayesha_line_1.wav-39abd26b72d643db30bb2a7c63d3095f.sample
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 ayesha_line_2.wav-65fd4fbe101be6789b6976f501319ee5.md5
+-rw-rw-rw- 1 runner runner  340214 Dec 24 14:16 ayesha_line_2.wav-65fd4fbe101be6789b6976f501319ee5.sample
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 ayesha_line_3.wav-b68ff8b8d65bcee8fa5f28633de0c5b3.md5
+-rw-rw-rw- 1 runner runner  297974 Dec 24 14:16 ayesha_line_3.wav-b68ff8b8d65bcee8fa5f28633de0c5b3.sample
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 ayesha_line_4.wav-6128768d208f22dbe606977c2038a409.md5
+-rw-rw-rw- 1 runner runner  253814 Dec 24 14:16 ayesha_line_4.wav-6128768d208f22dbe606977c2038a409.sample
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 begum_line_1.wav-7a2c30f2085f4826d9916dcc92b7508e.md5
+-rw-rw-rw- 1 runner runner  507514 Dec 24 14:16 begum_line_1.wav-7a2c30f2085f4826d9916dcc92b7508e.sample
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 begum_line_2.wav-80c05028212d164d8012a966f1ff6c3e.md5
+-rw-rw-rw- 1 runner runner  620410 Dec 24 14:16 begum_line_2.wav-80c05028212d164d8012a966f1ff6c3e.sample
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 begum_line_3.wav-240adb6fac079562916b341ad02b6f3a.md5
+-rw-rw-rw- 1 runner runner  479290 Dec 24 14:16 begum_line_3.wav-240adb6fac079562916b341ad02b6f3a.sample
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 begum_line_4.wav-74117ff0db89c9482c12b0f1733ad9d8.md5
+-rw-rw-rw- 1 runner runner  422842 Dec 24 14:16 begum_line_4.wav-74117ff0db89c9482c12b0f1733ad9d8.sample
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 camp_1971.wav-ff21d759b61b7c2340972c2f928826d6.md5
+-rw-rw-rw- 1 runner runner 1411574 Dec 24 14:16 camp_1971.wav-ff21d759b61b7c2340972c2f928826d6.sample
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 dhaka_morning.wav-6b63d9a80b7b9155438d8df3476c55f7.md5
+-rw-rw-rw- 1 runner runner 1411574 Dec 24 14:16 dhaka_morning.wav-6b63d9a80b7b9155438d8df3476c55f7.sample
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 fatema_line_1.wav-c1eb096d12b0135937193f2d3455f045.md5
+-rw-rw-rw- 1 runner runner  228854 Dec 24 14:16 fatema_line_1.wav-c1eb096d12b0135937193f2d3455f045.sample
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 fatema_line_2.wav-779b039b9d74bcc1075040e9dc5758ba.md5
+-rw-rw-rw- 1 runner runner  374774 Dec 24 14:16 fatema_line_2.wav-779b039b9d74bcc1075040e9dc5758ba.sample
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 fatema_line_3.wav-b51628e3149b1758cf1e82fc0aebc343.md5
+-rw-rw-rw- 1 runner runner  278774 Dec 24 14:16 fatema_line_3.wav-b51628e3149b1758cf1e82fc0aebc343.sample
+-rw-rw-rw- 1 runner runner   29960 Dec 24 14:16 icon-192.png-600c4710e4b405b6dbba4add7fe53dc0.ctex
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 icon-192.png-600c4710e4b405b6dbba4add7fe53dc0.md5
+-rw-rw-rw- 1 runner runner   84742 Dec 24 14:16 icon-512-maskable.png-613a7d8161aaf8bd68932298587039da.ctex
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 icon-512-maskable.png-613a7d8161aaf8bd68932298587039da.md5
+-rw-rw-rw- 1 runner runner   95680 Dec 24 14:16 icon-512.png-318124867bf89a6e45a374f6f5594bf0.ctex
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 icon-512.png-318124867bf89a6e45a374f6f5594bf0.md5
+-rw-rw-rw- 1 runner runner    3866 Dec 24 14:16 icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 icon.svg-218a8f2b3041327d8a5756f3a245f83b.md5
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 kaloo_line_1.wav-6f3a30a81b5826c52d5b7b6b12dd9a69.md5
+-rw-rw-rw- 1 runner runner  273014 Dec 24 14:16 kaloo_line_1.wav-6f3a30a81b5826c52d5b7b6b12dd9a69.sample
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 kaloo_line_2.wav-2854a2fd41291b2e45b81171966f36f6.md5
+-rw-rw-rw- 1 runner runner  317174 Dec 24 14:16 kaloo_line_2.wav-2854a2fd41291b2e45b81171966f36f6.sample
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 kaloo_line_3.wav-39242c310716b4baac3440046e0b6d12.md5
+-rw-rw-rw- 1 runner runner  392054 Dec 24 14:16 kaloo_line_3.wav-39242c310716b4baac3440046e0b6d12.sample
+-rw-rw-rw- 1 runner runner 4783524 Dec 24 14:16 menu_background.jpg-e5477b787844d9c1135a0b42fa6c711d.ctex
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 menu_background.jpg-e5477b787844d9c1135a0b42fa6c711d.md5
+-rw-rw-rw- 1 runner runner  173900 Dec 24 14:16 preview.jpg-4a34a0cabb51a17a129e0a8db41c6539.ctex
+--- csv/translation lines ---
+--- csv/translation lines ---
+--- import.log tail ---
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 icon-512.png-318124867bf89a6e45a374f6f5594bf0.md5
+-rw-rw-rw- 1 runner runner    3866 Dec 24 14:16 icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 icon.svg-218a8f2b3041327d8a5756f3a245f83b.md5
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 kaloo_line_1.wav-6f3a30a81b5826c52d5b7b6b12dd9a69.md5
+-rw-rw-rw- 1 runner runner  273014 Dec 24 14:16 kaloo_line_1.wav-6f3a30a81b5826c52d5b7b6b12dd9a69.sample
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 kaloo_line_2.wav-2854a2fd41291b2e45b81171966f36f6.md5
+-rw-rw-rw- 1 runner runner  317174 Dec 24 14:16 kaloo_line_2.wav-2854a2fd41291b2e45b81171966f36f6.sample
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 kaloo_line_3.wav-39242c310716b4baac3440046e0b6d12.md5
+-rw-rw-rw- 1 runner runner  392054 Dec 24 14:16 kaloo_line_3.wav-39242c310716b4baac3440046e0b6d12.sample
+-rw-rw-rw- 1 runner runner 4783524 Dec 24 14:16 menu_background.jpg-e5477b787844d9c1135a0b42fa6c711d.ctex
+-rw-rw-rw- 1 runner runner      91 Dec 24 14:16 menu_background.jpg-e5477b787844d9c1135a0b42fa6c711d.md5
+-rw-rw-rw- 1 runner runner  173900 Dec 24 14:16 preview.jpg-4a34a0cabb51a17a129e0a8db41c6539.ctex
+--- csv/translation lines ---
+--- csv/translation lines ---
+--- import.log tail ---
