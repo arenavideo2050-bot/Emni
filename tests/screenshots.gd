@@ -39,6 +39,15 @@ func _drive_shot(game: Node) -> void:
 	parked.throttle_override = 0.4
 	await get_tree().create_timer(1.4).timeout
 	await _shot("drive")
+	# Phase 9: call the patrol in and freeze it for the chase photo.
+	game.pursuit.raise_heat(2)
+	await get_tree().create_timer(2.8).timeout
+	for node in get_tree().get_nodes_in_group("pursuer"):
+		if node is DriveableVehicle:
+			(node as DriveableVehicle).chase_target = null
+			(node as DriveableVehicle).speed = 0.0
+	await _shot("chase")
+	game.pursuit.clear()
 	parked.throttle_override = 0.0
 	parked.exit()
 

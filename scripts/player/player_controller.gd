@@ -59,6 +59,8 @@ func begin_driving(vehicle: Node3D) -> void:
 		model.position.y = 0.0
 	if camera_rig != null:
 		camera_rig.drive_target = vehicle
+	if combat != null:
+		combat.set_aim_source(vehicle)
 	set_physics_process(false)
 	var shape := get_node_or_null("CollisionShape3D")
 	if shape is CollisionShape3D:
@@ -72,6 +74,8 @@ func end_driving(exit_position: Vector3) -> void:
 		model.visible = true
 	if camera_rig != null:
 		camera_rig.drive_target = null
+	if combat != null:
+		combat.set_aim_source(null)
 	var shape := get_node_or_null("CollisionShape3D")
 	if shape is CollisionShape3D:
 		(shape as CollisionShape3D).set_deferred("disabled", false)

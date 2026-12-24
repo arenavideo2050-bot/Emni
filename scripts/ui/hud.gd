@@ -30,6 +30,7 @@ var _encounter_label: Label
 var _death_label: Label
 var _ammo_label: Label
 var _speed_label: Label
+var _wanted_label: Label
 var _damage_rect: ColorRect
 var _radar: GameRadar
 var _layout_touch: bool = false
@@ -330,6 +331,15 @@ func _build_combat_ui() -> void:
 	$Control.add_child(_damage_rect)
 	# Behind the text, above the 3D world.
 	$Control.move_child(_damage_rect, 0)
+	# Phase 9: wanted stars sit just under the radar dial.
+	_wanted_label = _make_label(26, Color(1.0, 0.55, 0.35))
+	_wanted_label.text = ""
+	_wanted_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_wanted_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_wanted_label.offset_left = -220.0
+	_wanted_label.offset_right = -16.0
+	_wanted_label.offset_top = 78.0 + 124.0 + 4.0
+	_wanted_label.offset_bottom = 78.0 + 124.0 + 40.0
 	_radar = GameRadar.new()
 	add_child(_radar)
 
@@ -384,6 +394,15 @@ func set_vehicle_speed(kmh: int) -> void:
 		return
 	_speed_label.text = "" if kmh < 0 else tr("hud_vehicle_speed") % kmh
 	_speed_label.visible = kmh >= 0
+
+
+## Phase 9: one star per wanted level; empty when the streets are calm.
+func set_wanted(level: int) -> void:
+	if _wanted_label == null:
+		return
+	var stars := clampi(level, 0, 3)
+	_wanted_label.text = "" if stars == 0 else "★".repeat(stars)
+	_wanted_label.modulate = Color(1.0, 0.55, 0.35, 1.0) if stars > 0 else Color(1, 1, 1, 1)
 
 
 func set_money(amount: int) -> void:

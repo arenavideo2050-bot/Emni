@@ -24,6 +24,7 @@ func _ready() -> void:
 	_test_combat_missions()
 	_test_weapon_stats()
 	_test_vehicle_assets()
+	_test_pursuit()
 	_test_voice_files()
 	_test_localization_files()
 
@@ -288,6 +289,41 @@ func _test_vehicle_assets() -> void:
 		pickup.free()
 	var game_text := FileAccess.get_file_as_string("res://scenes/main/game.tscn")
 	_check(game_text.contains("traffic_director.gd"), "game.tscn runs the TrafficDirector")
+
+
+## Phase 9: the wanted level, chasers and vehicle damage.
+func _test_pursuit() -> void:
+	var pursuit_script: GDScript = load("res://scripts/combat/pursuit_director.gd")
+	_check(pursuit_script != null and pursuit_script.can_instantiate(), "pursuit_director.gd loads")
+	if pursuit_script != null and pursuit_script.can_instantiate():
+		var director: Node = pursuit_script.new()
+		director.raise_heat(5)
+		_check(int(director.wanted_level) == 3, "the wanted level caps at three stars")
+		director.clear()
+		_check(int(director.wanted_level) == 0, "clear() drops the wanted level to zero")
+		director.free()
+	var pursuit_scene: PackedScene = load("res://scenes/vehicles/pursuit_vehicle.tscn")
+	_check(pursuit_scene != null, "pursuit_vehicle.tscn loads")
+	if pursuit_scene != null:
+		var chaser := pursuit_scene.instantiate()
+		_check(float(chaser.max_health) > 0.0, "the patrol car can take damage")
+		_check(chaser.has_method("take_damage"), "the patrol car exposes take_damage")
+		chaser.free()
+	var vehicle_scene: PackedScene = load("res://scenes/vehicles/vehicle.tscn")
+	if vehicle_scene != null:
+		var car := vehicle_scene.instantiate()
+		_check(not bool(car.is_wrecked), "a fresh car is not a wreck")
+		car.take_damage(999.0)
+		_check(bool(car.is_wrecked), "a car with no health left is a wreck")
+		_check(str(car.get_prompt()) == "", "a wreck cannot be entered")
+		car.free()
+	var combat_script: GDScript = load("res://scripts/player/player_combat.gd")
+	if combat_script != null and combat_script.can_instantiate():
+		var has_shot := false
+		for entry: Dictionary in combat_script.get_script_signal_list():
+			if str(entry.get("name", "")) == "shot_fired":
+				has_shot = true
+		_check(has_shot, "PlayerCombat reports shots for heat")
 
 
 func _test_voice_files() -> void:

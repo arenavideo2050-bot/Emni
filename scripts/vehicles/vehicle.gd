@@ -12,6 +12,7 @@ extends CharacterBody3D
 ## interact() so PlayerController's interaction scan picks it up.
 
 signal driving_changed(active: bool)
+signal wrecked
 
 const GRAVITY := 18.0
 const KMH_PER_UNIT := 3.6
@@ -25,6 +26,7 @@ const KMH_PER_UNIT := 3.6
 @export var steer_rate: float = 1.7
 @export var autopilot: bool = false
 @export var waypoints: Array = []
+@export var max_health: float = 120.0
 
 ## Interaction contract (see PlayerController._update_interaction).
 var interact_distance: float = 3.0
@@ -33,6 +35,15 @@ var driver: Node3D = null
 var speed: float = 0.0
 var throttle_override: float = 0.0
 var steer_override: float = 0.0
+## Phase 9: chasers steer straight at this node instead of waypoints.
+var chase_target: Node3D = null
+var health: float = 120.0
+var is_wrecked: bool = false
+
+const SMOKE_THRESHOLD := 0.45
+var _smoke: CPUParticles3D = null
+var _wreck_hint_shown: bool = false
+var _driveby_hint_shown: bool = false
 
 var _wheels: Array = []
 var _waypoint_index: int = 0
@@ -42,16 +53,21 @@ var _model: Node3D = null
 func _ready() -> void:
 	add_to_group("interactable")
 	add_to_group("vehicle")
+	health = max_health
 	_model = get_node_or_null("Model")
 	_build_shape()
 	_build_model()
 
 
 func get_prompt() -> String:
+	if is_wrecked:
+		return ""
 	return tr("hud_prompt_vehicle")
 
 
 func interact(player: Node3D) -> void:
+	if is_wrecked:
+		return
 	enter(player)
 
 
@@ -85,6 +101,12 @@ func enter(player: Node3D) -> void:
 	player.call("begin_driving", self)
 	AudioManager.play_door()
 	AudioManager.play_engine()
+	var combat := player.get_node_or_null("Combat")
+	if combat != null and combat.has_method("is_armed") and bool(combat.call("is_armed")) \
+			and not _driveby_hint_shown:
+		_driveby_hint_shown = true
+		if is_inside_tree():
+			get_tree().call_group("hud", "show_toast", tr("hud_driveby_hint"))
 	driving_changed.emit(true)
 
 
@@ -113,6 +135,79 @@ func seat_position() -> Vector3:
 	return to_global(offset)
 
 
+# --- Damage -------------------------------------------------------------------
+
+## Cars take gunfire now. Below 45% they smoke; at zero they are wrecks
+## that nobody can drive (the driver is thrown out unhurt).
+func take_damage(amount: float, _from_dir: Vector3 = Vector3.ZERO) -> void:
+	if is_wrecked or amount <= 0.0:
+		return
+	health = maxf(health - amount, 0.0)
+	AudioManager.play_impact(0.6)
+	if _model != null:
+		var tween := create_tween()
+		tween.tween_property(_model, "scale", Vector3.ONE, 0.16).from(Vector3(1.03, 0.97, 1.03))
+	if health <= 0.0:
+		_wreck()
+	elif health < max_health * SMOKE_THRESHOLD:
+		_start_smoke(1.0)
+
+
+func _wreck() -> void:
+	if is_wrecked:
+		return
+	is_wrecked = true
+	speed = 0.0
+	throttle_override = 0.0
+	chase_target = null
+	autopilot = false
+	var had_player: bool = driver != null
+	if driver != null:
+		exit()
+	remove_from_group("interactable")
+	if _model != null:
+		for child in _model.get_children():
+			var mesh := child as MeshInstance3D
+			if mesh != null:
+				mesh.material_override = CharacterRig.material(Color(0.12, 0.11, 0.1))
+	_start_smoke(2.2)
+	AudioManager.play_shot()
+	AudioManager.play_impact(1.0)
+	if had_player and not _wreck_hint_shown and is_inside_tree():
+		_wreck_hint_shown = true
+		get_tree().call_group("hud", "show_toast", tr("hud_vehicle_wrecked"))
+	wrecked.emit()
+
+
+func _start_smoke(strength: float) -> void:
+	if _smoke != null or not is_inside_tree():
+		return
+	var smoke := CPUParticles3D.new()
+	smoke.amount = int(16.0 * strength)
+	smoke.lifetime = 1.7
+	smoke.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	smoke.emission_sphere_radius = 0.45
+	smoke.direction = Vector3(0.0, 1.0, 0.0)
+	smoke.spread = 30.0
+	smoke.initial_velocity_min = 0.7
+	smoke.initial_velocity_max = 1.9
+	smoke.gravity = Vector3(0.0, 0.5, 0.0)
+	smoke.scale_amount_min = 0.4
+	smoke.scale_amount_max = 1.1
+	var puff := SphereMesh.new()
+	puff.radius = 0.3
+	puff.height = 0.6
+	var puff_mat := StandardMaterial3D.new()
+	puff_mat.albedo_color = Color(0.17, 0.16, 0.15, 0.45)
+	puff_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	puff_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	puff.material = puff_mat
+	smoke.mesh = puff
+	smoke.position = Vector3(0.0, 1.15, 0.0)
+	add_child(smoke)
+	_smoke = smoke
+
+
 # --- Driving ------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
@@ -121,8 +216,16 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = -1.0
 
+	if is_wrecked:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		move_and_slide()
+		return
+
 	if driver != null:
 		_drive_by_player(delta)
+	elif chase_target != null and is_instance_valid(chase_target):
+		_drive_chase(delta)
 	elif autopilot:
 		_drive_autopilot(delta)
 	else:
@@ -143,6 +246,10 @@ func _drive_by_player(delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("jump") or InputManager.consume_jump():
 		AudioManager.play_horn()
+	# Drive-by: the same attack button fires out of the window.
+	if Input.is_action_just_pressed("attack") or InputManager.consume_attack():
+		if driver.has_method("attack"):
+			driver.call("attack")
 	var throttle := _read_throttle()
 	var steer := _read_steer()
 	if throttle > 0.05:
@@ -176,6 +283,20 @@ func _drive_autopilot(delta: float) -> void:
 	var desired := atan2(to.x, to.z)
 	rotation.y = lerp_angle(rotation.y, desired, 2.0 * delta)
 	speed = move_toward(speed, max_speed * 0.55, acceleration * delta)
+
+
+## Chasers drive straight at the player, slowing when they get close.
+func _drive_chase(delta: float) -> void:
+	var to := chase_target.global_position - global_position
+	to.y = 0.0
+	var distance := to.length()
+	if distance < 6.5:
+		speed = move_toward(speed, 0.0, brake * 1.2 * delta)
+		return
+	if distance > 1.0:
+		rotation.y = lerp_angle(rotation.y, atan2(to.x, to.z), 3.0 * delta)
+	var wanted := max_speed * clampf(distance / 20.0, 0.5, 1.0)
+	speed = move_toward(speed, wanted, acceleration * delta)
 
 
 func _player_close() -> bool:

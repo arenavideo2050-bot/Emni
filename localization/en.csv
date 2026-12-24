@@ -152,3 +152,7 @@ weapon_rifle,Rifle
 hud_vehicle_speed,%d km/h
 hud_drive_hint,"WASD or the stick drives. E gets you out, Space is the horn."
 hud_weapon_hint,Click or F fires the weapon you picked up. Ammo sits under your money.
+hud_chase_hint,"Gunfire draws the patrol. Drive out of sight or outlast the heat."
+hud_wanted_cleared,You lost them.
+hud_driveby_hint,"You can shoot from the driver's seat — click or F."
+hud_vehicle_wrecked,"The car is wrecked. Get out and run."

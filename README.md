@@ -32,6 +32,13 @@ sits under the taka counter. Enemies stay fictional armed combatants of
 each era: civilians are never targets and there is no gore. See
 `documentation/PHASE_8_PLAN.md`.
 
+**Phase 9 — heat and wrecks.** Firing from behind the wheel raises a
+0–3 star wanted level: a patrol jeep hunts your car, armed pursuers come
+after you on foot at two stars, and either can shoot your car until it
+smokes and finally wrecks (driver thrown out, nobody can drive it).
+Escape by distance or by outlasting the heat. See
+`documentation/PHASE_9_PLAN.md`.
+
 **Not yet verified:** real Windows and Android devices, touch controls
 by hand, performance, and an independent check of the historical text.
 **Not yet made:** Blender models, chapters after 1971.

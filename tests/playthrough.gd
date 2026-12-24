@@ -66,6 +66,7 @@ func _play_chapter(chapter_id: String) -> void:
 	if chapter_id == "chapter_1952":
 		await _check_driving(game)
 		await _check_weapon_pickup(game)
+		await _check_drive_by(game)
 
 	_check(not game.hud.get_node("Control/LetterboxTop").visible, "letterbox hidden in gameplay")
 	_check(game.hud.chapter_label.visible and game.hud.mission_title_label.visible, "HUD shows chapter and mission")
@@ -202,9 +203,46 @@ func _check_weapon_pickup(game: Node) -> void:
 	combat.attack()
 	await _frames(2)
 	_check(combat.ammo == before - 1, "firing spends one round")
+
+
+## Phase 9: fire from the driver's seat, watch the wanted level rise and
+## then clear it again so the chase cannot disturb the missions.
+func _check_drive_by(game: Node) -> void:
+	var parked: DriveableVehicle = null
+	for node in get_tree().get_nodes_in_group("vehicle"):
+		var vehicle := node as DriveableVehicle
+		if vehicle != null and not vehicle.autopilot and not vehicle.is_wrecked:
+			parked = vehicle
+			break
+	_check(parked != null, "a car is free for the drive-by test")
+	if parked == null:
+		return
+	var combat = game.player.combat
+	if combat.weapon_kind == "fists":
+		combat.equip("pistol", 20)
+	game.player.global_position = parked.global_position + Vector3(1.6, 0.6, 0.0)
+	await _frames(4)
+	parked.call("interact", game.player)
+	await _frames(4)
+	_check(game.player.is_driving(), "the armed player can get into the car")
+	if not game.player.is_driving():
+		return
+	await get_tree().create_timer(0.5).timeout
+	var before: int = combat.ammo
+	InputManager.attack_pressed = true
+	await _frames(4)
+	_check(combat.ammo == before - 1, "clicking from the driver's seat fires the gun")
+	_check(game.pursuit.wanted_level > 0, "gunfire raises the wanted level")
+	InputManager.interact_pressed = true
+	await _frames(6)
+	game.pursuit.clear()
+	await _frames(3)
+	_check(int(game.pursuit.wanted_level) == 0, "the wanted level can be cleared again")
 	combat.switch_to_fists()
 	await _frames(2)
 	_check(combat.weapon_kind == "fists", "the player can go back to fists")
+	game.player.global_position = ChapterManager.get_spawn_position()
+	await _frames(4)
 
 
 ## Phase 7: walk up to every hostile and punch until the stage is cleared.

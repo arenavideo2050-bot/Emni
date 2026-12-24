@@ -15,12 +15,15 @@ const SAVE_INTERVAL: float = 15.0
 @onready var dust_motes: CPUParticles3D = $DustMotes
 @onready var combat_director: CombatDirector = $CombatDirector
 @onready var traffic: TrafficDirector = $TrafficDirector
+@onready var pursuit: PursuitDirector = $PursuitDirector
 
 var _save_timer: float = 0.0
 var _respawning: bool = false
 var _combat_hint_shown: bool = false
 var _drive_hint_shown: bool = false
 var _weapon_hint_shown: bool = false
+var _chase_hint_shown: bool = false
+var _had_heat: bool = false
 
 
 func _ready() -> void:
@@ -132,8 +135,13 @@ func _connect_combat() -> void:
 	var combat := player.combat
 	if combat != null and not combat.weapon_changed.is_connected(_on_weapon_changed):
 		combat.weapon_changed.connect(_on_weapon_changed)
+	if combat != null and not combat.shot_fired.is_connected(_on_shot_fired):
+		combat.shot_fired.connect(_on_shot_fired)
 	if combat != null:
 		hud.set_weapon_state(combat.weapon_kind, combat.ammo)
+	if not pursuit.wanted_changed.is_connected(_on_wanted_changed):
+		pursuit.wanted_changed.connect(_on_wanted_changed)
+	hud.set_wanted(pursuit.wanted_level)
 	CombatSystem.sync_from_save()
 	hud.set_health(CombatSystem.health, CombatSystem.get_max_health())
 	hud.set_armor(CombatSystem.armor, CombatSystem.get_max_armor())
@@ -142,6 +150,26 @@ func _connect_combat() -> void:
 
 func _on_player_damaged(_amount: float) -> void:
 	hud.flash_damage()
+
+
+## Phase 9: shooting from a car in public raises heat. Gunplay on foot
+## against the mission's fighters does not, so a firefight never turns
+## into an accidental chase.
+func _on_shot_fired(_kind: String) -> void:
+	if player.is_driving():
+		pursuit.raise_heat(1)
+
+
+func _on_wanted_changed(level: int) -> void:
+	hud.set_wanted(level)
+	if level > 0:
+		_had_heat = true
+		if not _chase_hint_shown:
+			_chase_hint_shown = true
+			hud.show_toast(tr("hud_chase_hint"))
+	elif _had_heat:
+		_had_heat = false
+		hud.show_toast(tr("hud_wanted_cleared"))
 
 
 ## Phase 8: the HUD keeps the firearm and ammo readout in sync.
@@ -158,7 +186,9 @@ func _on_player_died() -> void:
 	if _respawning:
 		return
 	_respawning = true
-	# Being knocked out behind the wheel puts you back on your feet.
+	# Being knocked out behind the wheel puts you back on your feet, and
+	# the patrol loses interest while you are down.
+	pursuit.clear()
 	var wheel := player.current_vehicle()
 	if wheel != null and wheel.has_method("exit"):
 		wheel.call("exit")

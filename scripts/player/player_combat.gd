@@ -25,6 +25,7 @@ const WEAPONS := {
 }
 
 signal weapon_changed(kind: String, ammo: int)
+signal shot_fired(kind: String)
 
 var _player = null
 var _arms: Array = []
@@ -36,6 +37,8 @@ var _blocking: bool = false
 var _was_blocking: bool = false
 var weapon_kind: String = "fists"
 var ammo: int = 0
+## Phase 9: while driving, shots go where the car points.
+var aim_source: Node3D = null
 
 
 func _ready() -> void:
@@ -64,7 +67,11 @@ func _process(delta: float) -> void:
 func can_act() -> bool:
 	if _player == null:
 		return false
-	return not _player.input_locked and not DialogueSystem.is_active \
+	var locked: bool = _player.input_locked
+	# Driving locks walking, not shooting: the drive-by uses the same attack.
+	if locked and _player.has_method("is_driving") and bool(_player.call("is_driving")):
+		locked = false
+	return not locked and not DialogueSystem.is_active \
 		and not CutscenePlayer.is_playing and not CombatSystem.is_dead \
 		and not UIManager.is_paused
 
@@ -90,6 +97,10 @@ func equip(kind: String, rounds: int) -> void:
 	weapon_kind = kind
 	ammo += maxi(rounds, 1)
 	weapon_changed.emit(weapon_kind, ammo)
+
+
+func set_aim_source(source: Node3D) -> void:
+	aim_source = source
 
 
 func switch_to_fists() -> void:
@@ -131,13 +142,23 @@ func _fire() -> bool:
 	var reach := float(stats.get("range", 30.0))
 	var origin: Vector3 = _player.global_position + Vector3(0.0, 1.25, 0.0)
 	var hit_point: Vector3 = origin + forward * minf(reach, 24.0)
+	var damage := float(stats.get("damage", 20.0))
 	var target := _best_target(reach, forward)
 	if target != null:
 		hit_point = target.global_position + Vector3(0.0, 1.2, 0.0)
-		target.take_damage(float(stats.get("damage", 20.0)), forward)
+		target.take_damage(damage, forward)
 		AudioManager.play_impact(0.8)
+	else:
+		# No fighter in the cone? Try the patrol car / any other vehicle.
+		var ride := _best_vehicle_target(reach, forward)
+		if ride != null:
+			hit_point = ride.global_position + Vector3(0.0, 1.1, 0.0)
+			if ride.has_method("take_damage"):
+				ride.call("take_damage", damage, forward)
+			AudioManager.play_impact(0.8)
 	_spawn_tracer(origin, hit_point)
 	AudioManager.play_shot()
+	shot_fired.emit(weapon_kind)
 	weapon_changed.emit(weapon_kind, ammo)
 	if ammo <= 0:
 		switch_to_fists()
@@ -165,6 +186,31 @@ func _best_target(reach: float, forward: Vector3) -> EnemyFighter:
 		if score < best_score:
 			best_score = score
 			best = enemy
+	return best
+
+
+## The nearest drivable body (not the one we are sitting in) in the cone.
+func _best_vehicle_target(reach: float, forward: Vector3) -> Node3D:
+	var best: Node3D = null
+	var best_score: float = 2.0
+	for node in get_tree().get_nodes_in_group("vehicle"):
+		var body := node as Node3D
+		if body == null or body == aim_source or not is_instance_valid(body):
+			continue
+		if bool(body.get("is_wrecked")):
+			continue
+		var offset: Vector3 = body.global_position - _player.global_position
+		offset.y = 0.0
+		var distance := offset.length()
+		if distance < 1.0 or distance > reach:
+			continue
+		var dot := forward.dot(offset.normalized())
+		if dot < AIM_ASSIST_DOT:
+			continue
+		var score := 1.0 - dot
+		if score < best_score:
+			best_score = score
+			best = body
 	return best
 
 
@@ -234,6 +280,11 @@ func damage_multiplier(attacker_position: Vector3) -> float:
 func _forward() -> Vector3:
 	# _player is untyped on purpose: PlayerController <-> PlayerCombat
 	# would otherwise be a cyclic class reference.
+	if aim_source != null and is_instance_valid(aim_source):
+		var forward := aim_source.global_transform.basis.z
+		forward.y = 0.0
+		if forward.length() > 0.01:
+			return forward.normalized()
 	var yaw: float = _player.rotation.y
 	var model: Node = _player.get_node_or_null("Model")
 	if model is Node3D:
