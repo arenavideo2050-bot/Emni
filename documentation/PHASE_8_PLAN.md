@@ -98,7 +98,14 @@ through a wall mid-mission (and it reads as a Dhaka driver giving way).
 - A car horn and engine crank are synthesized in `audio_manager.gd`
   (like every other Phase 7/8 sound), so no new asset licence is needed.
 
-## 5. Tests (CI, Godot 4.3 headless)
+## 5. What it looks like
+
+![Driving the 1952 car, HUD speed and radar](vehicle_preview.jpg)
+
+Rendered by CI (`tests/screenshots.tscn`, software OpenGL, UI in Bangla).
+The parked car was driven onto the brick road for the shot.
+
+## 6. Tests (CI, Godot 4.3 headless)
 
 - `tests/run_tests.gd`: `_test_weapon_stats()` (fists stay melee, rifle
   outranges/hits harder than the pistol, unknown weapon falls back) and
