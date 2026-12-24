@@ -122,3 +122,22 @@ hud_click_to_look,Click to look around with the mouse
 touch_jump,Jump
 touch_run,Run
 touch_archive,Archive
+fight_enemies_progress,"Attackers down: %d / %d"
+fight_survive_progress,"Hold out: %d s"
+hud_enemies,"Enemies %d / %d"
+hud_enemies_alive,"%d enemies nearby"
+hud_player_down,"You are down. Getting back up..."
+hud_respawn,Back on your feet.
+hud_health,Health
+hud_armor,Armour
+hud_money,Taka
+hud_attack_hint,Left click or F to attack. Right click or Q to block.
+enemy_mastan,Mastan
+enemy_razakar,Razakar
+enemy_soldier,Soldier
+enemy_commander,Commander
+touch_attack,Hit
+touch_block,Block
+mission_03_obj_2,"Fight off the mastans attacking the procession."
+mission_1971_03_obj_2,"Clear the Razakar patrol around the radio mast."
+mission_1971_05_obj_1,"Hold the camp gate for 12 seconds."

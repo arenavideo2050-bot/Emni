@@ -122,3 +122,22 @@ hud_click_to_look,মাউস দিয়ে চারদিকে দেখ�
 touch_jump,লাফ
 touch_run,দৌড়
 touch_archive,আর্কাইভ
+fight_enemies_progress,"হামলাকারী পরাজিত: %d / %d"
+fight_survive_progress,"টিকে থাকুন: %d সেকেন্ড"
+hud_enemies,"শত্রু %d / %d"
+hud_enemies_alive,"কাছাকাছি %d শত্রু"
+hud_player_down,"আপনি ধরাশায়ী। আবার উঠে দাঁড়াচ্ছেন..."
+hud_respawn,আবার পায়ে ভর দিয়ে দাঁড়ালেন।
+hud_health,স্বাস্থ্য
+hud_armor,বর্ম
+hud_money,টাকা
+hud_attack_hint,আঘাত করতে বাম ক্লিক বা F। আটকাতে ডান ক্লিক বা Q।
+enemy_mastan,মাস্তান
+enemy_razakar,রাজাকার
+enemy_soldier,সৈনিক
+enemy_commander,কমান্ডার
+touch_attack,আঘাত
+touch_block,আটকাও
+mission_03_obj_2,"মিছিলে হামলাকারী মাস্তানদের হটিয়ে দিন।"
+mission_1971_03_obj_2,"রেডিও মাস্টের চারপাশের রাজাকার টহলদলকে পরাজিত করুন।"
+mission_1971_05_obj_1,"শিবিরের গেট ১২ সেকেন্ড ধরে রক্ষা করুন।"

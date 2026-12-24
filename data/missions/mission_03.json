@@ -6,9 +6,23 @@
 		{
 			"objective_key": "mission_03_obj",
 			"type": "reach",
-			"marker_position": [0.0, 0.0, -14.0],
+			"marker_position": [0.0, 0.0, -6.0],
 			"radius": 4.0
+		},
+		{
+			"objective_key": "mission_03_obj_2",
+			"type": "eliminate",
+			"encounter_id": "1952_mastans",
+			"enemy_type": "mastan",
+			"count": 3,
+			"marker_position": [0.0, 0.0, 7.0],
+			"spawn_points": [
+				[-4.0, 0.0, 6.0],
+				[4.0, 0.0, 6.0],
+				[0.0, 0.0, 10.0]
+			]
 		}
 	],
+	"reward_money": 150,
 	"next_mission": "mission_04"
 }

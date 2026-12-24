@@ -1,25 +1,43 @@
 extends Node
-## MissionSystem — chapter missions with staged objectives (Phase 2).
+## MissionSystem — chapter missions with staged objectives.
 ##
 ## Mission data (data/missions/*.json):
 ##   { mission_id, title_key, stages: [{objective_key, type, ...}],
-##     reward_document?, next_mission? }
+##     reward_document?, reward_money?, next_mission? }
 ## Stage types:
-##   "interact" — interact with a target id (e.g. "notice_board")
-##   "talk"     — finish a dialogue whose effect matches
-##   "reach"    — player comes within `radius` of `marker_position`
+##   "interact"  — interact with a target id (e.g. "notice_board")
+##   "talk"      — finish a dialogue whose effect matches
+##   "reach"     — player comes within `radius` of `marker_position`
+##   "cutscene"  — play a cutscene at a target
+##   "eliminate" — defeat `count` enemies of an `encounter_id` (Phase 7)
+##   "survive"   — stay alive for `duration` seconds (Phase 7)
+##
+## Combat stages are filled with enemies by CombatDirector. Enemies
+## call CombatSystem.register_enemy_defeated(), which lands in
+## notify_enemy_defeated() below — the mission never touches a node.
 ## Progress persists in SaveSystem (active_mission / active_stage).
 
 signal objective_changed(title: String, objective: String)
+signal objective_progress(text: String)
 signal stage_changed(stage: Dictionary)
 signal mission_completed(mission_id: String)
 
 const MISSIONS_DIR := "res://data/missions/"
+const COMBAT_STAGES := ["eliminate", "survive"]
 
 var missions: Dictionary = {}
 var chapter_order: Array = []
 var active_mission_id: String = ""
 var active_stage_index: int = 0
+
+var _encounter_defeated: int = 0
+var _survive_elapsed: float = 0.0
+var _last_progress_second: int = -1
+
+
+func _ready() -> void:
+	if not CombatSystem.enemy_defeated.is_connected(notify_enemy_defeated):
+		CombatSystem.enemy_defeated.connect(notify_enemy_defeated)
 
 
 static func validate_mission_data(data: Dictionary) -> Array:
@@ -37,7 +55,7 @@ static func validate_mission_data(data: Dictionary) -> Array:
 			errors.append("stage is not a dictionary")
 			continue
 		var stage_type := str(stage.get("type", ""))
-		if stage_type not in ["interact", "talk", "reach", "cutscene"]:
+		if stage_type not in ["interact", "talk", "reach", "cutscene", "eliminate", "survive"]:
 			errors.append("unknown stage type: " + stage_type)
 		if str(stage.get("objective_key", "")) == "":
 			errors.append("stage missing objective_key")
@@ -52,6 +70,32 @@ static func validate_mission_data(data: Dictionary) -> Array:
 				errors.append("cutscene stage missing target")
 			if str(stage.get("cutscene_id", "")) == "":
 				errors.append("cutscene stage missing cutscene_id")
+		if stage_type in ["eliminate", "survive"]:
+			errors.append_array(_validate_combat_stage(stage, stage_type))
+	return errors
+
+
+static func _validate_combat_stage(stage: Dictionary, stage_type: String) -> Array:
+	var errors: Array = []
+	if str(stage.get("encounter_id", "")) == "":
+		errors.append(stage_type + " stage missing encounter_id")
+	var spawn_points: Variant = stage.get("spawn_points")
+	if not (spawn_points is Array) or (spawn_points as Array).is_empty():
+		errors.append(stage_type + " stage missing spawn_points")
+	else:
+		for point in spawn_points:
+			if not (point is Array) or (point as Array).size() < 3:
+				errors.append(stage_type + " spawn point must be [x, y, z]")
+				break
+	var enemy_type := str(stage.get("enemy_type", ""))
+	if enemy_type == "":
+		errors.append(stage_type + " stage missing enemy_type")
+	elif not EnemyFighter.has_preset(enemy_type):
+		errors.append("unknown enemy_type: " + enemy_type)
+	if stage_type == "eliminate" and int(stage.get("count", 0)) <= 0:
+		errors.append("eliminate stage needs a positive count")
+	if stage_type == "survive" and float(stage.get("duration", 0.0)) <= 0.0:
+		errors.append("survive stage needs a positive duration")
 	return errors
 
 
@@ -88,6 +132,7 @@ func start_or_resume() -> void:
 	# All missions complete.
 	active_mission_id = ""
 	objective_changed.emit("", "")
+	objective_progress.emit("")
 
 
 func notify_interact(target_id: String) -> void:
@@ -125,19 +170,58 @@ func notify_cutscene_finished(cutscene_id: String) -> void:
 		_advance_stage()
 
 
-func _process(_delta: float) -> void:
+## An enemy of `encounter_id` went down (CombatSystem relay).
+func notify_enemy_defeated(encounter_id: String) -> void:
 	var stage := _active_stage()
-	if stage.is_empty() or str(stage.get("type", "")) != "reach":
+	if stage.is_empty() or str(stage.get("type", "")) != "eliminate":
 		return
-	var player := get_tree().get_first_node_in_group("player")
-	if player == null:
+	if str(stage.get("encounter_id", "")) != encounter_id:
 		return
-	var marker_pos: Array = stage.get("marker_position", [])
-	if marker_pos.size() != 3:
-		return
-	var radius := float(stage.get("radius", 3.0))
-	if player.global_position.distance_to(Vector3(float(marker_pos[0]), 0.0, float(marker_pos[2]))) <= radius:
+	_encounter_defeated += 1
+	var total := maxi(int(stage.get("count", 1)), 1)
+	objective_progress.emit(tr("fight_enemies_progress") % [_encounter_defeated, total])
+	if _encounter_defeated >= total:
 		_advance_stage()
+
+
+## Re-run the current stage (used after the player is knocked out).
+func restart_active_stage() -> void:
+	if active_mission_id == "":
+		return
+	SaveSystem.set_active_mission(active_mission_id, active_stage_index)
+	_activate_stage()
+
+
+func get_active_stage() -> Dictionary:
+	return _active_stage()
+
+
+func _process(delta: float) -> void:
+	var stage := _active_stage()
+	if stage.is_empty():
+		return
+	var stage_type := str(stage.get("type", ""))
+	if stage_type == "reach":
+		var player := get_tree().get_first_node_in_group("player")
+		if player == null:
+			return
+		var marker_pos: Array = stage.get("marker_position", [])
+		if marker_pos.size() != 3:
+			return
+		var radius := float(stage.get("radius", 3.0))
+		if player.global_position.distance_to(Vector3(float(marker_pos[0]), 0.0, float(marker_pos[2]))) <= radius:
+			_advance_stage()
+	elif stage_type == "survive":
+		if CombatSystem.is_dead:
+			return
+		_survive_elapsed += delta
+		var duration := float(stage.get("duration", 20.0))
+		var remaining := int(ceil(maxf(duration - _survive_elapsed, 0.0)))
+		if remaining != _last_progress_second:
+			_last_progress_second = remaining
+			objective_progress.emit(tr("fight_survive_progress") % remaining)
+		if _survive_elapsed >= duration:
+			_advance_stage()
 
 
 func get_mission_title(mission_id: String) -> String:
@@ -163,6 +247,9 @@ func _start_mission(mission_id: String, stage_index: int) -> void:
 
 
 func _activate_stage() -> void:
+	_encounter_defeated = 0
+	_survive_elapsed = 0.0
+	_last_progress_second = -1
 	var stage := _active_stage()
 	if stage.is_empty():
 		return
@@ -171,6 +258,7 @@ func _activate_stage() -> void:
 		tr(str(missions[active_mission_id].get("title_key", ""))),
 		tr(str(stage.get("objective_key", "")))
 	)
+	objective_progress.emit("")
 
 
 func _advance_stage() -> void:
@@ -192,9 +280,13 @@ func _complete_mission() -> void:
 	var reward := str(mission.get("reward_document", ""))
 	if reward != "":
 		SaveSystem.collect_document(reward)
+	var reward_money := int(mission.get("reward_money", 0))
+	if reward_money > 0:
+		CombatSystem.add_money(reward_money)
 	mission_completed.emit(finished_id)
 	var next_id := str(mission.get("next_mission", ""))
 	if next_id != "" and missions.has(next_id) and not SaveSystem.is_mission_complete(next_id):
 		_start_mission(next_id, 0)
 	else:
 		objective_changed.emit("", "")
+		objective_progress.emit("")

@@ -7,6 +7,8 @@ extends CanvasLayer
 @onready var camera_area: Control = $CameraArea
 @onready var joystick: Control = $Joystick
 @onready var jump_button: Button = $JumpButton
+@onready var attack_button: Button = $AttackButton
+@onready var block_button: Button = $BlockButton
 @onready var interact_button: Button = $InteractButton
 @onready var sprint_button: Button = $SprintButton
 @onready var pause_button: Button = $PauseButton
@@ -17,13 +19,18 @@ func _ready() -> void:
 	add_to_group("touch_controls")
 	visible = InputManager.touch_mode
 	jump_button.text = tr("touch_jump")
+	attack_button.text = tr("touch_attack")
+	block_button.text = tr("touch_block")
 	sprint_button.text = tr("touch_run")
 	archive_button.text = tr("touch_archive")
-	for button: Button in [jump_button, interact_button, sprint_button, pause_button, archive_button]:
+	for button: Button in [jump_button, attack_button, block_button, interact_button, sprint_button, pause_button, archive_button]:
 		_round(button, 0.4)
+	_round(attack_button, 0.75, Color(0.55, 0.12, 0.08))
 	set_action("")
 	camera_area.gui_input.connect(_on_camera_area_input)
 	jump_button.pressed.connect(func() -> void: InputManager.jump_pressed = true)
+	attack_button.pressed.connect(func() -> void: InputManager.attack_pressed = true)
+	block_button.toggled.connect(func(pressed: bool) -> void: InputManager.block_held = pressed)
 	interact_button.pressed.connect(func() -> void: InputManager.interact_pressed = true)
 	sprint_button.toggled.connect(func(pressed: bool) -> void: InputManager.sprint_held = pressed)
 	pause_button.pressed.connect(func() -> void: UIManager.toggle_pause())
@@ -53,7 +60,7 @@ func _round(button: Button, alpha: float, color: Color = Color(0.05, 0.08, 0.07)
 func _second_finger(event: InputEventScreenTouch) -> void:
 	if not visible or not event.pressed or event.index == 0:
 		return
-	for button: Button in [jump_button, interact_button, sprint_button, pause_button, archive_button]:
+	for button: Button in [jump_button, attack_button, block_button, interact_button, sprint_button, pause_button, archive_button]:
 		if button.visible and button.get_global_rect().has_point(event.position):
 			if button.toggle_mode:
 				button.button_pressed = not button.button_pressed

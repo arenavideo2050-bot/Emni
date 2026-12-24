@@ -16,6 +16,7 @@ signal interact_prompt_changed(prompt: String)
 
 @onready var camera_rig: Node3D = $CameraRig
 @onready var model: Node3D = $Model
+@onready var combat: PlayerCombat = $Combat
 
 var _walk_time: float = 0.0
 var _walk_phase: float = 0.0
@@ -47,6 +48,13 @@ func apply_character(data: Dictionary) -> void:
 func _build_rig(shirt: Color) -> void:
 	_rig = CharacterRig.build(model, {"style": "pajama", "shirt": shirt,
 		"lower": Color(0.9, 0.88, 0.8)})
+	if combat != null:
+		combat.attach_rig(_rig)
+
+
+## Swing the player's melee attack (also used by the headless bot).
+func attack() -> bool:
+	return combat.attack() if combat != null else false
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -41,6 +41,8 @@ static func default_save_data() -> Dictionary:
 			"active_mission": null,
 			"active_stage": 0,
 			"current_character": "student_01",
+			"money": 0,
+			"kills": 0,
 		},
 		"stats": {
 			"play_time_seconds": 0,
@@ -211,6 +213,28 @@ func set_current_character(character_id: String) -> void:
 		data["progress"] = {}
 	data["progress"]["current_character"] = character_id
 	save_data()
+
+
+# --- Combat wallet / stats (Phase 7) -----------------------------------------
+
+func get_money() -> int:
+	return int(data.get("progress", {}).get("money", 0))
+
+
+func set_money(amount: int) -> void:
+	if not data.has("progress"):
+		data["progress"] = {}
+	data["progress"]["money"] = maxi(amount, 0)
+
+
+func get_kills() -> int:
+	return int(data.get("progress", {}).get("kills", 0))
+
+
+func add_kill() -> void:
+	if not data.has("progress"):
+		data["progress"] = {}
+	data["progress"]["kills"] = get_kills() + 1
 
 
 func add_play_time(seconds: float) -> void:

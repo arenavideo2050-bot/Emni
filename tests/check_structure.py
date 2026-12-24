@@ -43,6 +43,12 @@ REQUIRED_FILES = [
     "scripts/main/game.gd",
     "scripts/main/main_menu.gd",
     "scripts/ui/hud.gd",
+    "scripts/ui/radar.gd",
+    "scripts/combat/combat_system.gd",
+    "scripts/combat/enemy_fighter.gd",
+    "scripts/combat/combat_director.gd",
+    "scripts/player/player_combat.gd",
+    "scenes/combat/enemy_fighter.tscn",
     "scripts/ui/touch_controls.gd",
     "scripts/ui/virtual_joystick.gd",
     "scripts/utilities/character_rig.gd",
@@ -185,6 +191,25 @@ for rel in [
             failures.append(f"invalid JSON: {rel} ({e})")
             print(f"FAIL: invalid JSON: {rel} ({e})")
 
+# 2b. Combat mission stages carry the data CombatDirector needs.
+for mission_path in sorted((ROOT / "data/missions").glob("*.json")):
+    try:
+        mission = json.loads(mission_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        continue
+    for stage in mission.get("stages", []):
+        if stage.get("type") not in ("eliminate", "survive"):
+            continue
+        label = f"{mission_path.name} {stage.get('type')} stage"
+        check(bool(stage.get("encounter_id")), f"{label} has encounter_id")
+        check(bool(stage.get("enemy_type")), f"{label} has enemy_type")
+        points = stage.get("spawn_points")
+        check(isinstance(points, list) and len(points) > 0, f"{label} has spawn_points")
+        if stage.get("type") == "eliminate":
+            check(int(stage.get("count", 0)) > 0, f"{label} has a positive count")
+        else:
+            check(float(stage.get("duration", 0.0)) > 0.0, f"{label} has a positive duration")
+
 # 3. Localization keys match between languages
 def csv_keys(path):
     with path.open(encoding="utf-8", newline="") as f:
@@ -209,6 +234,7 @@ for rel in [
     "scripts/missions/mission_system.gd",
     "scripts/player/character_system.gd",
     "scripts/systems/historical_archive.gd",
+    "scripts/combat/combat_system.gd",
     "default_bus_layout.tres",
     "icon.svg",
 ]:

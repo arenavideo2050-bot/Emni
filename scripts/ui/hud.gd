@@ -21,6 +21,16 @@ var _toast_timer: float = 0.0
 var _guide: Label
 var _hint: Label
 
+# Phase 7 combat readouts (built in code so the .tscn stays small).
+var _health_bar: ProgressBar
+var _armor_bar: ProgressBar
+var _money_label: Label
+var _progress_label: Label
+var _encounter_label: Label
+var _death_label: Label
+var _damage_rect: ColorRect
+var _radar: GameRadar
+
 
 func _ready() -> void:
 	add_to_group("hud")
@@ -34,6 +44,7 @@ func _ready() -> void:
 	$Control/Crosshair.visible = false
 	# Subtitles must draw above the cinematic bars.
 	$Control.move_child(subtitle_label, -1)
+	_build_combat_ui()
 	_style_text()
 	_guide = _make_label(20, Color(1.0, 0.86, 0.35))
 	_hint = _make_label(16, Color.WHITE)
@@ -63,6 +74,16 @@ func _layout() -> void:
 	subtitle_label.offset_left = 24.0
 	subtitle_label.offset_right = -24.0
 	subtitle_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	if _health_bar != null:
+		var bottom := -150.0 if portrait else -78.0
+		_health_bar.offset_left = 16.0
+		_health_bar.offset_right = 276.0
+		_health_bar.offset_top = bottom
+		_health_bar.offset_bottom = bottom + 16.0
+		_armor_bar.offset_left = 16.0
+		_armor_bar.offset_right = 276.0
+		_armor_bar.offset_top = bottom + 20.0
+		_armor_bar.offset_bottom = bottom + 31.0
 
 
 ## Outlines keep text readable over bright sky and walls.
@@ -110,6 +131,8 @@ func point_to(marker: Node3D, player: Node3D, enabled: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	if _damage_rect != null and _damage_rect.color.a > 0.0:
+		_damage_rect.color.a = maxf(_damage_rect.color.a - delta * 1.1, 0.0)
 	_hint.visible = not InputManager.touch_mode and OS.has_feature("web") \
 		and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not UIManager.needs_cursor() \
 		and not CutscenePlayer.is_playing
@@ -179,3 +202,124 @@ func show_info(title: String, body: String) -> void:
 func hide_info() -> void:
 	info_panel.visible = false
 	UIManager.set_cursor_needed("info", false)
+
+
+# --- Phase 7: combat HUD -----------------------------------------------------
+
+func _build_combat_ui() -> void:
+	_health_bar = _make_bar(Color(0.78, 0.16, 0.13), 16.0)
+	_armor_bar = _make_bar(Color(0.25, 0.55, 0.85), 10.0)
+	_armor_bar.visible = false
+	_money_label = _make_label(20, Color(1.0, 0.9, 0.55))
+	_money_label.text = ""
+	_money_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_money_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_money_label.offset_left = 18.0
+	_money_label.offset_top = 46.0
+	_money_label.offset_right = 320.0
+	_money_label.offset_bottom = 74.0
+	_progress_label = _make_label(17, Color(1.0, 0.78, 0.4))
+	_progress_label.text = ""
+	_progress_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_progress_label.offset_left = -260.0
+	_progress_label.offset_right = 260.0
+	_progress_label.offset_top = -156.0
+	_progress_label.offset_bottom = -130.0
+	_encounter_label = _make_label(16, Color(1.0, 0.55, 0.45))
+	_encounter_label.text = ""
+	_encounter_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_encounter_label.offset_left = -240.0
+	_encounter_label.offset_right = 240.0
+	_encounter_label.offset_top = 92.0
+	_encounter_label.offset_bottom = 116.0
+	_death_label = _make_label(44, Color(0.95, 0.3, 0.25))
+	_death_label.text = tr("hud_player_down")
+	_death_label.visible = false
+	_death_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_death_label.offset_left = -420.0
+	_death_label.offset_right = 420.0
+	_death_label.offset_top = -40.0
+	_death_label.offset_bottom = 40.0
+	_damage_rect = ColorRect.new()
+	_damage_rect.color = Color(0.7, 0.05, 0.05, 0.0)
+	_damage_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_damage_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	$Control.add_child(_damage_rect)
+	# Behind the text, above the 3D world.
+	$Control.move_child(_damage_rect, 0)
+	_radar = GameRadar.new()
+	add_child(_radar)
+
+
+func _make_bar(color: Color, height: float) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.max_value = 100.0
+	bar.value = 100.0
+	bar.custom_minimum_size = Vector2(260.0, height)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var background := StyleBoxFlat.new()
+	background.bg_color = Color(0.0, 0.0, 0.0, 0.55)
+	background.set_corner_radius_all(5)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = color
+	fill.set_corner_radius_all(5)
+	bar.add_theme_stylebox_override("background", background)
+	bar.add_theme_stylebox_override("fill", fill)
+	$Control.add_child(bar)
+	return bar
+
+
+func set_health(value: float, max_value: float) -> void:
+	if _health_bar == null:
+		return
+	_health_bar.max_value = maxf(max_value, 1.0)
+	_health_bar.value = clampf(value, 0.0, max_value)
+
+
+func set_armor(value: float, max_value: float) -> void:
+	if _armor_bar == null:
+		return
+	_armor_bar.max_value = maxf(max_value, 1.0)
+	_armor_bar.value = clampf(value, 0.0, max_value)
+	_armor_bar.visible = value > 0.5
+
+
+func set_money(amount: int) -> void:
+	if _money_label != null:
+		_money_label.text = "৳ %d" % amount
+
+
+func set_objective_progress(text: String) -> void:
+	if _progress_label == null:
+		return
+	_progress_label.text = text
+	_progress_label.visible = text != ""
+
+
+func set_encounter(alive: int, total: int) -> void:
+	if _encounter_label == null:
+		return
+	if alive <= 0:
+		_encounter_label.text = ""
+		return
+	if total > 0:
+		_encounter_label.text = tr("hud_enemies") % [alive, total]
+	else:
+		_encounter_label.text = tr("hud_enemies_alive") % alive
+
+
+func flash_damage() -> void:
+	if _damage_rect != null:
+		_damage_rect.color.a = 0.32
+
+
+func show_death(text: String) -> void:
+	if _death_label != null:
+		_death_label.text = text
+		_death_label.visible = true
+
+
+func hide_death() -> void:
+	if _death_label != null:
+		_death_label.visible = false

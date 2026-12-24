@@ -16,6 +16,14 @@ graphics and original synthesized music. CI (`.github/workflows/tests.yml`, Godo
 every script loads, runs the unit tests, has a bot finish all 10
 missions, and checks the exported pack, and plays the Web build in Chromium (PC and phone).
 
+**Phase 7 — action update (GTA-style loop).** Health, armour and taka;
+three-hit melee combos, blocking, armed enemies with chase/fire AI;
+missions that are cleared by fighting (`eliminate`) or by holding out
+(`survive`); a round radar; knock-outs that respawn you at the chapter
+spawn and restart the encounter. Enemies are fictional armed
+combatants of each era — civilians are never targets and there is no
+gore. See `documentation/PHASE_7_PLAN.md`.
+
 **Not yet verified:** real Windows and Android devices, touch controls
 by hand, performance, and an independent check of the historical text.
 **Not yet made:** Blender models, chapters after 1971.
@@ -25,6 +33,7 @@ by hand, performance, and an independent check of the historical text.
 1. Install Godot 4.3+ (<https://godotengine.org/>).
 2. Open this folder as a project and press **Run**.
 3. **New Game** → WASD to walk, mouse to look, **E** to interact,
+   **Left click / F** to attack, **Right click / Q** to block,
    **Shift** to sprint, **Space** to jump, **Esc** to pause.
 
 ## Controls
@@ -34,6 +43,8 @@ by hand, performance, and an independent check of the historical text.
 | WASD — move | Virtual joystick |
 | Mouse — camera | Drag right half — camera |
 | E — interact | LOOK button |
+| Left click / F — attack | HIT button |
+| Right click / Q — block | BLOCK toggle |
 | Shift — sprint | RUN toggle |
 | Space — jump | JUMP button |
 | Esc / P — pause | II button |

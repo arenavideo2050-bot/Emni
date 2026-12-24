@@ -1,0 +1,147 @@
+class_name PlayerCombat
+extends Node3D
+## PlayerCombat — the player's melee fighting, as a child node of Player.
+##
+## Left click / F swings a three-hit combo (16 → 19 → 28 damage).
+## Right click / Q raises a guard that cuts incoming damage to 30%.
+## Damage taken goes through CombatSystem, so dying, the HUD bar and
+## respawning all live in one place. Enemies are found in the "enemy"
+## group with a short range + facing check — no physics query needed.
+
+const ATTACK_RANGE := 2.35
+const ATTACK_ARC_DOT := 0.25  ## ~75 degrees either side of the facing
+const ATTACK_COOLDOWN := 0.42
+const COMBO_WINDOW := 1.1
+const COMBO_DAMAGE := [16.0, 19.0, 28.0]
+const BLOCK_MULTIPLIER := 0.3
+const LUNGE_SPEED := 1.6
+
+var _player = null
+var _arms: Array = []
+var _cooldown: float = 0.0
+var _combo: int = 0
+var _combo_window: float = 0.0
+var _swing: float = 0.0
+var _blocking: bool = false
+var _was_blocking: bool = false
+
+
+func _ready() -> void:
+	_player = get_parent()
+	add_to_group("player_combat")
+
+
+## PlayerController rebuilds the model when the character changes, so
+## it hands the fresh arm pivots over for the punch animation.
+func attach_rig(rig: Dictionary) -> void:
+	_arms = rig.get("arms", [])
+
+
+func _process(delta: float) -> void:
+	_cooldown = maxf(_cooldown - delta, 0.0)
+	_combo_window = maxf(_combo_window - delta, 0.0)
+	if _combo_window <= 0.0:
+		_combo = 0
+	_swing = maxf(_swing - delta * 3.4, 0.0)
+	_blocking = _is_block_held() and can_act()
+	_animate_arms()
+	if _is_attack_pressed() and can_act():
+		attack()
+
+
+func can_act() -> bool:
+	if _player == null:
+		return false
+	return not _player.input_locked and not DialogueSystem.is_active \
+		and not CutscenePlayer.is_playing and not CombatSystem.is_dead \
+		and not UIManager.is_paused
+
+
+func is_blocking() -> bool:
+	return _blocking
+
+
+## Swing once. Returns false while on cooldown / locked out.
+func attack() -> bool:
+	if not can_act() or _cooldown > 0.0:
+		return false
+	_combo = mini(_combo + 1, COMBO_DAMAGE.size())
+	var damage: float = COMBO_DAMAGE[_combo - 1]
+	_cooldown = ATTACK_COOLDOWN
+	_combo_window = COMBO_WINDOW
+	_swing = 1.0
+	var forward := _forward()
+	_player.velocity += forward * LUNGE_SPEED
+	AudioManager.play_whoosh()
+	if _strike(damage, forward) > 0:
+		AudioManager.play_impact(1.0)
+	return true
+
+
+func _strike(damage: float, forward: Vector3) -> int:
+	var hits := 0
+	for node in get_tree().get_nodes_in_group("enemy"):
+		var enemy := node as EnemyFighter
+		if enemy == null or enemy.is_dead or not is_instance_valid(enemy):
+			continue
+		var offset: Vector3 = enemy.global_position - _player.global_position
+		offset.y = 0.0
+		if offset.length() > ATTACK_RANGE:
+			continue
+		if offset.length() > 0.05 and forward.dot(offset.normalized()) < ATTACK_ARC_DOT:
+			continue
+		enemy.take_damage(damage, forward)
+		hits += 1
+	return hits
+
+
+## CombatSystem asks this before applying damage: a raised guard facing
+## the attacker makes the hit cost 30%.
+func damage_multiplier(attacker_position: Vector3) -> float:
+	if not _blocking:
+		return 1.0
+	var to: Vector3 = attacker_position - _player.global_position
+	to.y = 0.0
+	if to.length() < 0.05:
+		return BLOCK_MULTIPLIER
+	return BLOCK_MULTIPLIER if _forward().dot(to.normalized()) > 0.15 else 1.0
+
+
+func _forward() -> Vector3:
+	var yaw := _player.rotation.y
+	var model := _player.get_node_or_null("Model")
+	if model is Node3D:
+		yaw = (model as Node3D).rotation.y
+	return Vector3(sin(yaw), 0.0, cos(yaw))
+
+
+## Punch with the right arm, guard with both. Walking animation is left
+## untouched unless a swing or a guard is actually happening.
+func _animate_arms() -> void:
+	if _arms.size() < 2:
+		return
+	var left := _arms[0] as Node3D
+	var right := _arms[1] as Node3D
+	if left == null or right == null:
+		return
+	if _swing > 0.01:
+		var s: float = sin(_swing * PI)
+		right.rotation.x = -1.9 * s
+		left.rotation.x = -0.6 * s
+	elif _blocking:
+		right.rotation.x = -1.25
+		left.rotation.x = -1.25
+		left.rotation.z = 0.55
+		right.rotation.z = -0.55
+	elif _was_blocking:
+		left.rotation.z = -0.09
+		right.rotation.z = 0.09
+	_was_blocking = _blocking
+
+
+func _is_attack_pressed() -> bool:
+	return Input.is_action_just_pressed("attack") or InputManager.consume_attack()
+
+
+func _is_block_held() -> bool:
+	return Input.is_action_pressed("block") or InputManager.block_held

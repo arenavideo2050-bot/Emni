@@ -8,6 +8,10 @@ extends Node3D
 var _time: float = 0.0
 
 
+func _ready() -> void:
+	add_to_group("mission_marker")
+
+
 func _process(delta: float) -> void:
 	_time += delta
 	if is_instance_valid(label):

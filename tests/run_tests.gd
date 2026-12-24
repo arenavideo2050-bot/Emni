@@ -19,6 +19,9 @@ func _ready() -> void:
 	_test_character_json()
 	_test_document_json()
 	_test_cutscene_json()
+	_test_combat_damage()
+	_test_enemy_presets()
+	_test_combat_missions()
 	_test_voice_files()
 	_test_localization_files()
 
@@ -155,6 +158,87 @@ func _test_cutscene_json() -> void:
 				_check((parsed.get("shots") as Array).size() >= 3, "%s has at least 3 shots" % path)
 
 
+func _test_combat_damage() -> void:
+	var combat_script: GDScript = load("res://scripts/combat/combat_system.gd")
+	_check(combat_script != null, "combat_system.gd loads")
+	if combat_script == null:
+		return
+	var bare: Dictionary = combat_script.resolve_damage(100.0, 0.0, 30.0)
+	_check(is_equal_approx(float(bare["health"]), 70.0), "30 damage on 100 health leaves 70")
+	_check(is_equal_approx(float(bare["armor"]), 0.0), "no armour absorbs nothing")
+	# Armour eats 60% of a hit until it is used up.
+	var plated: Dictionary = combat_script.resolve_damage(100.0, 50.0, 40.0)
+	_check(is_equal_approx(float(plated["armor"]), 26.0), "armour absorbs 24 of a 40 damage hit")
+	_check(is_equal_approx(float(plated["health"]), 76.0), "the remaining 16 reaches health")
+	var lethal: Dictionary = combat_script.resolve_damage(10.0, 0.0, 99.0)
+	_check(is_equal_approx(float(lethal["health"]), 0.0), "health never drops below zero")
+	var negative: Dictionary = combat_script.resolve_damage(100.0, 20.0, -5.0)
+	_check(is_equal_approx(float(negative["health"]), 100.0), "negative damage is ignored")
+
+
+func _test_enemy_presets() -> void:
+	var enemy_script: GDScript = load("res://scripts/combat/enemy_fighter.gd")
+	_check(enemy_script != null, "enemy_fighter.gd loads")
+	if enemy_script == null:
+		return
+	for kind in ["mastan", "razakar", "soldier", "commander"]:
+		var preset: Dictionary = enemy_script.get_preset(kind)
+		_check(not preset.is_empty(), "enemy preset %s exists" % kind)
+		_check(float(preset.get("health", 0.0)) > 0.0, "%s preset has health" % kind)
+		_check(float(preset.get("damage", 0.0)) > 0.0, "%s preset has damage" % kind)
+		_check(str(preset.get("weapon", "")) in ["fists", "rifle"], "%s preset has a weapon" % kind)
+		_check(str(preset.get("name_key", "")) != "", "%s preset has a name key" % kind)
+	_check(enemy_script.get_preset("dragon").is_empty(), "unknown enemy type returns no preset")
+
+
+func _test_combat_missions() -> void:
+	var mission_script: GDScript = load("res://scripts/missions/mission_system.gd")
+	if mission_script == null:
+		_check(false, "mission_system.gd loads for combat stage tests")
+		return
+	var eliminate := {
+		"mission_id": "test", "title_key": "test",
+		"stages": [{
+			"objective_key": "test_obj", "type": "eliminate", "encounter_id": "test_enc",
+			"enemy_type": "mastan", "count": 2, "spawn_points": [[0.0, 0.0, 0.0]],
+		}],
+	}
+	_check(mission_script.validate_mission_data(eliminate).is_empty(), "a complete eliminate stage validates")
+	var no_count := eliminate.duplicate(true)
+	no_count["stages"][0]["count"] = 0
+	_check(not mission_script.validate_mission_data(no_count).is_empty(), "eliminate stage without a count is rejected")
+	var bad_enemy := eliminate.duplicate(true)
+	bad_enemy["stages"][0]["enemy_type"] = "dragon"
+	_check(not mission_script.validate_mission_data(bad_enemy).is_empty(), "unknown enemy type is rejected")
+	var no_spawns := eliminate.duplicate(true)
+	no_spawns["stages"][0]["spawn_points"] = []
+	_check(not mission_script.validate_mission_data(no_spawns).is_empty(), "eliminate stage without spawn points is rejected")
+	var survive := eliminate.duplicate(true)
+	survive["stages"] = [{
+		"objective_key": "test_obj", "type": "survive", "encounter_id": "test_enc",
+		"enemy_type": "razakar", "duration": 8.0, "spawn_points": [[0.0, 0.0, 0.0]],
+	}]
+	_check(mission_script.validate_mission_data(survive).is_empty(), "a complete survive stage validates")
+	survive["stages"][0]["duration"] = 0.0
+	_check(not mission_script.validate_mission_data(survive).is_empty(), "survive stage without a duration is rejected")
+	_check(_mission_has_stage("mission_03", "eliminate"), "1952 mission 03 ends with a fight")
+	_check(_mission_has_stage("mission_1971_03", "eliminate"), "1971 mission 03 clears a patrol")
+	_check(_mission_has_stage("mission_1971_05", "survive"), "1971 mission 05 holds the gate")
+
+
+func _mission_has_stage(mission_id: String, stage_type: String) -> bool:
+	var path := "res://data/missions/%s.json" % mission_id
+	if not FileAccess.file_exists(path):
+		return false
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return false
+	for stage in parsed.get("stages", []):
+		if str(stage.get("type", "")) == stage_type:
+			return true
+	return false
+
+
 func _test_voice_files() -> void:
 	# Bengali voice acting (Phases 5-6): every NPC line is recorded.
 	for name in ["abdul_line_1", "abdul_line_2", "abdul_line_3a", "abdul_line_3b",
@@ -177,5 +261,7 @@ func _test_localization_files() -> void:
 					"dlg_abdul_1", "dlg_abdul_choice_1", "dlg_begum_4", "doc_notice_1952_title",
 					"doc_21_february_1952_body", "memorial_1952_title", "archive_title",
 					"dialogue_ui_next", "hud_prompt_talk", "mission_complete",
-					"cut_1952_1", "cut_1952_4", "dlg_kaloo_1", "dlg_fatema_1"]:
+					"cut_1952_1", "cut_1952_4", "dlg_kaloo_1", "dlg_fatema_1",
+					"fight_enemies_progress", "hud_health", "touch_attack", "enemy_razakar",
+					"mission_03_obj_2", "mission_1971_05_obj_1"]:
 				_check(text.contains(key), "%s contains %s key" % [path, key])

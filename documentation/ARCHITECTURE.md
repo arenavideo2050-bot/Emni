@@ -18,8 +18,9 @@ Engine: **Godot 4.x** (free, MIT, no royalties) · Language: **GDScript**.
 | `AudioManager` | Pooled SFX player, Master/Music/SFX bus volumes |
 | `ChapterManager` | Data-driven chapter loading from `data/chapters/*.json` |
 | `UIManager` | Pause state, mouse capture, pause-overlay registration |
+| `CombatSystem` | Player health/armour/taka, kills, damage, death and respawn (Phase 7) |
 | `DialogueSystem` | Data-driven dialogues with choices and effects |
-| `MissionSystem` | Staged missions: `interact` / `talk` / `reach` / `cutscene` |
+| `MissionSystem` | Staged missions: `interact` / `talk` / `reach` / `cutscene` / `eliminate` / `survive` |
 | `CharacterSystem` | Playable characters, switching and persistence |
 | `HistoricalArchive` | Collected documents + researched event records |
 | `CutscenePlayer` | Data-driven cinematic camera playback |
@@ -34,7 +35,30 @@ Gameplay systems (non-autoload):
 | `Interactable` / `NoticeBoard` / `MemorialSpot` | Base interactable + historical props |
 | `NPC` | Named wandering NPCs with dialogues |
 | `MissionMarker` | Floating gold objective marker |
+| `PlayerCombat` | Three-hit melee combo, guard, punch animation (child of Player) |
+| `EnemyFighter` | Armed hostile: chase / wind-up / strike / stagger / death |
+| `CombatDirector` | Spawns encounter enemies from mission data, counts survivors, cleans up |
+| `GameRadar` | Circular minimap (player facing, enemies, NPCs, objective) |
 | `HUD` / `DialogueUI` / `ArchiveUI` / `TouchControls` / `PauseMenu` | In-game UI |
+
+## 1b. Combat and mission completion (Phase 7)
+
+Fighting is data-driven like everything else. A mission stage of type
+`eliminate` lists `encounter_id`, `enemy_type`, `count` and
+`spawn_points`; `survive` adds a `duration` and keeps sending waves.
+`MissionSystem` stays node-free: `CombatSystem.enemy_defeated` is the
+only link, `CombatDirector` owns the nodes.
+
+```
+player attack -> EnemyFighter.take_damage -> die()
+            -> CombatSystem.register_enemy_defeated(encounter_id, reward)
+            -> MissionSystem.notify_enemy_defeated() -> stage advances
+```
+
+Balance lives in `EnemyFighter.get_preset()` (mastan / razakar /
+soldier / commander) and in `PlayerCombat` (16 / 19 / 28 combo damage,
+0.3 blocking multiplier). The headless playthrough bot fights the same
+encounters through `PlayerController.attack()`.
 
 ## 2. Chapter system
 

@@ -13,8 +13,11 @@ const SAVE_INTERVAL: float = 15.0
 @onready var sun: DirectionalLight3D = $Sun
 @onready var world_environment: WorldEnvironment = $WorldEnvironment
 @onready var dust_motes: CPUParticles3D = $DustMotes
+@onready var combat_director: CombatDirector = $CombatDirector
 
 var _save_timer: float = 0.0
+var _respawning: bool = false
+var _combat_hint_shown: bool = false
 
 
 func _ready() -> void:
@@ -37,6 +40,7 @@ func _ready() -> void:
 	MissionSystem.objective_changed.connect(hud.set_mission)
 	MissionSystem.stage_changed.connect(_on_stage_changed)
 	MissionSystem.mission_completed.connect(_on_mission_completed)
+	_connect_combat()
 	MissionSystem.start_or_resume()
 
 	CharacterSystem.character_changed.connect(hud.set_character_name)
@@ -102,6 +106,56 @@ func _apply_quality() -> void:
 			dust_motes.amount = 80
 
 
+## Phase 7: the HUD mirrors CombatSystem, and the director reports
+## how many fighters of the current encounter are still standing.
+func _connect_combat() -> void:
+	if not CombatSystem.health_changed.is_connected(hud.set_health):
+		CombatSystem.health_changed.connect(hud.set_health)
+	if not CombatSystem.armor_changed.is_connected(hud.set_armor):
+		CombatSystem.armor_changed.connect(hud.set_armor)
+	if not CombatSystem.money_changed.is_connected(hud.set_money):
+		CombatSystem.money_changed.connect(hud.set_money)
+	if not CombatSystem.player_damaged.is_connected(_on_player_damaged):
+		CombatSystem.player_damaged.connect(_on_player_damaged)
+	if not CombatSystem.player_died.is_connected(_on_player_died):
+		CombatSystem.player_died.connect(_on_player_died)
+	if not MissionSystem.objective_progress.is_connected(hud.set_objective_progress):
+		MissionSystem.objective_progress.connect(hud.set_objective_progress)
+	if not combat_director.encounter_changed.is_connected(hud.set_encounter):
+		combat_director.encounter_changed.connect(hud.set_encounter)
+	CombatSystem.sync_from_save()
+	hud.set_health(CombatSystem.health, CombatSystem.get_max_health())
+	hud.set_armor(CombatSystem.armor, CombatSystem.get_max_armor())
+	hud.set_money(CombatSystem.money)
+
+
+func _on_player_damaged(_amount: float) -> void:
+	hud.flash_damage()
+
+
+## Knocked out: black out, wake up at the chapter spawn point and let
+## the current mission stage start over (CombatDirector respawns it).
+func _on_player_died() -> void:
+	if _respawning:
+		return
+	_respawning = true
+	player.set_input_locked(true)
+	hud.show_death(tr("hud_player_down"))
+	await get_tree().create_timer(1.2).timeout
+	hud.set_fade(1.0)
+	await get_tree().create_timer(0.5).timeout
+	player.global_position = ChapterManager.get_spawn_position()
+	player.velocity = Vector3.ZERO
+	CombatSystem.respawn()
+	MissionSystem.restart_active_stage()
+	hud.hide_death()
+	hud.show_toast(tr("hud_respawn"))
+	await get_tree().create_timer(0.3).timeout
+	hud.set_fade(0.0)
+	player.set_input_locked(false)
+	_respawning = false
+
+
 func _process(delta: float) -> void:
 	hud.point_to(marker, player, marker.visible and not CutscenePlayer.is_playing \
 		and not DialogueSystem.is_active)
@@ -116,6 +170,10 @@ func _on_stage_changed(stage: Dictionary) -> void:
 	if pos.size() == 3:
 		marker.position = Vector3(float(pos[0]), 0.0, float(pos[2]))
 		marker.visible = true
+	var stage_type := str(stage.get("type", ""))
+	if (stage_type == "eliminate" or stage_type == "survive") and not _combat_hint_shown:
+		_combat_hint_shown = true
+		hud.show_toast(tr("hud_attack_hint"))
 
 
 func _on_mission_completed(mission_id: String) -> void:

@@ -4,6 +4,20 @@
 	"title_key": "mission_1971_05_title",
 	"stages": [
 		{
+			"objective_key": "mission_1971_05_obj_1",
+			"type": "survive",
+			"encounter_id": "1971_last_stand",
+			"enemy_type": "razakar",
+			"duration": 12.0,
+			"count": 3,
+			"marker_position": [0.0, 0.0, -12.0],
+			"spawn_points": [
+				[-4.0, 0.0, -9.0],
+				[4.0, 0.0, -9.0],
+				[0.0, 0.0, -15.0]
+			]
+		},
+		{
 			"objective_key": "mission_1971_05_obj",
 			"type": "cutscene",
 			"target": "camp_gate",
@@ -11,6 +25,7 @@
 			"marker_position": [0.0, 0.0, -12.0]
 		}
 	],
+	"reward_money": 400,
 	"reward_document": "document_1971_victory",
 	"next_mission": null
 }

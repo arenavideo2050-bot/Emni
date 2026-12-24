@@ -19,6 +19,9 @@ var _footstep_stream: AudioStreamWAV
 var _ambience_started := false
 var _music_player: AudioStreamPlayer
 var _music_path := ""
+var _impact_stream: AudioStreamWAV
+var _whoosh_stream: AudioStreamWAV
+var _shot_stream: AudioStreamWAV
 
 
 func _ready() -> void:
@@ -55,6 +58,8 @@ func play_sfx(path: String, bus: String = "SFX") -> void:
 	_next = (_next + 1) % MAX_PLAYERS
 	player.stream = stream
 	player.bus = bus
+	player.volume_db = 0.0
+	player.pitch_scale = 1.0
 	player.play()
 
 
@@ -83,6 +88,86 @@ func play_music(path: String) -> void:
 	_music_path = path
 	_music_player.stream = stream
 	_music_player.play()
+
+
+# --- Phase 7 combat sounds (synthesized, no external assets) -----------------
+
+## Punch landing. `strength` 0..1 nudges the volume.
+func play_impact(strength: float = 1.0) -> void:
+	if _impact_stream == null:
+		_impact_stream = _make_thump_stream()
+	_play_stream(_impact_stream, lerpf(-12.0, 0.0, clampf(strength, 0.0, 1.0)), randf_range(0.88, 1.12))
+
+
+## Air swipe when a punch starts.
+func play_whoosh() -> void:
+	if _whoosh_stream == null:
+		_whoosh_stream = _make_whoosh_stream()
+	_play_stream(_whoosh_stream, -14.0, randf_range(0.85, 1.15))
+
+
+## Rifle crack for enemy fire.
+func play_shot() -> void:
+	if _shot_stream == null:
+		_shot_stream = _make_shot_stream()
+	_play_stream(_shot_stream, -8.0, randf_range(0.92, 1.06))
+
+
+func _play_stream(stream: AudioStream, volume_db: float, pitch: float = 1.0) -> void:
+	var player := _players[_next]
+	_next = (_next + 1) % MAX_PLAYERS
+	player.stream = stream
+	player.bus = "SFX"
+	player.volume_db = volume_db
+	player.pitch_scale = pitch
+	player.play()
+
+
+func _make_wav(data: PackedByteArray) -> AudioStreamWAV:
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_8_BITS
+	stream.mix_rate = SAMPLE_RATE
+	stream.data = data
+	return stream
+
+
+func _make_thump_stream() -> AudioStreamWAV:
+	# Short falling sine + noise: a fist on cloth and bone.
+	var frames := int(SAMPLE_RATE * 0.18)
+	var data := PackedByteArray()
+	data.resize(frames)
+	for i in frames:
+		var t := float(i) / SAMPLE_RATE
+		var env := exp(-t / 0.045)
+		var tone := sin(TAU * (95.0 - 280.0 * t) * t)
+		var value := (tone * 0.7 + randf_range(-1.0, 1.0) * 0.3) * env
+		data[i] = int(clampf(128.0 + value * 110.0, 0.0, 255.0))
+	return _make_wav(data)
+
+
+func _make_whoosh_stream() -> AudioStreamWAV:
+	var frames := int(SAMPLE_RATE * 0.16)
+	var data := PackedByteArray()
+	data.resize(frames)
+	var smoothed := 0.0
+	for i in frames:
+		var t := float(i) / SAMPLE_RATE
+		var env := sin(PI * clampf(t / 0.16, 0.0, 1.0))
+		smoothed = smoothed * 0.82 + randf_range(-1.0, 1.0) * 0.18
+		data[i] = int(clampf(128.0 + smoothed * env * 95.0, 0.0, 255.0))
+	return _make_wav(data)
+
+
+func _make_shot_stream() -> AudioStreamWAV:
+	var frames := int(SAMPLE_RATE * 0.24)
+	var data := PackedByteArray()
+	data.resize(frames)
+	for i in frames:
+		var t := float(i) / SAMPLE_RATE
+		var env := exp(-t / 0.03)
+		var value := randf_range(-1.0, 1.0) * env + sin(TAU * 120.0 * t) * env * 0.35
+		data[i] = int(clampf(128.0 + value * 120.0, 0.0, 255.0))
+	return _make_wav(data)
 
 
 func play_footstep() -> void:

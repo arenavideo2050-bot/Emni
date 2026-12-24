@@ -88,6 +88,12 @@ func _do_stage(game: Node, stage: Dictionary) -> void:
 	var marker: Array = stage.get("marker_position", [0.0, 0.0, 0.0])
 	var target := Vector3(marker[0], 0.5, marker[2])
 	var type := str(stage.get("type", ""))
+	if type == "eliminate":
+		await _fight(game)
+		return
+	if type == "survive":
+		await _hold_out(float(stage.get("duration", 10.0)))
+		return
 	if type == "reach":
 		# Approach from the front (+Z) so walls do not push the bot away.
 		game.player.global_position = target + Vector3(0, 0, float(stage.get("radius", 3.0)) - 0.2)
@@ -122,6 +128,59 @@ func _do_stage(game: Node, stage: Dictionary) -> void:
 		await get_tree().create_timer(0.5).timeout
 		waited += 0.5
 	await _frames(5)
+
+
+## Phase 7: walk up to every hostile and punch until the stage is cleared.
+## Heals between swings so a bad exchange cannot end the run — this bot
+## tests mission logic, not player skill.
+func _fight(game: Node) -> void:
+	var waited := 0.0
+	var empty_checks := 0
+	while waited < 30.0:
+		if CombatSystem.is_dead:
+			await get_tree().create_timer(2.5).timeout
+			waited += 2.5
+			continue
+		var enemies := _alive_enemies()
+		if enemies.is_empty():
+			empty_checks += 1
+			if empty_checks > 10:
+				return
+			await _frames(2)
+			waited += 0.05
+			continue
+		empty_checks = 0
+		var target: Node3D = enemies[0] as Node3D
+		game.player.global_position = target.global_position + Vector3(1.4, 0.0, 0.0)
+		var dir: Vector3 = target.global_position - game.player.global_position
+		game.player.get_node("Model").rotation.y = atan2(dir.x, dir.z)
+		CombatSystem.heal_player(999.0)
+		game.player.attack()
+		await _frames(4)
+		waited += 0.07
+	_check(_alive_enemies().is_empty(), "every enemy of the encounter is down")
+
+
+## Phase 7: stand still and survive the wave until the timer ends.
+func _hold_out(duration: float) -> void:
+	var waited := 0.0
+	while waited < duration + 6.0:
+		var stage := MissionSystem.get_active_stage()
+		if stage.is_empty() or str(stage.get("type", "")) != "survive":
+			return
+		CombatSystem.heal_player(999.0)
+		await get_tree().create_timer(0.5).timeout
+		waited += 0.5
+	_check(waited < duration + 6.0, "the survive stage finished in time")
+
+
+func _alive_enemies() -> Array:
+	var list: Array = []
+	for node in get_tree().get_nodes_in_group("enemy"):
+		var enemy := node as EnemyFighter
+		if enemy != null and not enemy.is_dead:
+			list.append(enemy)
+	return list
 
 
 func _npc_for_effect(effect: String) -> NPC:

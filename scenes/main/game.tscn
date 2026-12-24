@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/main/game.gd" id="1_game"]
 [ext_resource type="Script" path="res://scripts/systems/world_builder.gd" id="2_world"]
@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/systems/mission_marker.tscn" id="7_marker"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_ui.tscn" id="8_dialogue"]
 [ext_resource type="PackedScene" path="res://scenes/ui/archive_ui.tscn" id="9_archive"]
+[ext_resource type="Script" path="res://scripts/combat/combat_director.gd" id="10_combat"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.28, 0.5, 0.82, 1)
@@ -77,6 +78,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 8)
 
 [node name="MissionMarker" parent="." instance=ExtResource("7_marker")]
 visible = false
+
+[node name="CombatDirector" type="Node3D" parent="."]
+script = ExtResource("10_combat")
 
 [node name="DialogueUI" parent="." instance=ExtResource("8_dialogue")]
 
