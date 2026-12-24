@@ -76,6 +76,14 @@ the toasts explain the rule (`hud_chase_hint`, `hud_wanted_cleared`).
 - CI renders a `chase` screenshot next to `menu`, `game`, `drive` and
   `combat`.
 
+## What it looks like
+
+![Two wanted stars, the player's car and the patrol jeep ahead](chase_preview.jpg)
+
+CI render (`tests/screenshots.tscn`) of the drive-by wanted level: two
+stars under the radar, the 1952 car on the university road, and the
+patrol jeep that spawned ahead of it.
+
 ## Historical integrity
 
 Unchanged rules: pursuers are the fictional armed groups the missions

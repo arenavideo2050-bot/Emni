@@ -37,7 +37,7 @@ each era: civilians are never targets and there is no gore. See
 after you on foot at two stars, and either can shoot your car until it
 smokes and finally wrecks (driver thrown out, nobody can drive it).
 Escape by distance or by outlasting the heat. See
-`documentation/PHASE_9_PLAN.md`.
+`documentation/PHASE_9_PLAN.md` (`documentation/chase_preview.jpg`).
 
 **Not yet verified:** real Windows and Android devices, touch controls
 by hand, performance, and an independent check of the historical text.
