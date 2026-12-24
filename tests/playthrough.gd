@@ -233,6 +233,9 @@ func _check_drive_by(game: Node) -> void:
 	await _frames(4)
 	_check(combat.ammo == before - 1, "clicking from the driver's seat fires the gun")
 	_check(game.pursuit.wanted_level > 0, "gunfire raises the wanted level")
+	# The patrol only shows up after a short delay.
+	await get_tree().create_timer(2.6).timeout
+	_check(int(game.pursuit.chaser_count()) >= 1, "a patrol car joins the chase")
 	InputManager.interact_pressed = true
 	await _frames(6)
 	game.pursuit.clear()

@@ -47,6 +47,13 @@ func _drive_shot(game: Node) -> void:
 		if node is DriveableVehicle:
 			chaser = node as DriveableVehicle
 			break
+	if chaser == null:
+		# The director may still be counting down: spawn one for the photo.
+		var scene: PackedScene = load("res://scenes/vehicles/pursuit_vehicle.tscn")
+		if scene != null:
+			chaser = scene.instantiate() as DriveableVehicle
+			if chaser != null:
+				add_child(chaser)
 	if chaser != null:
 		# Pose the patrol in front of the player, guns facing them.
 		chaser.chase_target = null
