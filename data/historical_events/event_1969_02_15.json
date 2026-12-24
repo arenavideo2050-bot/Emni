@@ -1,0 +1,30 @@
+{
+	"event_id": "event_1969_02_15",
+	"date": "1969-02-15",
+	"year": 1969,
+	"location": "Dhaka, East Pakistan",
+	"title": "Sergeant Zahurul Haq Killed in Custody — 15 February 1969",
+	"title_bn": "সার্জেন্ট জহুরুল হক হত্যা — ১৫ ফেব্রুয়ারি ১৯৬৯",
+	"historical_context": "Sergeant Zahurul Haq, an accused in the Agartala Conspiracy Case, was shot dead in custody on 15 February 1969. News of the killing brought hundreds of thousands of people onto the streets of Dhaka and pushed the uprising to its height.",
+	"historical_context_bn": "আগরতলা ষড়যন্ত্র মামলার আসামি সার্জেন্ট জহুরুল হক ১৯৬৯ সালের ১৫ ফেব্রুয়ারি কারাগারে নিহত হন। এই খবরে ঢাকার রাস্তায় লক্ষাধিক মানুষ নেমে আসে এবং আন্দোলন চরমে ওঠে।",
+	"verified_facts": [
+		"Sergeant Zahurul Haq was an accused in the Agartala Conspiracy Case.",
+		"He died in custody on 15 February 1969.",
+		"His death triggered mass protests in Dhaka."
+	],
+	"primary_sources": [
+		"Contemporary press reports, February 1969 (to be collected and cited)"
+	],
+	"secondary_sources": [
+		"Accounts of the Agartala Conspiracy Case (to be cited)"
+	],
+	"witness_accounts": [],
+	"conflicting_accounts": [
+		"Accounts of the shooting itself differ; the game does not dramatise the killing."
+	],
+	"fictional_elements": [
+		"The soldier squad and the student leader in this chapter are fictional."
+	],
+	"confidence_level": "high_for_core_facts",
+	"status": "draft_needs_verification"
+}

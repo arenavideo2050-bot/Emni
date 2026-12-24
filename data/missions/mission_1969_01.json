@@ -1,0 +1,19 @@
+{
+	"mission_id": "mission_1969_01",
+	"chapter_id": "chapter_1969",
+	"title_key": "mission_1969_01_title",
+	"stages": [
+		{
+			"objective_key": "mission_1969_01_obj",
+			"type": "interact",
+			"target": "notice_board",
+			"marker_position": [
+				1.6,
+				0.0,
+				5.4
+			]
+		}
+	],
+	"reward_document": "document_1969_eleven_points",
+	"next_mission": "mission_1969_02"
+}

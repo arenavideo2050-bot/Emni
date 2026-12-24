@@ -184,7 +184,9 @@ func _spawn_foot(player: Node3D) -> void:
 	var enemy := ENEMY_SCENE.instantiate() as EnemyFighter
 	if enemy == null:
 		return
-	enemy.enemy_type = "razakar" if SaveSystem.get_current_chapter() == "chapter_1971" else "mastan"
+	var chapter := SaveSystem.get_current_chapter()
+	enemy.enemy_type = "razakar" if chapter == "chapter_1971" \
+		else ("soldier" if chapter == "chapter_1969" else "mastan")
 	enemy.encounter_id = ""
 	var heading := _heading(player)
 	var spot := player.global_position - heading * 13.0

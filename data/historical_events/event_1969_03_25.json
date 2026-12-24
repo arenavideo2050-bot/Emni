@@ -1,0 +1,30 @@
+{
+	"event_id": "event_1969_03_25",
+	"date": "1969-03-25",
+	"year": 1969,
+	"location": "Islamabad / Dhaka",
+	"title": "Ayub Khan Hands Over — 25 March 1969",
+	"title_bn": "আইয়ুব খানের ক্ষমতা হস্তান্তর — ২৫ মার্চ ১৯৬৯",
+	"historical_context": "Under pressure from months of protest, President Ayub Khan stepped down on 25 March 1969 and handed power to General Yahya Khan, who imposed martial law. The 1969 uprising ended with the round-table conference and the lifting of the Agartala case, and it set the stage for the 1970 election.",
+	"historical_context_bn": "মাসব্যাপী আন্দোলনের চাপে ১৯৬৯ সালের ২৫ মার্চ প্রেসিডেন্ট আইয়ুব খান পদত্যাগ করে জেনারেল ইয়াহিয়া খানের হাতে ক্ষমতা দেন, যিনি মার্শাল ল জারি করেন। গোলটেবিল বৈঠক ও আগরতলা মামলা প্রত্যাহারের মধ্য দিয়ে ১৯৬৯-এর গণঅভ্যুত্থান শেষ হয় এবং ১৯৭০-এর নির্বাচনের পথ খুলে যায়।",
+	"verified_facts": [
+		"Ayub Khan stepped down on 25 March 1969.",
+		"Yahya Khan took power and imposed martial law.",
+		"The Agartala Conspiracy Case was withdrawn in 1969."
+	],
+	"primary_sources": [
+		"Official announcements of March 1969 (to be collected and cited)"
+	],
+	"secondary_sources": [
+		"Histories of Pakistan, 1969-1971 (to be cited)"
+	],
+	"witness_accounts": [],
+	"conflicting_accounts": [
+		"Assessments of how much the uprising forced the handover vary between historians."
+	],
+	"fictional_elements": [
+		"The final march in this chapter is a fictional reconstruction."
+	],
+	"confidence_level": "high_for_core_facts",
+	"status": "draft_needs_verification"
+}

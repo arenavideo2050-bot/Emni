@@ -20,7 +20,7 @@ Engine: **Godot 4.x** (free, MIT, no royalties) · Language: **GDScript**.
 | `UIManager` | Pause state, mouse capture, pause-overlay registration |
 | `CombatSystem` | Player health/armour/taka, kills, damage, death and respawn (Phase 7) |
 | `DialogueSystem` | Data-driven dialogues with choices and effects |
-| `MissionSystem` | Staged missions: `interact` / `talk` / `reach` / `cutscene` / `eliminate` / `survive` |
+| `MissionSystem` | Staged missions: `interact` / `talk` / `reach` / `cutscene` / `eliminate` / `survive` / `escape` |
 | `CharacterSystem` | Playable characters, switching and persistence |
 | `HistoricalArchive` | Collected documents + researched event records |
 | `CutscenePlayer` | Data-driven cinematic camera playback |

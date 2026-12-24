@@ -25,8 +25,11 @@ const TRUNK := Color(0.4, 0.3, 0.2)
 func _ready() -> void:
 	# Autoloads are ready before the scene tree, so the chapter is
 	# already known from the save.
-	if SaveSystem.get_current_chapter() == "chapter_1971":
+	var chapter := SaveSystem.get_current_chapter()
+	if chapter == "chapter_1971":
 		_build_1971_world()
+	elif chapter == "chapter_1969":
+		_build_1969_world()
 	else:
 		_build_1952_world()
 	_build_boundary()
@@ -48,6 +51,61 @@ func _build_1952_world() -> void:
 	_build_market()
 	_build_benches()
 	_spawn_npcs()
+
+
+## Phase 13: the 1969 mass uprising happens on the same Dhaka streets as
+## 1952, seventeen years on — so the city is reused and dressed with the
+## movement's placards and a new crowd.
+func _build_1969_world() -> void:
+	_build_ground()
+	_build_paths()
+	_build_buildings()
+	_build_trees()
+	_build_lamps()
+	_build_notice_board()
+	_build_memorial()
+	_build_rickshaw()
+	_build_street()
+	_build_university_gate()
+	_build_tram()
+	_build_market()
+	_build_benches()
+	_build_1969_placards()
+	_spawn_1969_npcs()
+
+
+func _build_1969_placards() -> void:
+	var font: FontFile = load("res://assets/fonts/NotoSansBengali.ttf") as FontFile
+	for spot in [Vector3(-2.9, 0, -4.4), Vector3(2.9, 0, -4.4), Vector3(5.2, 0, 6.4)]:
+		var post := _add_cylinder(self, 0.05, 0.05, 2.0, spot + Vector3(0, 1.0, 0), TRUNK)
+		post.add_to_group("placard_1969")
+		_add_box(self, Vector3(1.7, 0.9, 0.08), spot + Vector3(0, 2.3, 0), Color(0.86, 0.82, 0.68), false)
+		var label := Label3D.new()
+		label.text = tr("placard_1969")
+		label.font_size = 64
+		label.pixel_size = 0.004
+		label.outline_size = 10
+		label.modulate = Color(0.55, 0.12, 0.1)
+		if font != null:
+			label.font = font
+		label.position = spot + Vector3(0, 2.3, 0.06)
+		label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		add_child(label)
+
+
+func _spawn_1969_npcs() -> void:
+	_spawn([
+		{"npc_id": "npc_nasir", "name": "Nasir — Student Organiser", "name_bn": "নাসির — ছাত্র সংগঠক", "pos": Vector3(-3.4, 0, 2), "radius": 1.5, "dialogue_id": "dialogue_1969_organizer",
+			"outfit": {"style": "trousers", "shirt": Color(0.9, 0.9, 0.86), "lower": Color(0.3, 0.32, 0.4)}},
+		{"npc_id": "npc_1969_worker", "name": "Jalal — Mill Worker", "name_bn": "জালাল — মিল শ্রমিক", "pos": Vector3(4.6, 0, 1.6), "radius": 2.0, "dialogue_id": "",
+			"outfit": {"style": "lungi", "shirt": Color(0.55, 0.4, 0.25), "lower": Color(0.25, 0.3, 0.28)}},
+		{"npc_id": "npc_1969_teacher", "name": "Mrs. Haque — Teacher", "name_bn": "মিসেস হক — শিক্ষিকা", "pos": Vector3(-6.2, 0, -3.0), "radius": 1.6, "dialogue_id": "",
+			"outfit": {"style": "sari", "shirt": Color(0.35, 0.2, 0.4), "lower": Color(0.9, 0.82, 0.62), "scale": 0.96}},
+		{"npc_id": "npc_1969_student_1", "name": "Student", "name_bn": "ছাত্র", "pos": Vector3(1.8, 0, -6.4), "radius": 2.4, "dialogue_id": "",
+			"outfit": {"style": "pajama", "shirt": Color(0.92, 0.91, 0.87), "lower": Color(0.85, 0.84, 0.8)}},
+		{"npc_id": "npc_1969_student_2", "name": "Student", "name_bn": "ছাত্রী", "pos": Vector3(-1.9, 0, -7.2), "radius": 2.2, "dialogue_id": "",
+			"outfit": {"style": "sari", "shirt": Color(0.28, 0.44, 0.5), "lower": Color(0.8, 0.3, 0.25), "scale": 0.94}},
+	])
 
 
 # --- Construction helpers ----------------------------------------------------

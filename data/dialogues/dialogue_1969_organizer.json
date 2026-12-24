@@ -1,0 +1,23 @@
+{
+	"dialogue_id": "dialogue_1969_organizer",
+	"npc_id": "npc_nasir",
+	"start": "line_1",
+	"effect": "talk_to_1969_organizer",
+	"lines": {
+		"line_1": {
+			"speaker": "Nasir",
+			"text_key": "dlg_1969_1",
+			"next": "line_2"
+		},
+		"line_2": {
+			"speaker": "Nasir",
+			"text_key": "dlg_1969_2",
+			"next": "line_3"
+		},
+		"line_3": {
+			"speaker": "Nasir",
+			"text_key": "dlg_1969_3",
+			"end": true
+		}
+	}
+}

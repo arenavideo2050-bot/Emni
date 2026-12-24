@@ -113,6 +113,7 @@ REQUIRED_FILES = [
     "scenes/ui/dialogue_ui.tscn",
     "scenes/ui/archive_ui.tscn",
     "data/chapters/chapter_1952.json",
+    "data/chapters/chapter_1969.json",
     "data/chapters/chapter_1971.json",
     "data/characters/student_01.json",
     "data/characters/rickshaw_01.json",
@@ -175,6 +176,7 @@ for i in range(1, 6):
 
 for rel in [
     "data/chapters/chapter_1952.json",
+    "data/chapters/chapter_1969.json",
     "data/chapters/chapter_1971.json",
     "data/characters/student_01.json",
     "data/characters/rickshaw_01.json",
@@ -210,6 +212,23 @@ for rel in [
             print(f"FAIL: invalid JSON: {rel} ({e})")
 
 # 2b. Combat mission stages carry the data CombatDirector needs.
+# 2a. Every chapter's missions and historical events exist.
+for chapter_path in sorted((ROOT / "data/chapters").glob("*.json")):
+    try:
+        chapter = json.loads(chapter_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        continue
+    for mission_id in chapter.get("missions", []):
+        check((ROOT / "data" / "missions" / f"{mission_id}.json").is_file(),
+              f"{chapter_path.name} mission {mission_id} exists")
+    for event_id in chapter.get("historical_events", []):
+        check((ROOT / "data" / "historical_events" / f"{event_id}.json").is_file(),
+              f"{chapter_path.name} event {event_id} exists")
+    intro = chapter.get("intro_cutscene", "")
+    if intro:
+        check((ROOT / "data" / "cutscenes" / f"{intro}.json").is_file(),
+              f"{chapter_path.name} intro cutscene {intro} exists")
+
 for mission_path in sorted((ROOT / "data/missions").glob("*.json")):
     try:
         mission = json.loads(mission_path.read_text(encoding="utf-8"))

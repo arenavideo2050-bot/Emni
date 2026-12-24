@@ -1,0 +1,28 @@
+{
+	"chapter_id": "chapter_1969",
+	"year": 1969,
+	"title": "Mass Uprising",
+	"title_bn": "গণঅভ্যুত্থান",
+	"location": "Dhaka, East Pakistan",
+	"playable_character": "student_01",
+	"environment": "dhaka_1969",
+	"intro_cutscene": "cutscene_1969_intro",
+	"missions": [
+		"mission_1969_01",
+		"mission_1969_02",
+		"mission_1969_03",
+		"mission_1969_04",
+		"mission_1969_05"
+	],
+	"historical_events": [
+		"event_1969_01_04",
+		"event_1969_02_15",
+		"event_1969_03_25"
+	],
+	"next_chapter": "chapter_1971",
+	"spawn": [
+		0.0,
+		0.5,
+		8.0
+	]
+}

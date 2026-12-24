@@ -30,6 +30,7 @@ func _ready() -> void:
 	await _frames(2)
 
 	await _play_chapter("chapter_1952")
+	await _play_chapter("chapter_1969")
 	await _play_chapter("chapter_1971")
 
 	print("PLAYTHROUGH: %d failures" % _failures)
@@ -67,6 +68,11 @@ func _play_chapter(chapter_id: String) -> void:
 		await _check_driving(game)
 		await _check_weapon_pickup(game)
 		await _check_drive_by(game)
+	elif chapter_id == "chapter_1969":
+		_check(get_tree().get_nodes_in_group("placard_1969").size() >= 2,
+			"the eleven-point placards stand in 1969")
+		_check(get_tree().get_nodes_in_group("interactable").size() >= 6,
+			"the 1969 crowd and props are interactable")
 	else:
 		await _check_helicopter(game)
 

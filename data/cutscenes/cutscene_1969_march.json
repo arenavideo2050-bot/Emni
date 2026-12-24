@@ -1,0 +1,47 @@
+{
+	"cutscene_id": "cutscene_1969_march",
+	"shots": [
+		{
+			"camera_position": [
+				0.0,
+				3.2,
+				-11.0
+			],
+			"look_at": [
+				0.0,
+				1.4,
+				-18.0
+			],
+			"duration": 3.0,
+			"subtitle_key": "cut_1969_1"
+		},
+		{
+			"camera_position": [
+				-5.0,
+				2.4,
+				-14.0
+			],
+			"look_at": [
+				0.0,
+				1.2,
+				-18.0
+			],
+			"duration": 3.0,
+			"subtitle_key": "cut_1969_2"
+		},
+		{
+			"camera_position": [
+				5.0,
+				3.6,
+				-22.0
+			],
+			"look_at": [
+				0.0,
+				1.0,
+				-18.0
+			],
+			"duration": 3.0,
+			"subtitle_key": "cut_1969_3"
+		}
+	]
+}

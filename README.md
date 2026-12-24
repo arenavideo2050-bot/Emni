@@ -11,10 +11,10 @@ covering Bangladesh's history from **1952 to 2024**.
 
 ## Status — first verified build (Alpha)
 
-Chapters 1952 and 1971 are playable with placeholder (primitive-shape)
+Chapters 1952, 1969 and 1971 are playable with placeholder (primitive-shape)
 graphics and original synthesized music. CI (`.github/workflows/tests.yml`, Godot 4.3) checks that
-every script loads, runs the unit tests, has a bot finish all 10
-missions, and checks the exported pack, and plays the Web build in Chromium (PC and phone).
+every script loads, runs the unit tests, has a bot finish all 15
+missions across three chapters, and checks the exported pack, and plays the Web build in Chromium (PC and phone).
 
 **Phase 7 — action update (GTA-style loop).** Health, armour and taka;
 three-hit melee combos, blocking, armed enemies with chase/fire AI;

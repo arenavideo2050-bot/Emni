@@ -186,3 +186,31 @@ hud_rest_ok,"Rested, saved, and the patrol moved on."
 tea_sign,TEA
 rest_sign,REST
 fare_sign,FARE
+mission_1969_01_title,The Eleven Points
+mission_1969_01_obj,Read the students' notice on the board.
+mission_1969_02_title,The Organiser
+mission_1969_02_obj,"Talk to Nasir, the student organiser."
+mission_1969_03_title,Curfew Crackdown
+mission_1969_03_obj,Reach the university gate.
+mission_1969_03_obj_2,Fight off the armed squad holding the gate.
+mission_1969_04_title,Hold the Line
+mission_1969_04_obj,Survive the curfew crackdown.
+mission_1969_04_obj_2,Lose the patrol before the next rally.
+mission_1969_05_title,The Eleventh Hour
+mission_1969_05_obj,Gather at the memorial for the final march.
+dlg_1969_1,You have read the eleven points? Then you know what we are asking for.
+dlg_1969_2,They will send armed squads tonight. Take the leaflet and pass it on.
+dlg_1969_3,"If we hold the gate until morning, the whole city will know."
+cut_1969_intro_1,"Dhaka, 1969. The city has been on the streets for months."
+cut_1969_intro_2,"Students, workers and shopkeepers demand the eleven points."
+cut_1969_intro_3,The state answers with curfews and armed squads.
+cut_1969_1,The curfew breaks. The road fills again.
+cut_1969_2,The eleven points are on every lip in Dhaka.
+cut_1969_3,On 25 March 1969 Ayub Khan hands power to Yahya Khan.
+doc_1969_eleven_title,The Eleven Points — January 1969
+doc_1969_eleven_body,"The students' action committee demands provincial autonomy, the release of political prisoners, and the withdrawal of the emergency. Students across Dhaka copy the eleven points by hand."
+doc_1969_leaflet_title,"Students' Leaflet, 1969"
+doc_1969_leaflet_body,Printed overnight on a borrowed press: 'The gate stays open. The eleven points stay on the table.'
+doc_1969_march_title,The Uprising Ends — 25 March 1969
+doc_1969_march_body,Ayub Khan hands power to Yahya Khan under martial law. The Agartala case is withdrawn and the eleven points live on into the 1970 election.
+placard_1969,11 POINTS

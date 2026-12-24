@@ -1,0 +1,30 @@
+{
+	"event_id": "event_1969_01_04",
+	"date": "1969-01-04",
+	"year": 1969,
+	"location": "Dhaka, East Pakistan",
+	"title": "The Eleven-Point Demand — 4 January 1969",
+	"title_bn": "এগারো দফা — ৪ জানুয়ারি ১৯৬৯",
+	"historical_context": "On 4 January 1969 the All-Party Students' Action Committee was formed in Dhaka and put forward an eleven-point demand, including provincial autonomy and the release of political prisoners. The demand became the common programme of the movement that grew into the 1969 mass uprising.",
+	"historical_context_bn": "১৯৬৯ সালের ৪ জানুয়ারি ঢাকায় সর্বদলীয় ছাত্র সংগ্রাম পরিষদ গঠিত হয় এবং প্রাদেশিক স্বায়ত্তশাসন ও রাজবন্দিদের মুক্তিসহ এগারো দফা দাবি পেশ করে। এই দাবিই ১৯৬৯-এর গণঅভ্যুত্থানে পরিণত হওয়া আন্দোলনের সাধারণ কর্মসূচি হয়ে ওঠে।",
+	"verified_facts": [
+		"The All-Party Students' Action Committee was formed in Dhaka on 4 January 1969.",
+		"The committee's eleven-point demand included provincial autonomy.",
+		"The eleven-point movement grew into the 1969 mass uprising."
+	],
+	"primary_sources": [
+		"Contemporary newspaper reports of January 1969 (to be collected and cited)"
+	],
+	"secondary_sources": [
+		"Histories of Pakistani politics, 1968-1970 (to be cited)"
+	],
+	"witness_accounts": [],
+	"conflicting_accounts": [
+		"Wording of the individual points differs between reproductions; the game paraphrases them."
+	],
+	"fictional_elements": [
+		"All named characters in this chapter are fictional; the historical events are real."
+	],
+	"confidence_level": "high_for_core_facts",
+	"status": "draft_needs_verification"
+}

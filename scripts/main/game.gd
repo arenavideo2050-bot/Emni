@@ -81,11 +81,14 @@ func _ready() -> void:
 	# Browsers only allow capture after a click (see third_person_camera).
 	if not InputManager.touch_mode and not OS.has_feature("web"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	# A short fly-in the first time the player arrives in 1952.
-	if ChapterManager.current_chapter_id == "chapter_1952" \
-			and SaveSystem.get_active_mission() == ["mission_01", 0] \
+	# A short fly-in the first time the player arrives in a chapter
+	# (the cutscene is declared in the chapter data).
+	var missions: Array = ChapterManager.get_missions()
+	var intro := str(ChapterManager.current_chapter.get("intro_cutscene", ""))
+	if intro != "" and not missions.is_empty() \
+			and SaveSystem.get_active_mission() == [str(missions[0]), 0] \
 			and player.position.distance_to(ChapterManager.get_spawn_position()) < 0.6:
-		CutscenePlayer.play("intro_1952")
+		CutscenePlayer.play(intro)
 
 
 ## Phase 5 lighting: 1952 is a bright noon; the 1971 camp is
@@ -96,6 +99,12 @@ func _apply_chapter_lighting(chapter_id: String) -> void:
 		sun.light_color = Color(1.0, 0.82, 0.6)
 		sun.light_energy = 0.95
 		env.fog_density = 0.016
+		env.ambient_light_energy = 0.55
+	elif chapter_id == "chapter_1969":
+		# Late-afternoon amber: the uprising's long hot afternoons.
+		sun.light_color = Color(1.0, 0.86, 0.66)
+		sun.light_energy = 1.0
+		env.fog_density = 0.008
 		env.ambient_light_energy = 0.55
 	else:
 		sun.light_color = Color(1.0, 0.9, 0.74)
@@ -253,6 +262,18 @@ func _on_stage_changed(stage: Dictionary) -> void:
 func _on_mission_completed(mission_id: String) -> void:
 	marker.visible = false
 	hud.show_toast(tr("mission_complete") % MissionSystem.get_mission_title(mission_id))
+	_unlock_next_chapter(mission_id)
+
+
+## Phase 13: the last mission of a chapter unlocks the next one, so the
+## chapter select follows the story instead of everything being open.
+func _unlock_next_chapter(mission_id: String) -> void:
+	var missions: Array = ChapterManager.get_missions()
+	if missions.is_empty() or str(missions[missions.size() - 1]) != mission_id:
+		return
+	var next := str(ChapterManager.current_chapter.get("next_chapter", ""))
+	if next != "":
+		SaveSystem.unlock_chapter(next)
 
 
 func _save_now() -> void:

@@ -1,0 +1,48 @@
+{
+	"mission_id": "mission_1969_03",
+	"chapter_id": "chapter_1969",
+	"title_key": "mission_1969_03_title",
+	"stages": [
+		{
+			"objective_key": "mission_1969_03_obj",
+			"type": "reach",
+			"marker_position": [
+				0.0,
+				0.0,
+				-6.0
+			],
+			"radius": 4.0
+		},
+		{
+			"objective_key": "mission_1969_03_obj_2",
+			"type": "eliminate",
+			"encounter_id": "1969_crackdown",
+			"enemy_type": "soldier",
+			"count": 3,
+			"marker_position": [
+				0.0,
+				0.0,
+				-12.0
+			],
+			"spawn_points": [
+				[
+					-4.0,
+					0.0,
+					-9.0
+				],
+				[
+					4.0,
+					0.0,
+					-9.0
+				],
+				[
+					0.0,
+					0.0,
+					-15.0
+				]
+			]
+		}
+	],
+	"reward_money": 150,
+	"next_mission": "mission_1969_04"
+}
