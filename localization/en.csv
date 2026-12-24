@@ -166,3 +166,8 @@ hud_helicopter_hint,"A searchlight is up. Stay out of the beam or it never cools
 fight_escape_progress,"Lose the patrol: %d s"
 mission_03_obj_3,"Shake the mastans' friends off your tail."
 mission_1971_03_obj_3,"Lose the Razakar patrol."
+hud_prompt_buy_car,"E — Buy a racer (৳%d)"
+hud_buy_car_ok,"Bought a racer. It is waiting in the lot."
+hud_buy_car_no_money,Not enough taka for the racer.
+hud_buy_car_on_foot,Get out of the car to buy one.
+dealer_sign,AUTO

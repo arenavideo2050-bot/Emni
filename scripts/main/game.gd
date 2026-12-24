@@ -17,6 +17,7 @@ const SAVE_INTERVAL: float = 15.0
 @onready var traffic: TrafficDirector = $TrafficDirector
 @onready var pursuit: PursuitDirector = $PursuitDirector
 @onready var garage: SprayGarage = $Garage
+@onready var dealer: CarDealer = $CarDealer
 
 var _save_timer: float = 0.0
 var _respawning: bool = false
@@ -37,8 +38,9 @@ func _ready() -> void:
 
 	# Phase 8: cars and rickshaws for the chapter we are actually in.
 	traffic.setup(ChapterManager.current_chapter_id)
-	# Phase 10: the spray garage sits off the same road.
+	# Phase 10/11: the spray garage and the little car lot sit off the same road.
 	garage.set_chapter(ChapterManager.current_chapter_id)
+	dealer.set_chapter(ChapterManager.current_chapter_id)
 
 	player.position = SaveSystem.get_player_position()
 	player.interact_prompt_changed.connect(hud.set_interact_prompt)

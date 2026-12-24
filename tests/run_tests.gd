@@ -27,6 +27,7 @@ func _ready() -> void:
 	_test_pursuit()
 	_test_garage()
 	_test_escape_stage()
+	_test_car_dealer()
 	_test_voice_files()
 	_test_localization_files()
 
@@ -333,6 +334,23 @@ func _test_pursuit() -> void:
 			if str(entry.get("name", "")) == "shot_fired":
 				has_shot = true
 		_check(has_shot, "PlayerCombat reports shots for heat")
+
+
+## Phase 11: the car lot sells a racer for taka.
+func _test_car_dealer() -> void:
+	var script: GDScript = load("res://scripts/vehicles/car_dealer.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "car_dealer.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(int(consts.get("PRICE", 0)) > 0, "the racer has a price")
+	_check(float(consts.get("RACER_SPEED", 0.0)) > 13.0, "the racer is faster than street traffic")
+	var dealer: Node = script.new()
+	_check(dealer != null, "the car dealer can be created")
+	if dealer != null:
+		_check(str(dealer.call("get_prompt")).contains(str(consts.get("PRICE", 0))),
+			"the prompt names the price")
+		dealer.free()
 
 
 ## Phase 11: escape stages validate and ship inside the missions.

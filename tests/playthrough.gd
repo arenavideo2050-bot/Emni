@@ -176,6 +176,25 @@ func _check_driving(game: Node) -> void:
 	await _frames(4)
 
 
+## Phase 11: the little lot next to the garage sells a faster car.
+func _check_car_dealer(game: Node) -> void:
+	if game.player.is_driving():
+		InputManager.interact_pressed = true
+		await _frames(6)
+	CombatSystem.add_money(300)
+	var before: int = CombatSystem.money
+	var cars: int = get_tree().get_nodes_in_group("vehicle").size()
+	game.player.global_position = game.dealer.global_position + Vector3(1.4, 0.6, 0.0)
+	await _frames(6)
+	InputManager.interact_pressed = true
+	await _frames(8)
+	if CombatSystem.money >= before:
+		game.dealer.call("interact", game.player)
+		await _frames(4)
+	_check(CombatSystem.money < before, "the car lot takes the taka")
+	_check(get_tree().get_nodes_in_group("vehicle").size() > cars, "a new car waits in the lot")
+
+
 ## Phase 8: dropped firearms are picked up, fire and spend ammo.
 func _check_weapon_pickup(game: Node) -> void:
 	var scene: PackedScene = load("res://scenes/combat/weapon_pickup.tscn")
@@ -269,6 +288,7 @@ func _check_drive_by(game: Node) -> void:
 	game.pursuit.clear()
 	await _frames(3)
 	_check(int(game.pursuit.wanted_level) == 0, "the wanted level can be cleared again")
+	await _check_car_dealer(game)
 	combat.switch_to_fists()
 	await _frames(2)
 	_check(combat.weapon_kind == "fists", "the player can go back to fists")

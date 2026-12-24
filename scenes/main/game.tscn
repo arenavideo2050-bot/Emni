@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/main/game.gd" id="1_game"]
 [ext_resource type="Script" path="res://scripts/systems/world_builder.gd" id="2_world"]
@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://scripts/vehicles/traffic_director.gd" id="11_traffic"]
 [ext_resource type="Script" path="res://scripts/combat/pursuit_director.gd" id="12_pursuit"]
 [ext_resource type="Script" path="res://scripts/vehicles/spray_garage.gd" id="13_garage"]
+[ext_resource type="Script" path="res://scripts/vehicles/car_dealer.gd" id="14_dealer"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.28, 0.5, 0.82, 1)
@@ -93,6 +94,9 @@ script = ExtResource("12_pursuit")
 
 [node name="Garage" type="Node3D" parent="."]
 script = ExtResource("13_garage")
+
+[node name="CarDealer" type="Node3D" parent="."]
+script = ExtResource("14_dealer")
 
 [node name="DialogueUI" parent="." instance=ExtResource("8_dialogue")]
 
