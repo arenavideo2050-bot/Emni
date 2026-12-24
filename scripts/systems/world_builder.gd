@@ -74,12 +74,18 @@ func _build_1969_world() -> void:
 	_spawn_1969_npcs()
 
 
+## Each placard is a plain Node3D holder so the group survives
+## `_bake_static()`, which merges and frees the raw scenery meshes.
 func _build_1969_placards() -> void:
 	var font: FontFile = load("res://assets/fonts/NotoSansBengali.ttf") as FontFile
 	for spot in [Vector3(-2.9, 0, -4.4), Vector3(2.9, 0, -4.4), Vector3(5.2, 0, 6.4)]:
-		var post := _add_cylinder(self, 0.05, 0.05, 2.0, spot + Vector3(0, 1.0, 0), TRUNK)
-		post.add_to_group("placard_1969")
-		_add_box(self, Vector3(1.7, 0.9, 0.08), spot + Vector3(0, 2.3, 0), Color(0.86, 0.82, 0.68), false)
+		var placard := Node3D.new()
+		placard.name = "Placard1969"
+		placard.position = spot
+		placard.add_to_group("placard_1969")
+		add_child(placard)
+		_add_cylinder(placard, 0.05, 0.05, 2.0, Vector3(0, 1.0, 0), TRUNK)
+		_add_box(placard, Vector3(1.7, 0.9, 0.08), Vector3(0, 2.3, 0), Color(0.86, 0.82, 0.68), false)
 		var label := Label3D.new()
 		label.text = tr("placard_1969")
 		label.font_size = 64
@@ -88,9 +94,9 @@ func _build_1969_placards() -> void:
 		label.modulate = Color(0.55, 0.12, 0.1)
 		if font != null:
 			label.font = font
-		label.position = spot + Vector3(0, 2.3, 0.06)
+		label.position = Vector3(0, 2.3, 0.06)
 		label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-		add_child(label)
+		placard.add_child(label)
 
 
 func _spawn_1969_npcs() -> void:
