@@ -63,3 +63,9 @@ tests/ · documentation/ · builds/
 
 PC via GitHub Releases / itch.io (free). Android via direct APK first,
 Google Play Store later ($25 one-time registration fee).
+
+---
+
+## 🎮 অন্য প্রজেক্ট: ষোল গুটি (`docs/`)
+
+এই রিপোতে আরেকটা খেলা আছে — বাংলার ক্লাসিক **ষোল গুটি** (১৬ গুটির বোর্ড খেলা) একটা ছোট PWA, `docs/` ফোল্ডারে: কম্পিউটার প্রতিপক্ষ (সহজ/মাঝারি/কঠিন AI), দাবার ঘড়ি, অফলাইন ইনস্টল, দুইজন মোড। সম্পূর্ণ নিয়ম ও ডকুমেন্টেশন: [docs/README.md](docs/README.md)। চালান: `npm start` → `http://localhost:4173`।
