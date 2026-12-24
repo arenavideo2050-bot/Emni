@@ -17,6 +17,8 @@ var pitch: float = -0.22  # slight high-angle view at spawn
 ## Set by PlayerController while driving: the camera eases behind the
 ## car / rickshaw so steering lines up with what the player sees.
 var drive_target: Node3D = null
+const DRIVE_PITCH := -0.06
+var _drive_blend: float = 0.0
 
 
 func _ready() -> void:
@@ -43,9 +45,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if drive_target != null and is_instance_valid(drive_target):
+	var driving := drive_target != null and is_instance_valid(drive_target)
+	if driving:
 		yaw = lerp_angle(yaw, drive_target.rotation.y + PI, 3.0 * delta)
-		_apply_rotation()
+	_apply_rotation()
+	# Flatten the look while driving so the car's body and wheels frame
+	# the road instead of the roof filling the screen.
+	_drive_blend = move_toward(_drive_blend, 1.0 if driving else 0.0, delta * 2.5)
+	if _drive_blend > 0.001 and is_instance_valid(spring_arm):
+		spring_arm.rotation.x = lerpf(pitch, DRIVE_PITCH, _drive_blend)
 	# Wider lens on upright phones so the street is not cropped.
 	($SpringArm3D/Camera3D as Camera3D).fov = 84.0 if UIManager.is_portrait() else 70.0
 	# Phase 5 polish: ease the camera closer during dialogues; Phase 8
@@ -53,7 +61,7 @@ func _process(delta: float) -> void:
 	var target_length := 5.2
 	if DialogueSystem.is_active:
 		target_length = 4.2
-	elif drive_target != null and is_instance_valid(drive_target):
+	elif driving:
 		target_length = 6.6
 	if is_instance_valid(spring_arm):
 		spring_arm.spring_length = lerpf(spring_arm.spring_length, target_length, delta * 3.0)
