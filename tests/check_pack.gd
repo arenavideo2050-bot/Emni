@@ -7,6 +7,7 @@ func _init() -> void:
 	var missing: Array = []
 	var required: Array = [
 		"res://data/chapters/chapter_1952.json", "res://data/chapters/chapter_1969.json",
+		"res://data/chapters/chapter_1970.json",
 		"res://data/chapters/chapter_1971.json",
 		"res://data/missions/mission_01.json", "res://data/dialogues/dialogue_abdul_intro.json",
 		"res://data/characters/student_01.json", "res://data/cutscenes/cutscene_1971_victory.json",

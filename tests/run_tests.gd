@@ -30,6 +30,7 @@ func _ready() -> void:
 	_test_car_dealer()
 	_test_side_jobs()
 	_test_chapter_1969()
+	_test_chapter_1970()
 	_test_voice_files()
 	_test_localization_files()
 
@@ -76,7 +77,7 @@ func _test_input_clamp() -> void:
 
 
 func _test_chapter_json() -> void:
-	for chapter_id in ["chapter_1952", "chapter_1969", "chapter_1971"]:
+	for chapter_id in ["chapter_1952", "chapter_1969", "chapter_1970", "chapter_1971"]:
 		var path := "res://data/chapters/%s.json" % chapter_id
 		_check(FileAccess.file_exists(path), "%s exists" % path)
 		if not FileAccess.file_exists(path):
@@ -359,6 +360,28 @@ func _test_chapter_1969() -> void:
 	_check(typeof(dialogue) == TYPE_DICTIONARY
 		and str((dialogue as Dictionary).get("effect", "")) == "talk_to_1969_organizer",
 		"the 1969 organiser dialogue drives the talk stage")
+
+
+## Phase 14: the 1970 election chapter is complete data.
+func _test_chapter_1970() -> void:
+	var data: Dictionary = ChapterManager.load_chapter_data("chapter_1970")
+	_check(not data.is_empty(), "chapter_1970 loads")
+	_check(int(data.get("year", 0)) == 1970, "the 1970 chapter is dated 1970")
+	_check(str(data.get("intro_cutscene", "")) != "", "1970 opens with an intro cutscene")
+	_check(str(data.get("next_chapter", "")) == "chapter_1971", "1970 leads into 1971")
+	_check(ChapterManager.load_chapter_data("chapter_1969").get(
+		"next_chapter", "") == "chapter_1970", "1969 leads into 1970")
+	for mission_id in data.get("missions", []):
+		var path := "res://data/missions/%s.json" % str(mission_id)
+		_check(FileAccess.file_exists(path), "%s exists" % path)
+	for event_id in data.get("historical_events", []):
+		var path := "res://data/historical_events/%s.json" % str(event_id)
+		_check(FileAccess.file_exists(path), "%s exists" % path)
+	var dialogue: Variant = JSON.parse_string(
+		FileAccess.get_file_as_string("res://data/dialogues/dialogue_1970_agent.json"))
+	_check(typeof(dialogue) == TYPE_DICTIONARY
+		and str((dialogue as Dictionary).get("effect", "")) == "talk_to_1970_agent",
+		"the 1970 agent dialogue drives the talk stage")
 
 
 ## Phase 12: fares pay, tea costs, the safehouse has a prompt.

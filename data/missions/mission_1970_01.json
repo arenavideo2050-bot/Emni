@@ -1,0 +1,19 @@
+{
+	"mission_id": "mission_1970_01",
+	"chapter_id": "chapter_1970",
+	"title_key": "mission_1970_01_title",
+	"stages": [
+		{
+			"objective_key": "mission_1970_01_obj",
+			"type": "interact",
+			"target": "notice_board",
+			"marker_position": [
+				1.6,
+				0.0,
+				5.4
+			]
+		}
+	],
+	"reward_document": "document_1970_notice",
+	"next_mission": "mission_1970_02"
+}

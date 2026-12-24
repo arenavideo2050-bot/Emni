@@ -1,0 +1,19 @@
+{
+	"mission_id": "mission_1970_02",
+	"chapter_id": "chapter_1970",
+	"title_key": "mission_1970_02_title",
+	"stages": [
+		{
+			"objective_key": "mission_1970_02_obj",
+			"type": "talk",
+			"effect": "talk_to_1970_agent",
+			"marker_position": [
+				-3.4,
+				0.0,
+				2.0
+			]
+		}
+	],
+	"reward_document": "document_1970_leaflet",
+	"next_mission": "mission_1970_03"
+}

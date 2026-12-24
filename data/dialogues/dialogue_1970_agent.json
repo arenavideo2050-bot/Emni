@@ -1,0 +1,23 @@
+{
+	"dialogue_id": "dialogue_1970_agent",
+	"npc_id": "npc_matiur",
+	"start": "line_1",
+	"effect": "talk_to_1970_agent",
+	"lines": {
+		"line_1": {
+			"speaker": "Matiur",
+			"text_key": "dlg_1970_1",
+			"next": "line_2"
+		},
+		"line_2": {
+			"speaker": "Matiur",
+			"text_key": "dlg_1970_2",
+			"next": "line_3"
+		},
+		"line_3": {
+			"speaker": "Matiur",
+			"text_key": "dlg_1970_3",
+			"end": true
+		}
+	}
+}

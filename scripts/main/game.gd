@@ -106,6 +106,12 @@ func _apply_chapter_lighting(chapter_id: String) -> void:
 		sun.light_energy = 1.0
 		env.fog_density = 0.008
 		env.ambient_light_energy = 0.55
+	elif chapter_id == "chapter_1970":
+		# Winter haze, pale and dry, over a city queuing to vote.
+		sun.light_color = Color(1.0, 0.93, 0.82)
+		sun.light_energy = 1.05
+		env.fog_density = 0.005
+		env.ambient_light_energy = 0.62
 	else:
 		sun.light_color = Color(1.0, 0.9, 0.74)
 		sun.light_energy = 1.15

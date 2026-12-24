@@ -30,6 +30,8 @@ func _ready() -> void:
 		_build_1971_world()
 	elif chapter == "chapter_1969":
 		_build_1969_world()
+	elif chapter == "chapter_1970":
+		_build_1970_world()
 	else:
 		_build_1952_world()
 	_build_boundary()
@@ -53,10 +55,9 @@ func _build_1952_world() -> void:
 	_spawn_npcs()
 
 
-## Phase 13: the 1969 mass uprising happens on the same Dhaka streets as
-## 1952, seventeen years on — so the city is reused and dressed with the
-## movement's placards and a new crowd.
-func _build_1969_world() -> void:
+## The city itself, shared by the chapters set in Dhaka (1952, 1969, 1970):
+## grounds, roads, buildings, lamps, the notice board and the memorial.
+func _build_dhaka_city() -> void:
 	_build_ground()
 	_build_paths()
 	_build_buildings()
@@ -70,8 +71,84 @@ func _build_1969_world() -> void:
 	_build_tram()
 	_build_market()
 	_build_benches()
+
+
+## Phase 13: the 1969 mass uprising happens on the same Dhaka streets as
+## 1952, seventeen years on — so the city is reused and dressed with the
+## movement's placards and a new crowd.
+func _build_1969_world() -> void:
+	_build_dhaka_city()
 	_build_1969_placards()
 	_spawn_1969_npcs()
+
+
+## Phase 14: 1970 is election day in the same city — posters, a polling
+## station and a queue of voters instead of the movement's placards.
+func _build_1970_world() -> void:
+	_build_dhaka_city()
+	_build_1970_posters()
+	_build_1970_polling_station()
+	_spawn_1970_npcs()
+
+
+## Holders again, so the groups survive `_bake_static()`.
+func _build_1970_posters() -> void:
+	var font: FontFile = load("res://assets/fonts/NotoSansBengali.ttf") as FontFile
+	for spot in [Vector3(-6.0, 0, 6.6), Vector3(4.4, 0, 7.4), Vector3(6.6, 0, 10.0)]:
+		var poster := Node3D.new()
+		poster.name = "Poster1970"
+		poster.position = spot
+		poster.rotation.y = deg_to_rad(-20.0)
+		poster.add_to_group("poster_1970")
+		add_child(poster)
+		_add_cylinder(poster, 0.05, 0.05, 1.9, Vector3(0, 0.95, 0), TRUNK)
+		_add_box(poster, Vector3(1.3, 0.8, 0.06), Vector3(0, 1.9, 0), Color(0.95, 0.94, 0.88), false)
+		var label := Label3D.new()
+		label.text = tr("poster_1970")
+		label.font_size = 76
+		label.pixel_size = 0.005
+		label.outline_size = 10
+		label.modulate = Color(0.16, 0.3, 0.22)
+		if font != null:
+			label.font = font
+		label.position = Vector3(0, 1.9, 0.05)
+		label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		poster.add_child(label)
+
+
+func _build_1970_polling_station() -> void:
+	var station := Node3D.new()
+	station.name = "PollingStation1970"
+	station.position = Vector3(4.2, 0.0, -2.0)
+	station.add_to_group("polling_station")
+	add_child(station)
+	# Table, sealed box and the booth frame behind it.
+	_add_box(station, Vector3(2.4, 0.12, 1.0), Vector3(0, 0.85, 0), Color(0.6, 0.47, 0.3), false)
+	for x in [-1.05, 1.05]:
+		for z in [-0.4, 0.4]:
+			_add_cylinder(station, 0.05, 0.05, 0.85, Vector3(x, 0.42, z), Color(0.35, 0.28, 0.2))
+	_add_box(station, Vector3(0.6, 0.5, 0.45), Vector3(-0.5, 1.16, 0), Color(0.42, 0.38, 0.3))
+	_add_box(station, Vector3(0.62, 0.06, 0.47), Vector3(-0.5, 1.42, 0), Color(0.8, 0.76, 0.6))
+	# Booth: three canvas panels and a top bar.
+	for x in [-0.9, 0.0, 0.9]:
+		_add_box(station, Vector3(0.06, 2.0, 0.06), Vector3(x, 1.0, -1.4), Color(0.5, 0.45, 0.36))
+	_add_box(station, Vector3(2.0, 1.6, 0.05), Vector3(0, 1.0, -1.55), Color(0.76, 0.72, 0.62), false)
+	_add_box(station, Vector3(2.0, 0.08, 0.4), Vector3(0, 2.0, -1.4), Color(0.55, 0.45, 0.3), false)
+
+
+func _spawn_1970_npcs() -> void:
+	_spawn([
+		{"npc_id": "npc_matiur", "name": "Matiur — Polling Agent", "name_bn": "মতিউর — প্রিসাইডিং এজেন্ট", "pos": Vector3(-3.4, 0, 2), "radius": 1.5, "dialogue_id": "dialogue_1970_agent",
+			"outfit": {"style": "trousers", "shirt": Color(0.88, 0.87, 0.8), "lower": Color(0.28, 0.3, 0.36)}},
+		{"npc_id": "npc_1970_teacher", "name": "Mrs. Haque — Teacher", "name_bn": "মিসেস হক — শিক্ষিকা", "pos": Vector3(-6.2, 0, -3.0), "radius": 1.6, "dialogue_id": "",
+			"outfit": {"style": "sari", "shirt": Color(0.35, 0.2, 0.4), "lower": Color(0.9, 0.82, 0.62), "scale": 0.96}},
+		{"npc_id": "npc_1970_voter_1", "name": "Voter", "name_bn": "ভোটার", "pos": Vector3(2.6, 0, -1.4), "radius": 1.2, "dialogue_id": "",
+			"outfit": {"style": "lungi", "shirt": Color(0.55, 0.45, 0.3), "lower": Color(0.25, 0.3, 0.28)}},
+		{"npc_id": "npc_1970_voter_2", "name": "Voter", "name_bn": "ভোটার", "pos": Vector3(5.6, 0, -1.2), "radius": 1.2, "dialogue_id": "",
+			"outfit": {"style": "sari", "shirt": Color(0.3, 0.44, 0.46), "lower": Color(0.78, 0.34, 0.26), "scale": 0.95}},
+		{"npc_id": "npc_1970_student", "name": "Student", "name_bn": "ছাত্র", "pos": Vector3(1.0, 0, 3.0), "radius": 2.2, "dialogue_id": "",
+			"outfit": {"style": "pajama", "shirt": Color(0.93, 0.92, 0.88), "lower": Color(0.86, 0.85, 0.8)}},
+	])
 
 
 ## Each placard is a plain Node3D holder so the group survives

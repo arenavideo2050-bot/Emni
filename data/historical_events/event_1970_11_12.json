@@ -1,0 +1,30 @@
+{
+	"event_id": "event_1970_11_12",
+	"date": "1970-11-12",
+	"year": 1970,
+	"location": "Coastal Bengal, East Pakistan",
+	"title": "The Bhola Cyclone — 12 November 1970",
+	"title_bn": "ভোলা ঘূর্ণিঝড় — ১২ নভেম্বর ১৯৭০",
+	"historical_context": "On the night of 12 November 1970 a cyclone and storm surge struck the coast of East Pakistan. Estimates of the death toll range from about 300,000 to 500,000 people, one of the deadliest tropical cyclones on record. Relief reached the coast slowly, and the response was widely criticised; anger at it is generally seen as one reason for the Awami League's landslide a month later.",
+	"historical_context_bn": "১৯৭০ সালের ১২ নভেম্বর রাতে ঘূর্ণিঝড় ও জলোচ্ছ্বাস পূর্ব পাকিস্তানের উপকূলে আঘাত হানে। মৃতের সংখ্যা প্রায় তিন থেকে পাঁচ লাখ, যা রেকর্ডকৃত সবচেয়ে প্রাণঘাতী গ্রীষ্মমণ্ডলীয় ঘূর্ণিঝড়গুলোর একটি। ত্রাণ পৌঁছাতে দেরি হয় এবং সরকারি সাড়া নিয়ে ব্যাপক সমালোচনা ওঠে; এক মাস পর আওয়ামী লীগের ভূমিধস জয়ের একটি কারণ হিসেবে এটিকে দেখা হয়।",
+	"verified_facts": [
+		"A severe cyclone struck the East Pakistan coast on 12-13 November 1970.",
+		"Estimates of the death toll are in the hundreds of thousands.",
+		"The relief response was widely criticised."
+	],
+	"primary_sources": [
+		"Relief reports and contemporary press, November-December 1970 (to be collected and cited)"
+	],
+	"secondary_sources": [
+		"Studies of the 1970 Bhola cyclone (to be cited)"
+	],
+	"witness_accounts": [],
+	"conflicting_accounts": [
+		"Death toll estimates vary widely (roughly 300,000 to 500,000); the game does not present a single figure as fact."
+	],
+	"fictional_elements": [
+		"The polling station and its agents in this chapter are fictional."
+	],
+	"confidence_level": "high_for_core_facts",
+	"status": "draft_needs_verification"
+}

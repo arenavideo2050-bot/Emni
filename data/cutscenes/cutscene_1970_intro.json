@@ -1,0 +1,47 @@
+{
+	"cutscene_id": "cutscene_1970_intro",
+	"shots": [
+		{
+			"camera_position": [
+				3.0,
+				2.8,
+				13.0
+			],
+			"look_at": [
+				0.0,
+				1.4,
+				5.0
+			],
+			"duration": 3.0,
+			"subtitle_key": "cut_1970_intro_1"
+		},
+		{
+			"camera_position": [
+				-5.0,
+				2.2,
+				9.0
+			],
+			"look_at": [
+				0.0,
+				1.2,
+				0.0
+			],
+			"duration": 3.0,
+			"subtitle_key": "cut_1970_intro_2"
+		},
+		{
+			"camera_position": [
+				0.0,
+				2.0,
+				1.0
+			],
+			"look_at": [
+				0.0,
+				1.1,
+				-7.0
+			],
+			"duration": 3.0,
+			"subtitle_key": "cut_1970_intro_3"
+		}
+	]
+}

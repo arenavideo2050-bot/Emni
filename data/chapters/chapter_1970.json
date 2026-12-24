@@ -1,0 +1,27 @@
+{
+	"chapter_id": "chapter_1970",
+	"year": 1970,
+	"title": "Election 1970",
+	"title_bn": "নির্বাচন ১৯৭০",
+	"location": "Dhaka, East Pakistan",
+	"playable_character": "student_01",
+	"environment": "dhaka_1970",
+	"intro_cutscene": "cutscene_1970_intro",
+	"missions": [
+		"mission_1970_01",
+		"mission_1970_02",
+		"mission_1970_03",
+		"mission_1970_04",
+		"mission_1970_05"
+	],
+	"historical_events": [
+		"event_1970_11_12",
+		"event_1970_12_07"
+	],
+	"next_chapter": "chapter_1971",
+	"spawn": [
+		0.0,
+		0.5,
+		8.0
+	]
+}

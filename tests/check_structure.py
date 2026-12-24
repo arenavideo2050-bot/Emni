@@ -114,6 +114,7 @@ REQUIRED_FILES = [
     "scenes/ui/archive_ui.tscn",
     "data/chapters/chapter_1952.json",
     "data/chapters/chapter_1969.json",
+    "data/chapters/chapter_1970.json",
     "data/chapters/chapter_1971.json",
     "data/characters/student_01.json",
     "data/characters/rickshaw_01.json",
@@ -177,6 +178,7 @@ for i in range(1, 6):
 for rel in [
     "data/chapters/chapter_1952.json",
     "data/chapters/chapter_1969.json",
+    "data/chapters/chapter_1970.json",
     "data/chapters/chapter_1971.json",
     "data/characters/student_01.json",
     "data/characters/rickshaw_01.json",

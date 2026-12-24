@@ -1,0 +1,30 @@
+{
+	"event_id": "event_1970_12_07",
+	"date": "1970-12-07",
+	"year": 1970,
+	"location": "Pakistan (East and West)",
+	"title": "The Election of 7 December 1970",
+	"title_bn": "৭ ডিসেম্বর ১৯৭০-এর নির্বাচন",
+	"historical_context": "Pakistan held its first general election on the basis of one man, one vote on 7 December 1970. In East Pakistan the Awami League won 160 of the 162 general seats and, with reserved seats, held 167 of the 300-seat National Assembly. The result gave the party a clear majority, but power was never handed over; the deadlock led to the crisis of March 1971.",
+	"historical_context_bn": "১৯৭০ সালের ৭ ডিসেম্বর পাকিস্তানে প্রথমবার এক ব্যক্তি-এক ভোটের ভিত্তিতে সাধারণ নির্বাচন হয়। পূর্ব পাকিস্তানে আওয়ামী লীগ ১৬২টি সাধারণ আসনের ১৬০টিতে জয়ী হয় এবং সংরক্ষিত আসনসহ ৩০০ আসনের জাতীয় পরিষদে ১৬৭টি আসন পায়। স্পষ্ট সংখ্যাগরিষ্ঠতা পাওয়া সত্ত্বেও ক্ষমতা হস্তান্তর করা হয়নি; এই অচলাবস্থা ১৯৭১-এর মার্চ সংকটে গড়ায়।",
+	"verified_facts": [
+		"The general election was held on 7 December 1970.",
+		"The Awami League won 160 of East Pakistan's 162 general seats.",
+		"The results were not implemented, leading to the 1971 crisis."
+	],
+	"primary_sources": [
+		"Election commission results, 1970 (to be collected and cited)"
+	],
+	"secondary_sources": [
+		"Histories of Pakistan, 1970-1971 (to be cited)"
+	],
+	"witness_accounts": [],
+	"conflicting_accounts": [
+		"Totals are sometimes quoted with or without the reserved women's seats; the game states both clearly."
+	],
+	"fictional_elements": [
+		"All characters in this chapter are fictional; the election result is real."
+	],
+	"confidence_level": "high_for_core_facts",
+	"status": "draft_needs_verification"
+}

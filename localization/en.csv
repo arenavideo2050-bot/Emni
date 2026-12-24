@@ -214,3 +214,31 @@ doc_1969_leaflet_body,Printed overnight on a borrowed press: 'The gate stays ope
 doc_1969_march_title,The Uprising Ends — 25 March 1969
 doc_1969_march_body,Ayub Khan hands power to Yahya Khan under martial law. The Agartala case is withdrawn and the eleven points live on into the 1970 election.
 placard_1969,11 POINTS
+mission_1970_01_title,The Ballot Notice
+mission_1970_01_obj,Read the election notice on the board.
+mission_1970_02_title,The Polling Agent
+mission_1970_02_obj,"Talk to Matiur, the polling agent."
+mission_1970_03_title,Protect the Station
+mission_1970_03_obj,Reach the polling station.
+mission_1970_03_obj_2,Drive off the men trying to seize the ballot boxes.
+mission_1970_04_title,Count the Votes
+mission_1970_04_obj,Hold the station until the counting is done.
+mission_1970_04_obj_2,Lose the patrol before dawn.
+mission_1970_05_title,The Result
+mission_1970_05_obj,Gather at the memorial for the results.
+dlg_1970_1,"Ten booths, one district. Every ballot gets counted in front of the agents."
+dlg_1970_2,They will try to take the boxes tonight. Keep the door shut.
+dlg_1970_3,"Whatever they announce tomorrow, the paper will remember what we counted."
+cut_1970_intro_1,"Dhaka, 1970. For the first time, every adult votes."
+cut_1970_intro_2,"After the cyclone and the curfews, the queues are still long."
+cut_1970_intro_3,The ballot boxes wait under the eyes of the agents.
+cut_1970_1,The counting ends before dawn.
+cut_1970_2,In East Pakistan the Awami League wins 160 of 162 general seats.
+cut_1970_3,The results are never allowed to become a government.
+doc_1970_notice_title,Election Notice — 7 December 1970
+doc_1970_notice_body,Polling stations open at 8 a.m. Agents of every candidate may watch the counting. Ballot boxes are sealed with wax and signed by both agents before they leave the booth.
+doc_1970_leaflet_title,"Polling Agents' Slip, 1970"
+doc_1970_leaflet_body,"Carry this slip, keep the box in sight, and note the number of ballots before the seal is broken."
+doc_1970_result_title,The 1970 Result
+doc_1970_result_body,"The Awami League won 160 of East Pakistan's 162 general seats and, with reserved seats, 167 of the 300-seat National Assembly. The result was never implemented."
+poster_1970,VOTE
