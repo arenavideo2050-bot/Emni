@@ -31,13 +31,13 @@ func _drive_shot(game: Node) -> void:
 			break
 	if parked == null:
 		return
-	parked.global_position = Vector3(0.0, 0.35, 6.0)
+	parked.global_position = Vector3(1.4, 0.35, 4.0)
 	parked.rotation.y = 0.0
 	game.player.global_position = parked.global_position + Vector3(1.6, 0.6, 0.0)
 	await get_tree().create_timer(0.3).timeout
 	parked.enter(game.player)
-	parked.throttle_override = 0.6
-	await get_tree().create_timer(2.5).timeout
+	parked.throttle_override = 0.55
+	await get_tree().create_timer(1.4).timeout
 	await _shot("drive")
 	parked.throttle_override = 0.0
 	parked.exit()

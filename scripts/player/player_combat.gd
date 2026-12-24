@@ -169,7 +169,7 @@ func _best_target(reach: float, forward: Vector3) -> EnemyFighter:
 
 
 func _line_clear(enemy: EnemyFighter) -> bool:
-	var space := _player.get_world_3d().direct_space_state
+	var space: PhysicsDirectSpaceState3D = _player.get_world_3d().direct_space_state
 	if space == null:
 		return true
 	var query := PhysicsRayQueryParameters3D.create(

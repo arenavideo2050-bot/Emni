@@ -48,8 +48,13 @@ func _process(delta: float) -> void:
 		_apply_rotation()
 	# Wider lens on upright phones so the street is not cropped.
 	($SpringArm3D/Camera3D as Camera3D).fov = 84.0 if UIManager.is_portrait() else 70.0
-	# Phase 5 polish: ease the camera closer during dialogues.
-	var target_length := 4.2 if DialogueSystem.is_active else 5.2
+	# Phase 5 polish: ease the camera closer during dialogues; Phase 8
+	# pulls it back behind the car so the whole vehicle stays in frame.
+	var target_length := 5.2
+	if DialogueSystem.is_active:
+		target_length = 4.2
+	elif drive_target != null and is_instance_valid(drive_target):
+		target_length = 6.6
 	if is_instance_valid(spring_arm):
 		spring_arm.spring_length = lerpf(spring_arm.spring_length, target_length, delta * 3.0)
 	if not InputManager.touch_mode:

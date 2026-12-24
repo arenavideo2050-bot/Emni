@@ -245,8 +245,8 @@ func _mission_has_stage(mission_id: String, stage_type: String) -> bool:
 ## enemy presets — the HUD and the bot both read these stats.
 func _test_weapon_stats() -> void:
 	var combat_script: GDScript = load("res://scripts/player/player_combat.gd")
-	_check(combat_script != null, "player_combat.gd loads")
-	if combat_script == null:
+	_check(combat_script != null and combat_script.can_instantiate(), "player_combat.gd loads")
+	if combat_script == null or not combat_script.can_instantiate():
 		return
 	var fists: Dictionary = combat_script.weapon_stats("fists")
 	var pistol: Dictionary = combat_script.weapon_stats("pistol")
