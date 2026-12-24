@@ -16,12 +16,9 @@ grow_vertical = 2
 mouse_filter = 0
 
 [node name="Joystick" type="Control" parent="."]
-anchor_top = 1.0
+anchor_top = 0.2
+anchor_right = 0.45
 anchor_bottom = 1.0
-offset_left = 36.0
-offset_top = -196.0
-offset_right = 196.0
-offset_bottom = -36.0
 script = ExtResource("2_joy")
 
 [node name="JumpButton" type="Button" parent="."]

@@ -51,7 +51,8 @@ const { chromium } = require('playwright');
     await shot('start');
     if (phone) {
       const k = Math.min(width, height) / 648; // design px -> CSS px
-      const stick = [116 * k, height - 116 * k];
+      // Deliberately away from the drawn stick: it must follow the thumb.
+      const stick = [width * 0.25, height * 0.65];
       await drag(stick, [stick[0], stick[1] - 60 * k], 4); // walk forward
       await wait(2);
       await shot('walked');
