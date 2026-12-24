@@ -56,12 +56,16 @@ func _drive_shot(game: Node) -> void:
 			if chaser != null:
 				game.pursuit.add_child(chaser)
 	if chaser != null:
-		# Pose the patrol in front of the player, guns facing them.
+		# Pose the patrol straight down the camera's line of sight so it
+		# is guaranteed to be in frame, facing the player.
 		chaser.chase_target = null
 		chaser.speed = 0.0
 		chaser.rotation.y = parked.rotation.y + PI
-		chaser.global_position = parked.global_position \
-			+ parked.global_transform.basis.z * 11.0 + Vector3(2.6, 0.2, 0.0)
+		var camera := get_viewport().get_camera_3d()
+		if camera != null:
+			chaser.global_position = camera.global_position \
+				- camera.global_transform.basis.z * 13.0
+			chaser.global_position.y = parked.global_position.y + 0.1
 	await _shot("chase")
 	game.pursuit.clear()
 	parked.throttle_override = 0.0
