@@ -108,8 +108,10 @@ func damage_multiplier(attacker_position: Vector3) -> float:
 
 
 func _forward() -> Vector3:
-	var yaw := _player.rotation.y
-	var model := _player.get_node_or_null("Model")
+	# _player is untyped on purpose: PlayerController <-> PlayerCombat
+	# would otherwise be a cyclic class reference.
+	var yaw: float = _player.rotation.y
+	var model: Node = _player.get_node_or_null("Model")
 	if model is Node3D:
 		yaw = (model as Node3D).rotation.y
 	return Vector3(sin(yaw), 0.0, cos(yaw))

@@ -169,7 +169,7 @@ func _test_combat_damage() -> void:
 	# Armour eats 60% of a hit until it is used up.
 	var plated: Dictionary = combat_script.resolve_damage(100.0, 50.0, 40.0)
 	_check(is_equal_approx(float(plated["armor"]), 26.0), "armour absorbs 24 of a 40 damage hit")
-	_check(is_equal_approx(float(plated["health"]), 76.0), "the remaining 16 reaches health")
+	_check(is_equal_approx(float(plated["health"]), 84.0), "the remaining 16 reaches health")
 	var lethal: Dictionary = combat_script.resolve_damage(10.0, 0.0, 99.0)
 	_check(is_equal_approx(float(lethal["health"]), 0.0), "health never drops below zero")
 	var negative: Dictionary = combat_script.resolve_damage(100.0, 20.0, -5.0)
