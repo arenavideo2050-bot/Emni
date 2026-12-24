@@ -276,6 +276,10 @@ func _build_car() -> void:
 	_box(_model, Vector3(1.85, 0.55, 4.1), Vector3(0, 0.68, 0), paint)
 	_box(_model, Vector3(1.6, 0.52, 1.9), Vector3(0, 1.18, -0.15), paint.lightened(0.08))
 	_box(_model, Vector3(1.62, 0.34, 1.55), Vector3(0, 1.2, -0.15), Color(0.13, 0.17, 0.21))
+	# Rear window and tail lights: the car has to read from the chase camera.
+	_box(_model, Vector3(1.34, 0.32, 0.06), Vector3(0, 1.2, -1.09), Color(0.12, 0.16, 0.2))
+	for x in [-0.66, 0.66]:
+		_box(_model, Vector3(0.3, 0.14, 0.08), Vector3(x, 0.82, -2.06), Color(0.72, 0.16, 0.12))
 	_box(_model, Vector3(1.9, 0.16, 0.28), Vector3(0, 0.5, 2.05), Color(0.22, 0.22, 0.24))
 	_box(_model, Vector3(1.9, 0.16, 0.28), Vector3(0, 0.5, -2.05), Color(0.22, 0.22, 0.24))
 	for x in [-0.62, 0.62]:

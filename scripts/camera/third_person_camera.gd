@@ -17,7 +17,7 @@ var pitch: float = -0.22  # slight high-angle view at spawn
 ## Set by PlayerController while driving: the camera eases behind the
 ## car / rickshaw so steering lines up with what the player sees.
 var drive_target: Node3D = null
-const DRIVE_PITCH := -0.06
+const DRIVE_PITCH := -0.12
 var _drive_blend: float = 0.0
 
 
@@ -62,7 +62,7 @@ func _process(delta: float) -> void:
 	if DialogueSystem.is_active:
 		target_length = 4.2
 	elif driving:
-		target_length = 6.6
+		target_length = 6.2
 	if is_instance_valid(spring_arm):
 		spring_arm.spring_length = lerpf(spring_arm.spring_length, target_length, delta * 3.0)
 	if not InputManager.touch_mode:
