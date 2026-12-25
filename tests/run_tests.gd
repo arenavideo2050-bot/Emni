@@ -329,8 +329,8 @@ func _test_pursuit() -> void:
 	_check(pursuit_script != null and pursuit_script.can_instantiate(), "pursuit_director.gd loads")
 	if pursuit_script != null and pursuit_script.can_instantiate():
 		var director: Node = pursuit_script.new()
-		director.raise_heat(5)
-		_check(int(director.wanted_level) == 3, "the wanted level caps at three stars")
+		director.raise_heat(9)
+		_check(int(director.wanted_level) == 5, "the wanted level caps at five stars")
 		director.clear()
 		_check(int(director.wanted_level) == 0, "clear() drops the wanted level to zero")
 		director.free()
@@ -585,6 +585,7 @@ func _test_traffic_signal() -> void:
 	_check(float(consts.get("STOP_LINE", 0.0)) > 1.0, "there is a stop line")
 	var light: Node = script.new()
 	if light != null:
+		light.set("position", Vector3(9.0, 0.0, 2.0))
 		light.call("force_phase", "red")
 		_check(bool(light.call("is_red")), "the light can be red")
 		_check(float(light.call("phase_time_left")) > 0.0, "a red light has time left")

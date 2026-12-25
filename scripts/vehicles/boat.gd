@@ -29,8 +29,6 @@ const FAR_BANK_DROP := Vector3(0.0, 0.7, -40.6)
 ## Past this z the far bank is nearer than the camp.
 const MID_RIVER_Z := -31.5
 
-var interact_distance: float = 3.4
-
 var _time: float = 0.0
 
 
@@ -46,6 +44,8 @@ func _ready() -> void:
 	steer_rate = 0.85
 	max_health = 500.0
 	health = max_health
+	# A boat is a bigger thing to step into than a car.
+	interact_distance = 3.4
 
 
 func get_prompt() -> String:
@@ -118,28 +118,28 @@ func exit() -> void:
 # --- Model (primitives, like everything else) --------------------------------
 
 func _build_model() -> void:
-	var hull := _box(Vector3(2.6, 0.5, 4.2), Vector3(0.0, 0.25, 0.0), Color(0.36, 0.27, 0.18))
+	var hull := _part(Vector3(2.6, 0.5, 4.2), Vector3(0.0, 0.25, 0.0), Color(0.36, 0.27, 0.18))
 	hull.rotation.x = 0.0
 	# Raised bow and stern planks.
-	_box(Vector3(2.2, 0.32, 1.0), Vector3(0.0, 0.5, 1.7), Color(0.4, 0.3, 0.2))
-	_box(Vector3(2.2, 0.32, 1.0), Vector3(0.0, 0.5, -1.7), Color(0.4, 0.3, 0.2))
+	_part(Vector3(2.2, 0.32, 1.0), Vector3(0.0, 0.5, 1.7), Color(0.4, 0.3, 0.2))
+	_part(Vector3(2.2, 0.32, 1.0), Vector3(0.0, 0.5, -1.7), Color(0.4, 0.3, 0.2))
 	# Gunwales and the plank floor.
 	for x in [-1.3, 1.3]:
-		_box(Vector3(0.14, 0.22, 4.2), Vector3(x, 0.62, 0.0), Color(0.5, 0.4, 0.26))
-	_box(Vector3(2.2, 0.08, 3.2), Vector3(0.0, 0.1, 0.0), Color(0.28, 0.2, 0.14))
+		_part(Vector3(0.14, 0.22, 4.2), Vector3(x, 0.62, 0.0), Color(0.5, 0.4, 0.26))
+	_part(Vector3(2.2, 0.08, 3.2), Vector3(0.0, 0.1, 0.0), Color(0.28, 0.2, 0.14))
 	# Two thwarts and an oar resting across them.
-	_box(Vector3(2.3, 0.1, 0.4), Vector3(0.0, 0.42, 0.5), Color(0.46, 0.36, 0.24))
-	_box(Vector3(2.3, 0.1, 0.4), Vector3(0.0, 0.42, -0.8), Color(0.46, 0.36, 0.24))
-	var oar := _box(Vector3(0.1, 0.1, 3.0), Vector3(0.4, 0.5, 0.0), Color(0.52, 0.42, 0.28))
+	_part(Vector3(2.3, 0.1, 0.4), Vector3(0.0, 0.42, 0.5), Color(0.46, 0.36, 0.24))
+	_part(Vector3(2.3, 0.1, 0.4), Vector3(0.0, 0.42, -0.8), Color(0.46, 0.36, 0.24))
+	var oar := _part(Vector3(0.1, 0.1, 3.0), Vector3(0.4, 0.5, 0.0), Color(0.52, 0.42, 0.28))
 	oar.rotation.y = 0.06
 	# A lantern on the bow post, lit for the night crossing.
 	var post := _cylinder(Vector3(0.0, 0.62, 1.9), 0.05, 0.9, Color(0.34, 0.26, 0.17))
 	post.name = "LanternPost"
-	var lamp := _box(Vector3(0.22, 0.28, 0.22), Vector3(0.0, 1.5, 1.9), Color(1.0, 0.86, 0.55))
+	var lamp := _part(Vector3(0.22, 0.28, 0.22), Vector3(0.0, 1.5, 1.9), Color(1.0, 0.86, 0.55))
 	lamp.name = "Lantern"
 
 
-func _box(size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
+func _part(size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = size

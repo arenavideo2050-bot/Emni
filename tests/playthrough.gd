@@ -559,7 +559,7 @@ func _check_city_extras(game: Node) -> void:
 	game.player.global_position = game.bus_stop.global_position + Vector3(1.4, 0.6, 0.0)
 	await _frames(6)
 	var before_bus := CombatSystem.money
-	var from := game.player.global_position
+	var from: Vector3 = game.player.global_position
 	game.bus_stop.call("interact", game.player)
 	await _frames(4)
 	_check(CombatSystem.money < before_bus, "the conductor takes the fare")
