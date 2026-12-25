@@ -345,7 +345,7 @@ func _test_chapter_1969() -> void:
 	_check(not data.is_empty(), "chapter_1969 loads")
 	_check(int(data.get("year", 0)) == 1969, "the 1969 chapter is dated 1969")
 	_check(str(data.get("intro_cutscene", "")) != "", "1969 opens with an intro cutscene")
-	_check(str(data.get("next_chapter", "")) == "chapter_1971", "1969 leads into 1971")
+	_check(str(data.get("next_chapter", "")) == "chapter_1970", "1969 leads into 1970")
 	for mission_id in data.get("missions", []):
 		var path := "res://data/missions/%s.json" % str(mission_id)
 		_check(FileAccess.file_exists(path), "%s exists" % path)
