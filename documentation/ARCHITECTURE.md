@@ -45,6 +45,8 @@ Gameplay systems (non-autoload):
 | `DeliveryJob` / `MetroStation` / `RickshawRide` | 2024 side work and fast travel (Phase 17) |
 | `BlackoutDrill` / `PatrolSquad` | 1971 blackouts and the camp perimeter (Phase 17) |
 | `ChopShop` | The yard that buys stolen cars (Phase 17) |
+| `CarTheft` | The fence's three-step car order (Phase 18) |
+| `CityPolice` | 2024 traffic sergeant, mobile court, loudspeaker (Phase 18) |
 | `PoliceCheckpost` / `SprayGarage` / `CarDealer` | Road-side systems (Phases 10, 11, 15) |
 
 ## 1b. Combat and mission completion (Phase 7)

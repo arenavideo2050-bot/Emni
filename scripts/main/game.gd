@@ -30,6 +30,8 @@ const SAVE_INTERVAL: float = 15.0
 @onready var metro_station: MetroStation = $MetroStation
 @onready var rickshaw_ride: RickshawRide = $RickshawRide
 @onready var delivery_job: DeliveryJob = $DeliveryJob
+@onready var car_theft: CarTheft = $CarTheft
+@onready var city_police: CityPolice = $CityPolice
 
 var _save_timer: float = 0.0
 var _respawning: bool = false
@@ -67,6 +69,9 @@ func _ready() -> void:
 	metro_station.set_chapter(ChapterManager.current_chapter_id)
 	rickshaw_ride.set_chapter(ChapterManager.current_chapter_id)
 	delivery_job.set_chapter(ChapterManager.current_chapter_id)
+	# Phase 18: the car run and the city's paperwork.
+	car_theft.set_chapter(ChapterManager.current_chapter_id)
+	city_police.set_chapter(ChapterManager.current_chapter_id)
 
 	player.position = SaveSystem.get_player_position()
 	player.interact_prompt_changed.connect(hud.set_interact_prompt)

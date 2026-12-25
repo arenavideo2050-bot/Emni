@@ -777,6 +777,8 @@ func _build_1971_world() -> void:
 	_build_1971_radio_mast()
 	_build_1971_gate()
 	_build_1971_sandbags()
+	# Phase 18: the river at the north edge, with the boat that gets you out.
+	_build_1971_river()
 	_build_trees()
 	_spawn_1971_npcs()
 
@@ -874,6 +876,49 @@ func _build_1971_radio_mast() -> void:
 	add_child(point)
 	point.info_requested.connect(func(title: String, body: String) -> void:
 		info_requested.emit(title, body)
+	)
+
+
+func _build_1971_river() -> void:
+	# A wide strip of water along the north edge, a mud jetty and a country
+	# boat. The boat carries the group the river cutscene is played at.
+	var river := Node3D.new()
+	river.name = "River1971"
+	river.add_to_group("river_1971")
+	add_child(river)
+	_add_box(river, Vector3(64, 0.08, 16), Vector3(0, -0.02, -31), Color(0.13, 0.27, 0.35), false)
+	# Reeds and a mud bank where the water meets the camp.
+	_add_box(river, Vector3(64, 0.1, 1.4), Vector3(0, 0.0, -22.6), Color(0.38, 0.32, 0.2), false)
+	for x in [-22.0, -14.0, 16.0, 24.0]:
+		_add_box(river, Vector3(1.6, 0.5, 0.8), Vector3(x, 0.25, -23.2), Color(0.24, 0.34, 0.18), false)
+	# Jetty: four posts and a plank walk.
+	for x in [-2.4, -0.8, 0.8, 2.4]:
+		_add_cylinder(river, 0.09, 0.09, 1.2, Vector3(x, 0.6, -23.8), Color(0.34, 0.26, 0.17))
+	_add_box(river, Vector3(6.0, 0.12, 1.4), Vector3(0, 1.16, -23.8), Color(0.5, 0.4, 0.28), false)
+
+	var boat := Node3D.new()
+	boat.name = "Boat1971"
+	boat.add_to_group("boat_1971")
+	boat.position = Vector3(0, 0.12, -25.6)
+	add_child(boat)
+	_add_box(boat, Vector3(2.8, 0.5, 1.2), Vector3(0, 0.25, 0), Color(0.36, 0.27, 0.18))
+	_add_box(boat, Vector3(2.4, 0.12, 1.0), Vector3(0, 0.52, 0), Color(0.28, 0.2, 0.14), false)
+	_add_box(boat, Vector3(0.1, 0.1, 3.0), Vector3(0.75, 0.7, 0), Color(0.52, 0.42, 0.28), false)
+	_add_box(boat, Vector3(0.1, 0.1, 3.0), Vector3(-0.75, 0.7, 0), Color(0.52, 0.42, 0.28), false)
+
+	var point := InfoPoint.new()
+	point.name = "BoatPoint"
+	point.position = Vector3(0.0, 0.0, -23.0)
+	point.target_id = "boat_1971"
+	point.prompt_text = tr("hud_prompt_interact")
+	point.info_title_key = "boat_1971_title"
+	point.info_body_key = "boat_1971_body"
+	add_child(point)
+	point.info_requested.connect(func(title: String, body: String) -> void:
+		info_requested.emit(title, body)
+	)
+	point.cutscene_requested.connect(func(cutscene_id: String) -> void:
+		cutscene_requested.emit(cutscene_id)
 	)
 
 

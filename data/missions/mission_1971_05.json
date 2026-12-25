@@ -10,11 +10,27 @@
 			"enemy_type": "razakar",
 			"duration": 12.0,
 			"count": 3,
-			"marker_position": [0.0, 0.0, -12.0],
+			"marker_position": [
+				0.0,
+				0.0,
+				-12.0
+			],
 			"spawn_points": [
-				[-4.0, 0.0, -9.0],
-				[4.0, 0.0, -9.0],
-				[0.0, 0.0, -15.0]
+				[
+					-4.0,
+					0.0,
+					-9.0
+				],
+				[
+					4.0,
+					0.0,
+					-9.0
+				],
+				[
+					0.0,
+					0.0,
+					-15.0
+				]
 			]
 		},
 		{
@@ -22,10 +38,14 @@
 			"type": "cutscene",
 			"target": "camp_gate",
 			"cutscene_id": "cutscene_1971_victory",
-			"marker_position": [0.0, 0.0, -12.0]
+			"marker_position": [
+				0.0,
+				0.0,
+				-12.0
+			]
 		}
 	],
 	"reward_money": 400,
 	"reward_document": "document_1971_victory",
-	"next_mission": null
+	"next_mission": "mission_1971_06"
 }

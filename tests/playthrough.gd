@@ -90,6 +90,7 @@ func _play_chapter(chapter_id: String) -> void:
 		await _check_job_board(game)
 		await _check_blackout(game)
 		await _check_patrol(game)
+		await _check_theft(game)
 	else:
 		_check(get_tree().get_nodes_in_group("skyline_2024").size() >= 4,
 			"modern towers stand in 2024")
@@ -103,6 +104,7 @@ func _play_chapter(chapter_id: String) -> void:
 		await _check_metro(game)
 		await _check_rickshaw(game)
 		await _check_delivery(game)
+		await _check_city_police(game)
 
 	_check(not game.hud.get_node("Control/LetterboxTop").visible, "letterbox hidden in gameplay")
 	_check(game.hud.chapter_label.visible and game.hud.mission_title_label.visible, "HUD shows chapter and mission")
@@ -333,6 +335,90 @@ func _check_patrol(game: Node) -> void:
 			break
 	_check(spotted, "the foot patrol spots you in the open")
 	game.pursuit.clear()
+	game.player.global_position = ChapterManager.get_spawn_position()
+	await _frames(4)
+
+
+## Phase 18b: order a car, take it from the impound lot, deliver it.
+func _check_theft(game: Node) -> void:
+	if game.player.is_driving():
+		InputManager.interact_pressed = true
+		await _frames(6)
+	var before: int = CombatSystem.money
+	game.player.global_position = game.car_theft.global_position + Vector3(1.4, 0.6, 0.0)
+	await _frames(6)
+	game.car_theft.call("interact", game.player)
+	await _frames(4)
+	_check(str(game.car_theft.call("stage")) == "fetch", "the fence takes a car order")
+	var car := get_tree().get_first_node_in_group("theft_car")
+	_check(car is DriveableVehicle, "a seized car waits at the impound lot")
+	if not car is DriveableVehicle:
+		return
+	var body := car as DriveableVehicle
+	body.global_position = game.player.global_position + Vector3(6.0, 0.3, 0.0)
+	await _frames(4)
+	body.call("interact", game.player)
+	await _frames(6)
+	_check(game.player.is_driving(), "the impound car can be taken")
+	if game.player.is_driving():
+		body.global_position = game.car_theft.global_position + Vector3(1.0, 0.3, 0.0)
+		await _frames(10)
+	_check(CombatSystem.money > before, "delivering the car pays")
+	_check(str(game.car_theft.call("stage")) == "idle", "the order closes once the car is in")
+	if game.player.is_driving():
+		InputManager.interact_pressed = true
+		await _frames(6)
+	game.player.global_position = ChapterManager.get_spawn_position()
+	await _frames(4)
+
+
+## Phase 18c: the sergeant fines speed, the court takes a hot car, the mike talks.
+func _check_city_police(game: Node) -> void:
+	_check(bool(game.city_police.call("is_on_duty")), "the city police are on duty in 2024")
+	if game.player.is_driving():
+		InputManager.interact_pressed = true
+		await _frames(6)
+	# The loudspeaker is free: it is a voice, not a fine.
+	game.player.global_position = game.city_police.global_position + Vector3(1.2, 0.6, 0.0)
+	await _frames(6)
+	game.city_police.call("interact", game.player)
+	await _frames(4)
+	_check(int(game.city_police.call("fines")) == 0, "the loudspeaker is not a fine")
+	# Speeding past the sergeant.
+	CombatSystem.add_money(200)
+	var money: int = CombatSystem.money
+	var scene: PackedScene = load("res://scenes/vehicles/vehicle.tscn")
+	if scene == null:
+		_check(false, "vehicle.tscn loads for the city police")
+		return
+	var car := scene.instantiate()
+	game.add_child(car)
+	car.global_position = game.player.global_position + Vector3(4.0, 0.3, 0.0)
+	await _frames(4)
+	game.player.global_position = car.global_position + Vector3(1.6, 0.6, 0.0)
+	await _frames(4)
+	car.call("interact", game.player)
+	await _frames(4)
+	if not game.player.is_driving():
+		_check(false, "the player can take a car to the crossing")
+		return
+	var sergeant: Vector3 = game.city_police.call("sergeant_position")
+	for i in 5:
+		car.set("speed", 16.0)
+		car.global_position = sergeant + Vector3(1.0, 0.3, 0.0)
+		await _frames(2)
+	_check(CombatSystem.money < money, "the sergeant fines speeding")
+	_check(int(game.city_police.call("fines")) >= 1, "the fine is on the record")
+	# Hot car at the mobile court.
+	game.pursuit.raise_heat(1)
+	money = CombatSystem.money
+	var court: Vector3 = game.city_police.call("court_position")
+	for i in 4:
+		car.global_position = court + Vector3(1.0, 0.3, 0.0)
+		await _frames(3)
+	_check(int(game.pursuit.wanted_level) == 0, "the mobile court clears the heat")
+	_check(int(game.city_police.call("fines")) >= 2, "the court writes its own fine")
+	_check(not game.player.is_driving(), "the court sends you home on foot")
 	game.player.global_position = ChapterManager.get_spawn_position()
 	await _frames(4)
 

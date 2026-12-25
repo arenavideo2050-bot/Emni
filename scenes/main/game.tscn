@@ -1,4 +1,4 @@
-[gd_scene load_steps=32 format=3]
+[gd_scene load_steps=34 format=3]
 
 [ext_resource type="Script" path="res://scripts/main/game.gd" id="1_game"]
 [ext_resource type="Script" path="res://scripts/systems/world_builder.gd" id="2_world"]
@@ -26,6 +26,8 @@
 [ext_resource type="Script" path="res://scripts/systems/metro_station.gd" id="24_metro"]
 [ext_resource type="Script" path="res://scripts/systems/rickshaw_ride.gd" id="25_ride"]
 [ext_resource type="Script" path="res://scripts/systems/delivery_job.gd" id="26_delivery"]
+[ext_resource type="Script" path="res://scripts/vehicles/car_theft.gd" id="27_theft"]
+[ext_resource type="Script" path="res://scripts/systems/city_police.gd" id="28_police"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.28, 0.5, 0.82, 1)
@@ -144,6 +146,12 @@ script = ExtResource("25_ride")
 
 [node name="DeliveryJob" type="Node3D" parent="."]
 script = ExtResource("26_delivery")
+
+[node name="CarTheft" type="Node3D" parent="."]
+script = ExtResource("27_theft")
+
+[node name="CityPolice" type="Node3D" parent="."]
+script = ExtResource("28_police")
 
 [node name="DialogueUI" parent="." instance=ExtResource("8_dialogue")]
 

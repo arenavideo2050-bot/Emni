@@ -320,3 +320,31 @@ hud_prompt_delivery,Take a parcel (%d)
 hud_delivery_start,Deliver the parcel in %d s — ৳%d.
 hud_delivery_done,Delivered: +৳%d
 hud_delivery_failed,The customer stopped waiting.
+mission_1971_06_title,The New Frequency
+mission_1971_06_obj_1,Take the new frequency from the camp radio
+mission_1971_06_obj,Tune the mast in the dark
+mission_1971_07_title,Boat Out
+mission_1971_07_obj_1,Get down to the boat on the river
+mission_1971_07_obj_2,Shake the searchlight
+mission_1971_07_obj,Cross the river in the boat
+cut_1971_river_1,The water is black. The boat is where it should be.
+cut_1971_river_2,"Two oars, one lantern, and the far bank somewhere ahead."
+cut_1971_river_3,"Behind them the camp goes dark again, and stays dark."
+doc_1971_blackout_title,Camp radio log
+doc_1971_blackout_body,"A frequency written twice, once for the day and once for after dark. Next to it, in a different hand: ""for the boats""."
+doc_1971_river_title,The boatman's note
+doc_1971_river_body,"A list of crossings, dates and numbers of people. The last line is just ""they got across""."
+boat_1971_title,The boat
+boat_1971_body,"A country boat, wide enough for a family and quiet enough to slip past a searchlight."
+theft_sign,Car orders
+hud_prompt_theft,Take a car order (%d)
+hud_prompt_theft_wait,Bring the ordered car into the yard
+hud_theft_accepted,Order placed: the impound lot has one for you (paid %d)
+hud_theft_loaded,The car is in the yard. Hold still while the plates come off.
+hud_theft_no_car,No ordered car in the yard yet.
+hud_theft_paid,Car delivered: +৳%d
+hud_prompt_mike,Use the loudspeaker
+hud_mike_announce,Your voice rolls down the street: the market is open.
+hud_sergeant_fine,The sergeant writes you up: -৳%d
+hud_court_fine,The mobile court impounds the car and sends you home: -৳%d
+hud_city_no_money,No taka to pay the fine.

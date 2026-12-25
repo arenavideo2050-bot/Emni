@@ -13,7 +13,7 @@ covering Bangladesh's history from **1952 to 2024**.
 
 Chapters 1952, 1969, 1970, 1971 and 2024 are playable with placeholder (primitive-shape)
 graphics and original synthesized music. CI (`.github/workflows/tests.yml`, Godot 4.3) checks that
-every script loads, runs the unit tests, has a bot finish all 27
+every script loads, runs the unit tests, has a bot finish all 29
 missions across five chapters, and checks the exported pack, and plays the Web build in Chromium (PC and phone).
 
 **Phase 7 — action update (GTA-style loop).** Health, armour and taka;
@@ -41,6 +41,17 @@ garage** (৳60) to be repainted, repaired and forgotten. Patrol jeeps
 strobe red/blue and wail a siren, and the radio crackles a dispatch line
 when the heat rises. See `documentation/PHASE_9_PLAN.md` and
 `documentation/PHASE_10_PLAN.md` (`documentation/chase_preview.jpg`).
+
+**Phase 18 — three small doors.** The 1971 chapter no longer ends at the
+sandbags: a new frequency is taken from the camp radio, tuned in the dark, and
+the night ends in a country boat crossing the river behind the camp
+(`mission_1971_06`, `mission_1971_07`, `cutscene_1971_river`). Behind the chop
+shop the fence now takes **car orders** — order one, take the seized car from
+the thana's impound lot, roll it into the yard and the plates come off for
+৳260. And 2024 has its own authorities: a traffic sergeant who fines speeding,
+a mobile court that impounds a hot car and sends you home, and a
+city-corporation loudspeaker you can talk into. See
+`documentation/PHASE_18_PLAN.md`.
 
 **Not yet verified:** real Windows and Android devices, touch controls
 by hand, performance, and an independent check of the historical text.

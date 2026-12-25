@@ -41,6 +41,9 @@ func _ready() -> void:
 	_test_chop_shop()
 	_test_vehicle_upgrades()
 	_test_2024_side_work()
+	_test_chapter_1971_night()
+	_test_theft_chain()
+	_test_city_police()
 	_test_voice_files()
 	_test_localization_files()
 
@@ -110,6 +113,7 @@ func _test_mission_json() -> void:
 	var mission_ids := ["mission_01", "mission_02", "mission_03", "mission_04", "mission_05",
 		"mission_1971_00", "mission_1971_01", "mission_1971_02", "mission_1971_02b",
 		"mission_1971_03", "mission_1971_04", "mission_1971_05",
+		"mission_1971_06", "mission_1971_07",
 		"mission_2024_01", "mission_2024_02", "mission_2024_03", "mission_2024_04", "mission_2024_05"]
 	for mission_id in mission_ids:
 		var path := "res://data/missions/%s.json" % mission_id
@@ -153,6 +157,7 @@ func _test_document_json() -> void:
 	for name in ["document_notice_1952", "document_student_letter_1952", "document_teacher_diary_1952", "document_21_february_1952",
 		"document_1971_searchlight", "document_1971_ration", "document_1971_radio", "document_1971_ayesha", "document_1971_victory",
 		"document_1971_crossing", "document_1971_wireless",
+		"document_1971_blackout", "document_1971_river",
 		"document_2024_archive", "document_2024_fare", "document_2024_memorial"]:
 		var path := "res://data/documents/%s.json" % name
 		_check(FileAccess.file_exists(path), "%s exists" % path)
@@ -171,7 +176,7 @@ func _test_cutscene_json() -> void:
 	var cutscene_script: GDScript = load("res://scripts/systems/cutscene_player.gd")
 	_check(cutscene_script != null, "cutscene_player.gd loads")
 	for name in ["cutscene_1952_21_february", "cutscene_1971_intro", "cutscene_1971_victory",
-			"cutscene_2024_intro", "cutscene_2024_remember"]:
+			"cutscene_2024_intro", "cutscene_2024_remember", "cutscene_1971_river"]:
 		var path := "res://data/cutscenes/%s.json" % name
 		_check(FileAccess.file_exists(path), "%s exists" % path)
 		if FileAccess.file_exists(path):
@@ -414,6 +419,89 @@ func _test_time_of_day() -> void:
 		clock.call("set_chapter", "chapter_1952")
 		_check(float(clock.get("hour")) < 12.0, "1952 opens in the morning")
 		clock.free()
+
+
+## Phase 18a: 1971 ends at the river, after dark.
+func _test_chapter_1971_night() -> void:
+	var chapter: Dictionary = ChapterManager.load_chapter_data("chapter_1971")
+	var missions: Array = chapter.get("missions", [])
+	_check(missions.size() == 9, "1971 now runs nine missions")
+	_check(str(missions[missions.size() - 2]) == "mission_1971_06", "the radio mission comes after the last stand")
+	_check(str(missions[missions.size() - 1]) == "mission_1971_07", "the boat mission closes the chapter")
+	var last_stand: Variant = JSON.parse_string(
+		FileAccess.get_file_as_string("res://data/missions/mission_1971_05.json"))
+	_check(typeof(last_stand) == TYPE_DICTIONARY
+		and str((last_stand as Dictionary).get("next_mission", "")) == "mission_1971_06",
+		"the last stand chains into the radio mission")
+	for name in ["mission_1971_06", "mission_1971_07"]:
+		var path := "res://data/missions/%s.json" % name
+		_check(FileAccess.file_exists(path), "%s exists" % path)
+		if FileAccess.file_exists(path):
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+			_check(typeof(parsed) == TYPE_DICTIONARY, "%s parses" % name)
+			if typeof(parsed) == TYPE_DICTIONARY:
+				var script: GDScript = load("res://scripts/missions/mission_system.gd")
+				_check(script.validate_mission_data(parsed).is_empty(),
+					"%s validates" % name)
+				_check(str((parsed as Dictionary).get("reward_document", "")) != "",
+					"%s pays an archive record" % name)
+	_check(FileAccess.file_exists("res://data/cutscenes/cutscene_1971_river.json"),
+		"the river cutscene exists")
+	var boat_stage: Variant = JSON.parse_string(
+		FileAccess.get_file_as_string("res://data/missions/mission_1971_07.json"))
+	if typeof(boat_stage) == TYPE_DICTIONARY:
+		var stages: Array = (boat_stage as Dictionary).get("stages", [])
+		_check(stages.size() == 3, "the boat mission has three stages")
+		var last: Dictionary = stages[stages.size() - 1] if not stages.is_empty() else {}
+		_check(str(last.get("type", "")) == "cutscene", "the boat mission ends on a cutscene")
+		_check(str(last.get("target", "")) == "boat_1971", "the cutscene plays at the boat")
+
+
+## Phase 18b: the three-step car order.
+func _test_theft_chain() -> void:
+	var script: GDScript = load("res://scripts/vehicles/car_theft.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "car_theft.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(int(consts.get("PAYOUT", 0)) > 0, "a delivered car pays")
+	_check(float(consts.get("YARD_RADIUS", 0.0)) > 1.0, "the yard has a size")
+	_check(float(consts.get("COOLDOWN", 0.0)) > 0.0, "the fence takes a break between orders")
+	var impound: Vector3 = consts.get("IMPOUND", Vector3.ZERO)
+	var fence: Vector3 = consts.get("FENCE", Vector3.ZERO)
+	_check(impound.distance_to(fence) > 10.0, "the impound lot is a drive away from the yard")
+	var theft: Node = script.new()
+	if theft != null:
+		theft.call("set_chapter", "chapter_1952")
+		_check(str(theft.call("stage")) == "idle", "the fence starts idle")
+		_check(not bool(theft.call("is_active")), "no order runs at spawn")
+		_check(str(theft.call("get_prompt")).contains(str(consts.get("PAYOUT", 0))),
+			"the prompt names the payout")
+		theft.free()
+
+
+## Phase 18c: 2024's three small authorities.
+func _test_city_police() -> void:
+	var script: GDScript = load("res://scripts/systems/city_police.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "city_police.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(int(consts.get("SPEED_LIMIT", 0)) > 0, "there is a speed limit")
+	_check(int(consts.get("SPEED_FINE", 0)) > 0, "speeding costs taka")
+	_check(int(consts.get("COURT_FINE", 0)) > 0, "the mobile court costs taka")
+	var police: Node = script.new()
+	if police != null:
+		police.call("set_chapter", "chapter_1952")
+		_check(not bool(police.call("is_on_duty")), "no city police before 2024")
+		police.call("set_chapter", "chapter_2024")
+		_check(bool(police.call("is_on_duty")), "the city police work in 2024")
+		_check(str(police.call("get_prompt")).length() > 0, "the loudspeaker has a prompt")
+		_check(int(police.call("fines")) == 0, "nobody has been fined yet")
+		var sergeant: Vector3 = police.call("sergeant_position")
+		var court: Vector3 = police.call("court_position")
+		_check(sergeant.distance_to(court) > 5.0, "the court and the crossing are apart")
+		police.free()
 
 
 ## Phase 17a: the blackout drill dims the sky and schedules itself.
