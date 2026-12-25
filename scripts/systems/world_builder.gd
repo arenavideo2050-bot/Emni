@@ -38,6 +38,9 @@ func _ready() -> void:
 		_build_1952_world()
 	_build_boundary()
 	_bake_static()
+	# Anything with its own script has to be added after the bake, or its
+	# meshes are merged into the static scenery and freed.
+	_post_build(chapter)
 
 
 func _build_1952_world() -> void:
@@ -896,16 +899,6 @@ func _build_1971_river() -> void:
 		_add_cylinder(river, 0.09, 0.09, 1.2, Vector3(x, 0.6, -23.8), Color(0.34, 0.26, 0.17))
 	_add_box(river, Vector3(6.0, 0.12, 1.4), Vector3(0, 1.16, -23.8), Color(0.5, 0.4, 0.28), false)
 
-	var boat := Node3D.new()
-	boat.name = "Boat1971"
-	boat.add_to_group("boat_1971")
-	boat.position = Vector3(0, 0.12, -25.6)
-	add_child(boat)
-	_add_box(boat, Vector3(2.8, 0.5, 1.2), Vector3(0, 0.25, 0), Color(0.36, 0.27, 0.18))
-	_add_box(boat, Vector3(2.4, 0.12, 1.0), Vector3(0, 0.52, 0), Color(0.28, 0.2, 0.14), false)
-	_add_box(boat, Vector3(0.1, 0.1, 3.0), Vector3(0.75, 0.7, 0), Color(0.52, 0.42, 0.28), false)
-	_add_box(boat, Vector3(0.1, 0.1, 3.0), Vector3(-0.75, 0.7, 0), Color(0.52, 0.42, 0.28), false)
-
 	var point := InfoPoint.new()
 	point.name = "BoatPoint"
 	point.position = Vector3(0.0, 0.0, -23.0)
@@ -920,6 +913,43 @@ func _build_1971_river() -> void:
 	point.cutscene_requested.connect(func(cutscene_id: String) -> void:
 		cutscene_requested.emit(cutscene_id)
 	)
+
+	# Phase 19: the far bank the boat is rowed to — sand, a hut and a note.
+	_add_box(self, Vector3(44, 0.6, 5.0), Vector3(0, 0.2, -41.5), Color(0.52, 0.45, 0.31), true)
+	_add_box(self, Vector3(3.0, 2.2, 3.0), Vector3(-2.5, 1.6, -42.5), Color(0.58, 0.5, 0.36), true)
+	_add_box(self, Vector3(3.6, 0.16, 3.6), Vector3(-2.5, 2.8, -42.5), Color(0.42, 0.33, 0.22), false)
+	_add_box(self, Vector3(0.9, 1.6, 0.12), Vector3(-2.5, 1.3, -41.0), Color(0.24, 0.18, 0.12), false)
+	for x in [-6.0, 5.0]:
+		_add_cylinder(self, 0.09, 0.09, 2.2, Vector3(x, 1.1, -43.8), Color(0.3, 0.24, 0.15))
+	_add_box(self, Vector3(0.12, 0.12, 8.0), Vector3(-0.5, 2.2, -43.8), Color(0.34, 0.28, 0.18), false)
+	var bank_point := InfoPoint.new()
+	bank_point.name = "FarBankPoint"
+	bank_point.position = Vector3(-1.4, 0.5, -40.6)
+	bank_point.target_id = "far_bank"
+	bank_point.prompt_text = tr("hud_prompt_interact")
+	bank_point.info_title_key = "far_bank_title"
+	bank_point.info_body_key = "far_bank_body"
+	bank_point.document_id = "document_1971_far_bank"
+	add_child(bank_point)
+	bank_point.info_requested.connect(func(title: String, body: String) -> void:
+		info_requested.emit(title, body)
+	)
+
+
+## Chapter-specific things that carry their own script. Runs after the bake.
+func _post_build(chapter: String) -> void:
+	if chapter == "chapter_1971":
+		_spawn_1971_boat()
+
+
+## The boat the camp's last mission is played at — a real, rowable vehicle.
+func _spawn_1971_boat() -> void:
+	var boat := RowBoat.new()
+	boat.name = "Boat1971"
+	add_child(boat)
+	boat.global_position = Vector3(0.0, 0.16, -26.2)
+	# Bow up the river: a boat at the dock waits pointing at the far bank.
+	boat.rotation.y = PI
 
 
 func _build_1971_gate() -> void:

@@ -13,6 +13,10 @@ const RUN_SPEED := 5.5
 const INSPECT_TIME := 1.4
 const COOLDOWN := 8.0
 const ARM_LIFT := 78.0
+## Phase 19: show your papers on foot and the arm goes up for a while, even
+## for a car the constable would otherwise call in — but not for a hot one.
+const PAPER_GRACE := 12.0
+const PAPER_MAX_HEAT := 1
 
 var interact_distance: float = 3.2
 
@@ -21,6 +25,7 @@ var _open: bool = true
 var _stop_timer: float = 0.0
 var _cooldown: float = 0.0
 var _hint_timer: float = 0.0
+var _paper_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -45,14 +50,32 @@ func is_barrier_open() -> bool:
 	return _open
 
 
-## On foot the constable just waves you past.
+## On foot: show the papers. Clean or merely suspicious (one star) gets the
+## arm up for PAPER_GRACE seconds; hotter than that and the constable is not
+## interested in paper.
 func interact(_player: Node3D) -> void:
-	_toast("hud_checkpost_walk")
+	var director := get_tree().get_first_node_in_group("pursuit")
+	var wanted := 0
+	if director != null:
+		wanted = int(director.get("wanted_level"))
+	if wanted > PAPER_MAX_HEAT:
+		_toast("hud_checkpost_papers_refused")
+		return
+	_open = true
+	_paper_timer = PAPER_GRACE
+	_toast("hud_checkpost_papers")
+	AudioManager.play_pickup()
+
+
+## Seconds of paper-pass left — exposed for the tests.
+func paper_grace() -> float:
+	return _paper_timer
 
 
 func _process(delta: float) -> void:
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	_hint_timer = maxf(_hint_timer - delta, 0.0)
+	_paper_timer = maxf(_paper_timer - delta, 0.0)
 	_animate_arm(delta)
 
 	var director := get_tree().get_first_node_in_group("pursuit")
@@ -74,13 +97,14 @@ func _process(delta: float) -> void:
 	var speed := _speed_of(car)
 	if speed > STOP_SPEED:
 		_stop_timer = 0.0
-		_open = wanted == 0
+		_open = wanted == 0 or _paper_timer > 0.0
 		if wanted > 0 and speed > RUN_SPEED:
 			_radio_it_in(director)
 		return
 
-	# Stopped inside the zone: the constable walks over for a look.
-	_open = wanted == 0
+	# Stopped inside the zone: the constable walks over for a look. A
+	# hand-shown paper-pass keeps the arm up while it lasts.
+	_open = wanted == 0 or _paper_timer > 0.0
 	_stop_timer += delta
 	if _stop_timer < INSPECT_TIME:
 		return

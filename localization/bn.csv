@@ -348,3 +348,24 @@ hud_mike_announce,তোমার গলা রাস্তা দিয়ে �
 hud_sergeant_fine,সার্জেন্ট মামলা লিখে দিল: -৳%d
 hud_court_fine,মোবাইল কোর্ট গাড়িটা জব্দ করে তোমাকে বাড়ি পাঠাল: -৳%d
 hud_city_no_money,জরিমানা দেওয়ার টাকা নেই।
+hud_prompt_boat,নৌকা বাও
+far_bank_title,ওপারের চর
+far_bank_body,"বালি, একটা জেলের কুঁড়েঘর, আর পাথরের নিচে রেখে যাওয়া একটা চিরকুট — পরে যে আসবে তার জন্য।"
+doc_1971_far_bank_title,ওপারের চর থেকে চিরকুট
+doc_1971_far_bank_body,এক রাতেই ছয়বার পারাপার — লাঠিতে দাগ কেটে গোনা। সপ্তম দাগটা অসম্পূর্ণ।
+archive_added,আর্কাইভে যোগ হলো
+archive_gallery_count,সংরক্ষিত: %d / %d
+archive_locked,— এখনো পাওয়া যায়নি —
+archive_locked_hint,খেলা চালিয়ে যাও; রেকর্ডটা এখনো বাকি।
+hud_red_light_fine,লাল বাতিতে পেরিয়েছ: -৳%d
+hud_prompt_bus,বাসে ওঠো (%d)
+hud_prompt_bus_wait,বাস চলছে
+hud_bus_paid,কন্ডাক্টর ভাড়া নিল: -৳%d
+hud_bus_arrive,"বাস থামল, তুমি নেমে গেলে।"
+hud_bus_no_money,ভাড়ার টাকা নেই।
+hud_bus_on_foot,আগে গাড়ি থেকে নামো।
+bus_stop_sign,বাস
+hud_checkpost_papers,কনস্টেবল কাগজ দেখে লাঠিটা তুলে দিল।
+hud_checkpost_papers_refused,এত তাড়া লাগানো অবস্থায় কাগজে কাজ হবে না।
+hud_roadblock,কন্ট্রোল: সামনে রাস্তা বন্ধ — কেউ পার হবে না।
+hud_spotlight_wave,আলোটা তোমার উপরেই আছে। কন্ট্রোল সবাইকে পাঠাচ্ছে।

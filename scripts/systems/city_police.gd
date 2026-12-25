@@ -20,6 +20,9 @@ const SPEED_FINE := 30
 const COURT_FINE := 50
 const SERGEANT_RADIUS := 9.0
 const COURT_RADIUS := 7.0
+const RED_LIGHT_FINE := 20
+const RED_LIGHT_COOLDOWN := 10.0
+const RED_LIGHT_SPEED := 3.0
 const SPEED_COOLDOWN := 12.0
 const COURT_COOLDOWN := 20.0
 const MIKE_COOLDOWN := 5.0
@@ -34,6 +37,7 @@ var _on_duty: bool = false
 var _speed_cooldown: float = 0.0
 var _court_cooldown: float = 0.0
 var _mike_cooldown: float = 0.0
+var _red_cooldown: float = 0.0
 var _fines: int = 0
 
 
@@ -94,6 +98,7 @@ func _process(delta: float) -> void:
 	_speed_cooldown = maxf(_speed_cooldown - delta, 0.0)
 	_court_cooldown = maxf(_court_cooldown - delta, 0.0)
 	_mike_cooldown = maxf(_mike_cooldown - delta, 0.0)
+	_red_cooldown = maxf(_red_cooldown - delta, 0.0)
 	if not _on_duty:
 		return
 	var player := _player_body()
@@ -106,6 +111,15 @@ func _process(delta: float) -> void:
 	var kmh := 0
 	if car.has_method("kmh"):
 		kmh = int(car.call("kmh"))
+	# Phase 19: the crossing light. Rolling over the stop line on red is a
+	# fine of its own, and it does not need anybody to be watching.
+	if _red_cooldown <= 0.0 and kmh > int(RED_LIGHT_SPEED * 3.6):
+		var light := _traffic_signal()
+		if light != null and bool(light.call("is_red")) \
+				and bool(light.call("is_at_stop_line", car.global_position)):
+			_red_cooldown = RED_LIGHT_COOLDOWN
+			_fine(RED_LIGHT_FINE, "hud_red_light_fine")
+			return
 	# Speeding past the sergeant.
 	if _speed_cooldown <= 0.0 and kmh > SPEED_LIMIT \
 			and car.global_position.distance_to(SERGEANT_POS) <= SERGEANT_RADIUS:
@@ -138,6 +152,16 @@ func _detain(player: Node3D, car: Node3D) -> void:
 	if pursuit != null and pursuit.has_method("clear"):
 		pursuit.call("clear")
 	_toast_amount("hud_court_fine", COURT_FINE)
+
+
+func _traffic_signal() -> Node3D:
+	if not is_inside_tree():
+		return null
+	for node in get_tree().get_nodes_in_group("traffic_signal"):
+		var body := node as Node3D
+		if body != null and is_instance_valid(body):
+			return body
+	return null
 
 
 func _player_body() -> Node3D:

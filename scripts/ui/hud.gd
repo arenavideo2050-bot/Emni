@@ -400,9 +400,12 @@ func set_vehicle_speed(kmh: int) -> void:
 func set_wanted(level: int) -> void:
 	if _wanted_label == null:
 		return
-	var stars := clampi(level, 0, 3)
+	var stars := clampi(level, 0, 5)
 	_wanted_label.text = "" if stars == 0 else "★".repeat(stars)
+	# Four and five stars are the heavy end of the scale: the label runs hot.
 	_wanted_label.modulate = Color(1.0, 0.55, 0.35, 1.0) if stars > 0 else Color(1, 1, 1, 1)
+	if stars >= 4:
+		_wanted_label.modulate = Color(1.0, 0.32, 0.3, 1.0)
 
 
 func set_money(amount: int) -> void:

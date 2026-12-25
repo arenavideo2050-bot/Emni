@@ -91,6 +91,9 @@ func _play_chapter(chapter_id: String) -> void:
 		await _check_blackout(game)
 		await _check_patrol(game)
 		await _check_theft(game)
+		await _check_boat(game)
+		await _check_heat_five(game)
+		await _check_archive(game)
 	else:
 		_check(get_tree().get_nodes_in_group("skyline_2024").size() >= 4,
 			"modern towers stand in 2024")
@@ -105,6 +108,7 @@ func _play_chapter(chapter_id: String) -> void:
 		await _check_rickshaw(game)
 		await _check_delivery(game)
 		await _check_city_police(game)
+		await _check_city_extras(game)
 
 	_check(not game.hud.get_node("Control/LetterboxTop").visible, "letterbox hidden in gameplay")
 	_check(game.hud.chapter_label.visible and game.hud.mission_title_label.visible, "HUD shows chapter and mission")
@@ -421,6 +425,156 @@ func _check_city_police(game: Node) -> void:
 	_check(int(game.pursuit.wanted_level) == 0, "the mobile court clears the heat")
 	_check(int(game.city_police.call("fines")) >= 2, "the court writes its own fine")
 	_check(not game.player.is_driving(), "the court sends you home on foot")
+	game.player.global_position = ChapterManager.get_spawn_position()
+	await _frames(4)
+
+
+## Phase 19b: the archive screen lists every record, found or not.
+func _check_archive(game: Node) -> void:
+	var ui := game.get_node_or_null("ArchiveUI")
+	_check(ui != null, "the archive screen is in the game")
+	if ui == null:
+		return
+	ui.call("open_archive")
+	await _frames(4)
+	_check(bool(ui.get("visible")), "H opens the archive")
+	var entries: Array = ui.call("gallery_entries")
+	_check(entries.size() == HistoricalArchive.DOCUMENT_IDS.size(),
+		"the gallery shows every record, found or not")
+	var locked := 0
+	for entry in entries:
+		var button := entry as Button
+		if button == null:
+			continue
+		if button.disabled:
+			locked += 1
+			_check(not button.text.contains("1971") or button.text.contains("—"),
+				"a locked record does not give away its title")
+	_check(locked >= 1, "an unfinished archive shows what is missing")
+	ui.call("close_archive")
+	await _frames(4)
+	_check(not bool(ui.get("visible")), "the archive closes again")
+
+
+## Phase 19a: the boat is rowable, stays on the water and lands on the far bank.
+func _check_boat(game: Node) -> void:
+	if game.player.is_driving():
+		InputManager.interact_pressed = true
+		await _frames(6)
+	var boat: RowBoat = null
+	for node in get_tree().get_nodes_in_group("boat_1971"):
+		var row := node as RowBoat
+		if row != null:
+			boat = row
+			break
+	_check(boat != null, "the camp boat is a vehicle you can row")
+	if boat == null:
+		return
+	game.player.global_position = boat.global_position + Vector3(1.6, 0.6, 0.0)
+	await _frames(8)
+	boat.call("interact", game.player)
+	await _frames(8)
+	_check(game.player.is_driving(), "E puts the player in the boat")
+	_check(bool(boat.call("is_rowing")), "the boat knows someone is at the oars")
+	var start_z: float = boat.global_position.z
+	boat.throttle_override = 1.0
+	await _frames(60)
+	_check(boat.global_position.z < start_z - 0.5, "the boat rows up the river")
+	_check(boat.global_position.z >= -39.6, "the hull does not row out of the water")
+	# Row the rest of the crossing.
+	for i in 6:
+		boat.throttle_override = 1.0
+		await _frames(40)
+	boat.throttle_override = 0.0
+	await _frames(6)
+	_check(str(boat.call("bank")) == "far", "the boat reaches the far bank")
+	boat.call("exit")
+	await _frames(10)
+	_check(not game.player.is_driving(), "the player steps out of the boat")
+	_check(game.player.global_position.y > 0.3, "the player steps out onto dry land")
+	# Leave the boat at the dock: the chapter's last cutscene is played there.
+	boat.global_position = Vector3(0.0, 0.16, -26.2)
+	boat.rotation.y = PI
+	game.player.global_position = ChapterManager.get_spawn_position()
+	await _frames(4)
+
+
+## Phase 19d: four stars block the road, five keep the beam on you.
+func _check_heat_five(game: Node) -> void:
+	game.pursuit.clear()
+	await _frames(4)
+	game.pursuit.raise_heat(4)
+	await _frames(24)
+	_check(int(game.pursuit.wanted_level) == 4, "the wanted level climbs to four")
+	_check(int(game.pursuit.roadblock_count()) >= 1, "four stars put a roadblock in the road")
+	game.pursuit.raise_heat(1)
+	await _frames(24)
+	_check(int(game.pursuit.wanted_level) == 5, "the wanted level reaches five")
+	_check(get_tree().get_nodes_in_group("helicopter").size() >= 1,
+		"five stars keep the searchlight up")
+	game.pursuit.clear()
+	await _frames(12)
+	_check(int(game.pursuit.roadblock_count()) == 0, "clearing the heat clears the roadblock")
+	_check(get_tree().get_nodes_in_group("helicopter").is_empty(),
+		"clearing the heat sends the helicopter home")
+	game.player.global_position = ChapterManager.get_spawn_position()
+	await _frames(4)
+
+
+## Phase 19c: red light, bus fare, and a paper-pass at the barrier.
+func _check_city_extras(game: Node) -> void:
+	if game.player.is_driving():
+		InputManager.interact_pressed = true
+		await _frames(6)
+	# The crossing light: roll over the line on red and it costs.
+	CombatSystem.add_money(200)
+	var money: int = CombatSystem.money
+	game.traffic_signal.call("force_phase", "red")
+	var scene: PackedScene = load("res://scenes/vehicles/vehicle.tscn")
+	if scene == null:
+		_check(false, "vehicle.tscn loads for the crossing light")
+		return
+	var car := scene.instantiate()
+	game.add_child(car)
+	car.global_position = game.traffic_signal.global_position + Vector3(0.0, 0.3, 6.0)
+	await _frames(6)
+	game.player.global_position = car.global_position + Vector3(1.6, 0.6, 0.0)
+	await _frames(6)
+	car.call("interact", game.player)
+	await _frames(6)
+	if not game.player.is_driving():
+		_check(false, "the player can take a car to the crossing")
+		return
+	for i in 6:
+		car.set("speed", 8.0)
+		car.global_position = game.traffic_signal.global_position + Vector3(0.0, 0.3, 2.0)
+		await _frames(3)
+	_check(CombatSystem.money < money, "crossing on red costs taka")
+	InputManager.interact_pressed = true
+	await _frames(8)
+	# The bus: pay the conductor, wait, step down at the far end.
+	if game.player.is_driving():
+		car.call("exit")
+		await _frames(6)
+	game.player.global_position = game.bus_stop.global_position + Vector3(1.4, 0.6, 0.0)
+	await _frames(6)
+	var before_bus := CombatSystem.money
+	var from := game.player.global_position
+	game.bus_stop.call("interact", game.player)
+	await _frames(4)
+	_check(CombatSystem.money < before_bus, "the conductor takes the fare")
+	_check(bool(game.bus_stop.call("is_riding")), "the bus is on its way")
+	await get_tree().create_timer(3.2).timeout
+	_check(game.player.global_position.distance_to(from) > 10.0,
+		"the bus puts the player down at the other shelter")
+	# The barrier: papers are good for a clean record.
+	game.pursuit.clear()
+	game.player.global_position = game.checkpost.global_position + Vector3(2.0, 0.6, 0.0)
+	await _frames(8)
+	game.checkpost.call("interact", game.player)
+	await _frames(4)
+	_check(float(game.checkpost.call("paper_grace")) > 0.0,
+		"showing papers lifts the barrier")
 	game.player.global_position = ChapterManager.get_spawn_position()
 	await _frames(4)
 

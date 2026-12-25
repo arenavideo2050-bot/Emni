@@ -8,6 +8,9 @@ extends CanvasLayer
 @onready var detail_label: RichTextLabel = $Control/Panel/Margin/VBox/DetailLabel
 @onready var close_button: Button = $Control/Panel/Margin/VBox/CloseButton
 
+## How many records are still out there — read by the tests.
+var _locked_count: int = 0
+
 
 func _ready() -> void:
 	add_to_group("archive_ui")
@@ -54,16 +57,44 @@ func close_archive() -> void:
 func _rebuild() -> void:
 	for child in list_box.get_children():
 		child.queue_free()
-	var documents: Array = HistoricalArchive.get_collected_documents()
-	if documents.is_empty():
-		var empty := Label.new()
-		empty.text = tr("archive_empty")
-		list_box.add_child(empty)
-	for doc in documents:
-		var button := Button.new()
-		button.text = tr(str(doc.get("title_key", doc.get("document_id", ""))))
-		button.pressed.connect(_show_document.bind(doc))
-		list_box.add_child(button)
+	# Phase 19: the gallery shows every record, not just what you carry.
+	# Missing ones are greyed out, so the archive reads as a checklist.
+	var gallery: Array = HistoricalArchive.get_gallery()
+	var progress: Dictionary = HistoricalArchive.get_gallery_progress()
+	var counter := Label.new()
+	counter.name = "GalleryCounter"
+	counter.text = tr("archive_gallery_count") % [int(progress.get("collected", 0)),
+		int(progress.get("total", 0))]
+	counter.modulate = Color(0.98, 0.86, 0.6)
+	list_box.add_child(counter)
+	var total := 0
+	for chapter_id in HistoricalArchive.chapter_order():
+		var entries: Array = []
+		for entry in gallery:
+			if str(entry.get("chapter_id", "")) == chapter_id:
+				entries.append(entry)
+		if entries.is_empty():
+			continue
+		var header := Label.new()
+		header.text = HistoricalArchive.chapter_year(chapter_id).to_upper()
+		header.modulate = Color(0.75, 0.8, 0.85)
+		list_box.add_child(header)
+		for entry in entries:
+			total += 1
+			var collected := bool(entry.get("collected", false))
+			var button := Button.new()
+			button.disabled = not collected
+			if collected:
+				var doc := HistoricalArchive.get_document(str(entry.get("document_id", "")))
+				button.text = tr(str(doc.get("title_key", entry.get("document_id", ""))))
+				button.pressed.connect(_show_document.bind(doc))
+			else:
+				button.text = tr("archive_locked")
+				button.tooltip_text = tr("archive_locked_hint")
+			button.set_meta("document_id", str(entry.get("document_id", "")))
+			button.set_meta("collected", collected)
+			list_box.add_child(button)
+	_locked_count = total - int(progress.get("collected", 0))
 	list_box.add_child(HSeparator.new())
 	var events_title := Label.new()
 	events_title.text = tr("archive_events")
@@ -74,6 +105,20 @@ func _rebuild() -> void:
 		button.pressed.connect(_show_event.bind(event))
 		list_box.add_child(button)
 	detail_label.text = ""
+
+
+## Buttons currently in the document gallery (headers excluded).
+func gallery_entries() -> Array:
+	var result: Array = []
+	for child in list_box.get_children():
+		var button := child as Button
+		if button != null and button.has_meta("document_id"):
+			result.append(button)
+	return result
+
+
+func locked_count() -> int:
+	return _locked_count
 
 
 func _show_document(doc: Dictionary) -> void:

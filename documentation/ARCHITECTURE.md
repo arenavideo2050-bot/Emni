@@ -47,6 +47,8 @@ Gameplay systems (non-autoload):
 | `ChopShop` | The yard that buys stolen cars (Phase 17) |
 | `CarTheft` | The fence's three-step car order (Phase 18) |
 | `CityPolice` | 2024 traffic sergeant, mobile court, loudspeaker (Phase 18) |
+| `RowBoat` | The 1971 country boat as a water vehicle (Phase 19) |
+| `TrafficSignal` / `BusStop` | 2024 crossing light and city bus (Phase 19) |
 | `PoliceCheckpost` / `SprayGarage` / `CarDealer` | Road-side systems (Phases 10, 11, 15) |
 
 ## 1b. Combat and mission completion (Phase 7)

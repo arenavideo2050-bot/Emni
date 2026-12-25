@@ -348,3 +348,24 @@ hud_mike_announce,Your voice rolls down the street: the market is open.
 hud_sergeant_fine,The sergeant writes you up: -৳%d
 hud_court_fine,The mobile court impounds the car and sends you home: -৳%d
 hud_city_no_money,No taka to pay the fine.
+hud_prompt_boat,Row the boat
+far_bank_title,The far bank
+far_bank_body,"Sand, a fisher's hut, and a note left under a stone for whoever comes across next."
+doc_1971_far_bank_title,Note from the far bank
+doc_1971_far_bank_body,"Six crossings in one night, counted in notches on a stick. The seventh notch is unfinished."
+archive_added,Added to the archive
+archive_gallery_count,Saved: %d of %d
+archive_locked,— not found yet —
+archive_locked_hint,Keep playing; this record is still out there.
+hud_red_light_fine,You crossed on red: -৳%d
+hud_prompt_bus,Take the bus (%d)
+hud_prompt_bus_wait,The bus is moving
+hud_bus_paid,Conductor takes the fare: -৳%d
+hud_bus_arrive,The bus stops and you step down.
+hud_bus_no_money,Not enough taka for the fare.
+hud_bus_on_foot,Get out of the car first.
+bus_stop_sign,BUS
+hud_checkpost_papers,The constable looks at the papers and lifts the arm.
+hud_checkpost_papers_refused,Papers are no good to you with that much heat on you.
+hud_roadblock,Control: road blocked ahead — nobody gets past.
+hud_spotlight_wave,The beam holds on you. Control sends everyone.

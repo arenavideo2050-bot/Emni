@@ -17,14 +17,25 @@ const PURSUIT_SCENE: PackedScene = preload("res://scenes/vehicles/pursuit_vehicl
 const ENEMY_SCENE: PackedScene = preload("res://scenes/combat/enemy_fighter.tscn")
 const HELI_SCENE: PackedScene = preload("res://scenes/vehicles/patrol_helicopter.tscn")
 
-const MAX_WANTED := 3
+const MAX_WANTED := 5
 const HEAT_SECONDS := 26.0
 const SPAWN_DELAY := 2.0
 const CHASE_RESPAWN := 7.0
 const SPAWN_DISTANCE := 17.0
 const ESCAPE_RANGE := 42.0
 const ESCAPE_SECONDS := 6.0
-const MAX_FOOT := 2
+const MAX_FOOT := 3
+## Phase 19 — the top of the scale. At four stars the patrol blocks the road
+## ahead of you; at five the helicopter's beam stops being a nuisance and
+## starts calling people in.
+const ROADBLOCK_LEVEL := 4
+const ROADBLOCK_AHEAD := 26.0
+const ROADBLOCK_COOLDOWN := 22.0
+const ROADBLOCK_GUARDS := 2
+const SPOTLIGHT_LEVEL := 5
+const SPOTLIGHT_HOLD := 3.0
+const SPOTLIGHT_COOLDOWN := 20.0
+const SPOTLIGHT_WAVE := 2
 
 var wanted_level: int = 0
 
@@ -34,6 +45,11 @@ var _escape_timer: float = 0.0
 var _pursuers: Array = []
 var _heli: PatrolHelicopter = null
 var _heli_hint_shown: bool = false
+var _block_cooldown: float = 0.0
+var _spot_timer: float = 0.0
+var _spot_cooldown: float = 0.0
+var _roadblocks: int = 0
+var _waves_called: int = 0
 
 
 func _ready() -> void:
@@ -85,14 +101,21 @@ func foot_count() -> int:
 
 func _process(delta: float) -> void:
 	_prune()
+	_block_cooldown = maxf(_block_cooldown - delta, 0.0)
+	_spot_cooldown = maxf(_spot_cooldown - delta, 0.0)
 	var player := _player_body()
 	_update_helicopter(player)
+	_update_spotlight(player, delta)
 	if wanted_level <= 0 or player == null:
 		return
 	_heat_timer = maxf(_heat_timer - delta, 0.0)
 	var driving := _driving_vehicle(player) != null
 	var near := _nearest_distance(player)
 	_spawn_timer = maxf(_spawn_timer - delta, 0.0)
+
+	# Four stars: the road ahead gets a jeep across it and two armed men.
+	if wanted_level >= ROADBLOCK_LEVEL and _block_cooldown <= 0.0 and player != null:
+		_spawn_roadblock(player)
 
 	if _spawn_timer <= 0.0:
 		if driving and chaser_count() < wanted_level:
@@ -155,6 +178,82 @@ func _update_helicopter(player: Node3D) -> void:
 	if _heli.is_lit:
 		_heat_timer = maxf(_heat_timer, 6.0)
 		_escape_timer = 0.0
+
+
+## A roadblock is a wrecked-looking jeep across the road plus two guards.
+## It is spawned ahead of the player, so driving on means passing it.
+func _spawn_roadblock(player: Node3D) -> void:
+	_block_cooldown = ROADBLOCK_COOLDOWN
+	_roadblocks += 1
+	var heading := _heading(player)
+	var spot := player.global_position + heading * ROADBLOCK_AHEAD
+	spot.y = player.global_position.y + 0.3
+	var vehicle := PURSUIT_SCENE.instantiate() as PursuitVehicle
+	if vehicle != null:
+		add_child(vehicle)
+		vehicle.global_position = spot
+		# Sideways across the road: the arm of the roadblock.
+		vehicle.rotation.y = atan2(heading.x, heading.z) + PI * 0.5
+		vehicle.chase_target = null
+		vehicle.autopilot = false
+		vehicle.add_to_group("pursuer")
+		vehicle.add_to_group("roadblock")
+		vehicle.wrecked.connect(_on_pursuer_wrecked.bind(vehicle))
+		_pursuers.append(vehicle)
+	for i in ROADBLOCK_GUARDS:
+		var enemy := ENEMY_SCENE.instantiate() as EnemyFighter
+		if enemy == null:
+			continue
+		enemy.enemy_type = "razakar" if SaveSystem.get_current_chapter() == "chapter_1971" \
+			else ("soldier" if SaveSystem.get_current_chapter() == "chapter_1969" else "mastan")
+		enemy.encounter_id = ""
+		add_child(enemy)
+		enemy.global_position = spot + Vector3(1.6 * float(i) - 0.8, 0.6, 1.2)
+		enemy.add_to_group("pursuer")
+		enemy.add_to_group("roadblock")
+		_pursuers.append(enemy)
+	if is_inside_tree():
+		get_tree().call_group("hud", "show_toast", tr("hud_roadblock"))
+		AudioManager.play_radio()
+
+
+## Five stars: hold the beam on the player for SPOTLIGHT_HOLD and the
+## helicopter calls in a wave. This is the price of the last extra star.
+func _update_spotlight(player: Node3D, delta: float) -> void:
+	if wanted_level < SPOTLIGHT_LEVEL or _heli == null or not is_instance_valid(_heli):
+		_spot_timer = 0.0
+		return
+	if not _heli.is_lit:
+		_spot_timer = maxf(_spot_timer - delta, 0.0)
+		return
+	if player == null or _spot_cooldown > 0.0:
+		return
+	_spot_timer += delta
+	if _spot_timer < SPOTLIGHT_HOLD:
+		return
+	_spot_timer = 0.0
+	_spot_cooldown = SPOTLIGHT_COOLDOWN
+	_waves_called += 1
+	for i in SPOTLIGHT_WAVE:
+		_spawn_foot(player)
+	if is_inside_tree():
+		get_tree().call_group("hud", "show_toast", tr("hud_spotlight_wave"))
+		AudioManager.play_radio()
+
+
+## How many roadblocks have been set — exposed for the tests.
+func roadblock_count() -> int:
+	var total := 0
+	for node in get_tree().get_nodes_in_group("roadblock"):
+		var body := node as Node3D
+		if body != null and is_instance_valid(body):
+			total += 1
+	return total
+
+
+## How many spotlight waves have been called — exposed for the tests.
+func spotlight_waves() -> int:
+	return _waves_called
 
 
 func _despawn_helicopter() -> void:

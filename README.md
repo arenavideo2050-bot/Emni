@@ -53,6 +53,16 @@ a mobile court that impounds a hot car and sends you home, and a
 city-corporation loudspeaker you can talk into. See
 `documentation/PHASE_18_PLAN.md`.
 
+**Phase 19 — the water, the archive and five stars.** The 1971 boat is now a
+vehicle you row yourself: WASD on the water, E to step out on whichever bank is
+nearer, and a far bank with a hut and a note (`document_1971_far_bank`) on the
+other side. The archive screen lists **every** record the game ships, grouped by
+year, with `Saved: n of 23` and locked entries greyed out. 2024 gained a crossing
+light (red-light fines), a ৳10 bus between two shelters, and a paper-pass that
+lifts the barrier on foot. And the wanted scale runs to five stars: at four the
+patrol blocks the road ahead, at five the helicopter's beam calls in a wave. See
+`documentation/PHASE_19_PLAN.md`.
+
 **Not yet verified:** real Windows and Android devices, touch controls
 by hand, performance, and an independent check of the historical text.
 **Not yet made:** Blender models, chapters after 1971.

@@ -44,6 +44,12 @@ func _ready() -> void:
 	_test_chapter_1971_night()
 	_test_theft_chain()
 	_test_city_police()
+	_test_boat()
+	_test_archive_gallery()
+	_test_traffic_signal()
+	_test_bus_stop()
+	_test_heat_scale()
+	_test_checkpost_papers()
 	_test_voice_files()
 	_test_localization_files()
 
@@ -157,7 +163,7 @@ func _test_document_json() -> void:
 	for name in ["document_notice_1952", "document_student_letter_1952", "document_teacher_diary_1952", "document_21_february_1952",
 		"document_1971_searchlight", "document_1971_ration", "document_1971_radio", "document_1971_ayesha", "document_1971_victory",
 		"document_1971_crossing", "document_1971_wireless",
-		"document_1971_blackout", "document_1971_river",
+		"document_1971_blackout", "document_1971_river", "document_1971_far_bank",
 		"document_2024_archive", "document_2024_fare", "document_2024_memorial"]:
 		var path := "res://data/documents/%s.json" % name
 		_check(FileAccess.file_exists(path), "%s exists" % path)
@@ -502,6 +508,156 @@ func _test_city_police() -> void:
 		var court: Vector3 = police.call("court_position")
 		_check(sergeant.distance_to(court) > 5.0, "the court and the crossing are apart")
 		police.free()
+
+
+## Phase 19a: the boat is a vehicle, not scenery.
+func _test_boat() -> void:
+	var script: GDScript = load("res://scripts/vehicles/boat.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "boat.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(float(consts.get("DRAG", 0.0)) > 0.0, "the hull has water drag")
+	_check(float(consts.get("FLOAT_Y", 0.0)) > 0.0, "the hull floats above the water plane")
+	var low: Vector2 = consts.get("RIVER_MIN", Vector2.ZERO)
+	var high: Vector2 = consts.get("RIVER_MAX", Vector2.ZERO)
+	_check(low.y < high.y, "the river has a length")
+	_check(low.x < high.x, "the river has a width")
+	_check(low.y < -35.0, "the far bank is across a real stretch of water")
+	var near_drop: Vector3 = consts.get("NEAR_BANK_DROP", Vector3.ZERO)
+	var far_drop: Vector3 = consts.get("FAR_BANK_DROP", Vector3.ZERO)
+	_check(near_drop.distance_to(far_drop) > 15.0, "there are two banks to land on")
+	var boat: Node = script.new()
+	if boat != null:
+		_check(not bool(boat.call("is_rowing")), "nobody is at the oars at spawn")
+		_check(str(boat.call("get_prompt")).length() > 0, "the boat has a prompt")
+		boat.free()
+
+
+## Phase 19b: the archive knows how much is missing.
+func _test_archive_gallery() -> void:
+	var gallery: Array = HistoricalArchive.get_gallery()
+	_check(gallery.size() == HistoricalArchive.DOCUMENT_IDS.size(),
+		"the gallery lists every record")
+	_check(gallery.size() >= 20, "the gallery is a real checklist")
+	var on_disk := 0
+	var dir := DirAccess.open("res://data/documents")
+	if dir != null:
+		for name in dir.get_files():
+			if name.ends_with(".json"):
+				on_disk += 1
+				_check(name.get_basename() in HistoricalArchive.DOCUMENT_IDS,
+					"the gallery knows " + name.get_basename())
+	_check(on_disk == gallery.size(), "the gallery matches data/documents/")
+	var progress: Dictionary = HistoricalArchive.get_gallery_progress()
+	_check(int(progress.get("total", 0)) == gallery.size(), "the counter totals the gallery")
+	_check(int(progress.get("collected", 0)) <= int(progress.get("total", 1)),
+		"nobody can collect more than exists")
+	var ordered := true
+	var seen_chapters: Array = []
+	for entry in gallery:
+		var chapter := str(entry.get("chapter_id", ""))
+		if chapter == "":
+			ordered = false
+		if not seen_chapters.has(chapter):
+			seen_chapters.append(chapter)
+	_check(ordered, "every record belongs to a chapter")
+	_check(seen_chapters == HistoricalArchive.chapter_order(),
+		"the gallery runs in chapter order")
+	_check(str(HistoricalArchive.chapter_of_document("document_1971_radio")) == "chapter_1971",
+		"the year in the id picks the chapter")
+	_check(str(HistoricalArchive.chapter_year("chapter_1971")) == "1971",
+		"the chapter heading is a year")
+	for entry in gallery:
+		if bool(entry.get("collected", false)):
+			_check(not HistoricalArchive.get_document(str(entry.get("document_id", ""))).is_empty(),
+				"a collected record still opens")
+
+
+## Phase 19c: the crossing light.
+func _test_traffic_signal() -> void:
+	var script: GDScript = load("res://scripts/systems/traffic_signal.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "traffic_signal.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(float(consts.get("RED_SECONDS", 0.0)) > 0.0, "the lamp stays red a while")
+	_check(float(consts.get("STOP_LINE", 0.0)) > 1.0, "there is a stop line")
+	var light: Node = script.new()
+	if light != null:
+		light.call("force_phase", "red")
+		_check(bool(light.call("is_red")), "the light can be red")
+		_check(float(light.call("phase_time_left")) > 0.0, "a red light has time left")
+		light.call("force_phase", "green")
+		_check(str(light.call("phase")) == "green", "the light can be green")
+		_check(not bool(light.call("is_red")), "green is not red")
+		light.call("force_phase", "yellow")
+		_check(str(light.call("phase")) == "yellow", "the light can be amber")
+		_check(bool(light.call("is_at_stop_line", Vector3(9.0, 0.0, 4.0))),
+			"a car at the junction is over the line")
+		_check(not bool(light.call("is_at_stop_line", Vector3(24.0, 0.0, 4.0))),
+			"a car down the road is not")
+		light.free()
+
+
+## Phase 19c: the bus runs between two shelters.
+func _test_bus_stop() -> void:
+	var script: GDScript = load("res://scripts/systems/bus_stop.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "bus_stop.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(int(consts.get("FARE", 0)) > 0, "the bus charges a fare")
+	_check(float(consts.get("RIDE_TIME", 0.0)) > 0.0, "the ride takes a moment")
+	var stops: Array = consts.get("STOPS", [])
+	_check(stops.size() == 2, "the route has two ends")
+	if stops.size() == 2:
+		var near_end: Vector3 = stops[0]
+		var far_end: Vector3 = stops[1]
+		_check(near_end.distance_to(far_end) > 10.0,
+			"the two shelters are across the map")
+	var bus: Node = script.new()
+	if bus != null:
+		var first: Vector3 = bus.call("destination")
+		bus.set("stop_index", 1)
+		var second: Vector3 = bus.call("destination")
+		_check(first.distance_to(second) > 10.0, "each end sends you to the other")
+		_check(not bool(bus.call("is_riding")), "nobody is on the bus at spawn")
+		_check(str(bus.call("get_prompt")).contains(str(consts.get("FARE", 0))),
+			"the prompt names the fare")
+		bus.free()
+
+
+## Phase 19d: the scale runs to five and the top of it is loud.
+func _test_heat_scale() -> void:
+	var script: GDScript = load("res://scripts/combat/pursuit_director.gd")
+	if script == null:
+		_check(false, "pursuit_director.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(int(consts.get("MAX_WANTED", 0)) == 5, "the wanted scale runs to five")
+	_check(int(consts.get("ROADBLOCK_LEVEL", 0)) == 4, "roadblocks start at four stars")
+	_check(int(consts.get("ROADBLOCK_GUARDS", 0)) >= 2, "a roadblock has guards")
+	_check(float(consts.get("ROADBLOCK_AHEAD", 0.0)) > 10.0, "the roadblock is set ahead")
+	_check(int(consts.get("SPOTLIGHT_LEVEL", 0)) == 5, "the beam calls the wave at five")
+	_check(float(consts.get("SPOTLIGHT_HOLD", 0.0)) > 0.0, "holding the beam takes time")
+	var hud_script: GDScript = load("res://scripts/ui/hud.gd")
+	_check(hud_script != null, "the hud still loads with five stars")
+
+
+## Phase 19c: a hand-shown paper-pass opens the barrier.
+func _test_checkpost_papers() -> void:
+	var script: GDScript = load("res://scripts/vehicles/police_checkpost.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "police_checkpost.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(float(consts.get("PAPER_GRACE", 0.0)) > 5.0, "papers buy a real window")
+	_check(int(consts.get("PAPER_MAX_HEAT", 0)) >= 1, "papers work with a small heat")
+	var post: Node = script.new()
+	if post != null:
+		_check(float(post.call("paper_grace")) == 0.0, "no paper-pass before you show one")
+		post.free()
 
 
 ## Phase 17a: the blackout drill dims the sky and schedules itself.
