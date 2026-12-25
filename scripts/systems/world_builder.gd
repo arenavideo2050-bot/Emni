@@ -772,6 +772,16 @@ func _build_1971_radio_mast() -> void:
 	_add_box(self, Vector3(2.4, 1.8, 2.0), pos + Vector3(2.2, 0.9, 1.0), Color(0.55, 0.48, 0.38))
 	_add_box(self, Vector3(2.8, 0.2, 2.4), pos + Vector3(2.2, 1.9, 1.0), DARK_ROOF)
 	_add_box(self, Vector3(0.8, 0.5, 0.3), pos + Vector3(2.2, 1.1, 0.0), Color(0.15, 0.2, 0.15), false)
+	var point := InfoPoint.new()
+	point.position = pos + Vector3(2.2, 0.0, 2.4)
+	point.target_id = "camp_radio"
+	point.prompt_text = tr("hud_prompt_interact")
+	point.info_title_key = "radio_1971_title"
+	point.info_body_key = "radio_1971_body"
+	add_child(point)
+	point.info_requested.connect(func(title: String, body: String) -> void:
+		info_requested.emit(title, body)
+	)
 
 
 func _build_1971_gate() -> void:
@@ -784,6 +794,8 @@ func _build_1971_gate() -> void:
 	point.position = Vector3(0, 0, gate_z + 2.0)
 	point.target_id = "camp_gate"
 	point.prompt_text = tr("hud_prompt_interact")
+	point.info_title_key = "camp_gate_1971_title"
+	point.info_body_key = "camp_gate_1971_body"
 	add_child(point)
 	point.cutscene_requested.connect(func(cutscene_id: String) -> void:
 		cutscene_requested.emit(cutscene_id)

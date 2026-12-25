@@ -1,0 +1,19 @@
+{
+	"mission_id": "mission_1971_02b",
+	"chapter_id": "chapter_1971",
+	"title_key": "mission_1971_02b_title",
+	"stages": [
+		{
+			"objective_key": "mission_1971_02b_obj",
+			"type": "interact",
+			"target": "camp_radio",
+			"marker_position": [
+				-5.8,
+				0.0,
+				-7.0
+			]
+		}
+	],
+	"reward_document": "document_1971_wireless",
+	"next_mission": "mission_1971_03"
+}

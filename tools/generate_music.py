@@ -114,3 +114,11 @@ render("camp_1971", 32, [
     (13.0, [(5, 1), (7, 1), (8, 2), (7, 1), (5, 1), (3, 3)]),
     (22.0, [(3, 1), (5, 1), (3, 1), (1, 2), (0, 4)]),
 ], beat=0.82, birds=4, flute_gain=0.17)
+
+# Election theme, 1970: brighter and more rhythmic (mixed Khamaj / Kafi),
+# a city queuing and counting rather than a camp at dusk.
+render("election_1970", 32, [
+    (1.0, [(7, 1), (9, 1), (11, 1), (12, 2), (11, 1), (9, 2)]),
+    (9.5, [(9, 1), (7, 1), (5, 1), (7, 2), (9, 1), (11, 3)]),
+    (18.5, [(12, 1), (11, 1), (9, 1), (7, 2), (9, 1), (7, 1), (4, 3)]),
+], beat=0.6, birds=8, flute_gain=0.19)

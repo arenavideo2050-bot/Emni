@@ -242,3 +242,24 @@ doc_1970_leaflet_body,"Carry this slip, keep the box in sight, and note the numb
 doc_1970_result_title,The 1970 Result
 doc_1970_result_body,"The Awami League won 160 of East Pakistan's 162 general seats and, with reserved seats, 167 of the 300-seat National Assembly. The result was never implemented."
 poster_1970,VOTE
+hud_prompt_checkpost,E — Checkpost
+hud_checkpost_walk,The constable waves you past on foot.
+hud_checkpost_clear,The barrier lifts. Clean record.
+hud_checkpost_hot,The constable radios it in — the heat just went up.
+checkpost_sign,CHECKPOST
+mission_1971_00_title,The Crossing
+mission_1971_00_obj,Walk to the camp gate.
+mission_1971_00_obj_2,Check in at the gate.
+mission_1971_02b_title,The Wireless Set
+mission_1971_02b_obj,Read the radio log by the mast.
+doc_1971_crossing_title,"Crossing Note, 1971"
+doc_1971_crossing_body,A line in a volunteer's notebook: 'Four hundred and twelve crossed today. The children were counted twice by mistake.'
+doc_1971_wireless_title,"Radio Log, 1971"
+doc_1971_wireless_body,"Frequencies, call signs and a scribbled line: 'Message from the sector: hold the camp road until the convoy passes.'"
+camp_gate_1971_title,The Camp Gate
+camp_gate_1971_body,"Two posts, a green banner and a volunteer with a ledger. Everyone who enters is written down: name, village, how many children."
+radio_1971_title,The Radio Set
+radio_1971_body,A battery set kept under a tarpaulin. It carries the sector's messages when the telephone line is down.
+cut_1971_intro_1,The camp grows every week.
+cut_1971_intro_2,"Tents, a well, a ration table and a radio mast."
+cut_1971_intro_3,"From here the road runs north, towards the sector."

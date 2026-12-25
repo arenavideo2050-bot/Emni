@@ -21,6 +21,7 @@ const SAVE_INTERVAL: float = 15.0
 @onready var fare_stand: FareStand = $FareStand
 @onready var tea_stall: TeaStall = $TeaStall
 @onready var safehouse: Safehouse = $Safehouse
+@onready var checkpost: PoliceCheckpost = $Checkpost
 
 var _save_timer: float = 0.0
 var _respawning: bool = false
@@ -48,6 +49,8 @@ func _ready() -> void:
 	fare_stand.set_chapter(ChapterManager.current_chapter_id)
 	tea_stall.set_chapter(ChapterManager.current_chapter_id)
 	safehouse.set_chapter(ChapterManager.current_chapter_id)
+	# Phase 15: a checkpost on the road into town.
+	checkpost.set_chapter(ChapterManager.current_chapter_id)
 
 	player.position = SaveSystem.get_player_position()
 	player.interact_prompt_changed.connect(hud.set_interact_prompt)
@@ -75,8 +78,7 @@ func _ready() -> void:
 	_apply_chapter_lighting(ChapterManager.current_chapter_id)
 	_apply_quality()
 	AudioManager.start_ambience()
-	AudioManager.play_music("res://assets/audio/music/%s.wav"
-		% ("camp_1971" if ChapterManager.current_chapter_id == "chapter_1971" else "dhaka_morning"))
+	AudioManager.play_music("res://assets/audio/music/%s.wav" % _chapter_music())
 	UIManager.clear_cursor_requests()
 	# Browsers only allow capture after a click (see third_person_camera).
 	if not InputManager.touch_mode and not OS.has_feature("web"):
@@ -89,6 +91,18 @@ func _ready() -> void:
 			and SaveSystem.get_active_mission() == [str(missions[0]), 0] \
 			and player.position.distance_to(ChapterManager.get_spawn_position()) < 0.6:
 		CutscenePlayer.play(intro)
+
+
+## Phase 15: every era gets its own synthesized theme
+## (see tools/generate_music.py).
+func _chapter_music() -> String:
+	match ChapterManager.current_chapter_id:
+		"chapter_1971":
+			return "camp_1971"
+		"chapter_1970":
+			return "election_1970"
+		_:
+			return "dhaka_morning"
 
 
 ## Phase 5 lighting: 1952 is a bright noon; the 1971 camp is

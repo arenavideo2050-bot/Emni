@@ -7,8 +7,10 @@
 	"playable_character": "fighter_01",
 	"environment": "camp_1971",
 	"missions": [
+		"mission_1971_00",
 		"mission_1971_01",
 		"mission_1971_02",
+		"mission_1971_02b",
 		"mission_1971_03",
 		"mission_1971_04",
 		"mission_1971_05"
@@ -17,5 +19,10 @@
 		"event_1971_03_25",
 		"event_1971_12_16"
 	],
-	"spawn": [0.0, 0.5, 12.0]
+	"spawn": [
+		0.0,
+		0.5,
+		12.0
+	],
+	"intro_cutscene": "cutscene_1971_intro"
 }

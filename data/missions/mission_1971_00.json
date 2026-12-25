@@ -1,0 +1,29 @@
+{
+	"mission_id": "mission_1971_00",
+	"chapter_id": "chapter_1971",
+	"title_key": "mission_1971_00_title",
+	"stages": [
+		{
+			"objective_key": "mission_1971_00_obj",
+			"type": "reach",
+			"marker_position": [
+				0.0,
+				0.0,
+				-6.0
+			],
+			"radius": 4.0
+		},
+		{
+			"objective_key": "mission_1971_00_obj_2",
+			"type": "interact",
+			"target": "camp_gate",
+			"marker_position": [
+				0.0,
+				0.0,
+				-10.0
+			]
+		}
+	],
+	"reward_document": "document_1971_crossing",
+	"next_mission": "mission_1971_01"
+}

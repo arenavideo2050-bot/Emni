@@ -18,7 +18,8 @@ func _init() -> void:
 	for path in required:
 		if not FileAccess.file_exists(path):
 			missing.append(path)
-	for path in ["res://assets/audio/dialogue/abdul_line_1.wav", "res://assets/fonts/NotoSansBengali.ttf"]:
+	for path in ["res://assets/audio/dialogue/abdul_line_1.wav", "res://assets/fonts/NotoSansBengali.ttf",
+			"res://assets/audio/music/election_1970.wav"]:
 		if not ResourceLoader.exists(path):
 			missing.append(path)
 	for path in missing:

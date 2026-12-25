@@ -31,6 +31,8 @@ func _ready() -> void:
 	_test_side_jobs()
 	_test_chapter_1969()
 	_test_chapter_1970()
+	_test_music_tracks()
+	_test_checkpost()
 	_test_voice_files()
 	_test_localization_files()
 
@@ -98,7 +100,8 @@ func _test_mission_json() -> void:
 	var mission_script: GDScript = load("res://scripts/missions/mission_system.gd")
 	_check(mission_script != null, "mission_system.gd loads")
 	var mission_ids := ["mission_01", "mission_02", "mission_03", "mission_04", "mission_05",
-		"mission_1971_01", "mission_1971_02", "mission_1971_03", "mission_1971_04", "mission_1971_05"]
+		"mission_1971_00", "mission_1971_01", "mission_1971_02", "mission_1971_02b",
+		"mission_1971_03", "mission_1971_04", "mission_1971_05"]
 	for mission_id in mission_ids:
 		var path := "res://data/missions/%s.json" % mission_id
 		_check(FileAccess.file_exists(path), "%s exists" % path)
@@ -139,7 +142,8 @@ func _test_character_json() -> void:
 
 func _test_document_json() -> void:
 	for name in ["document_notice_1952", "document_student_letter_1952", "document_teacher_diary_1952", "document_21_february_1952",
-		"document_1971_searchlight", "document_1971_ration", "document_1971_radio", "document_1971_ayesha", "document_1971_victory"]:
+		"document_1971_searchlight", "document_1971_ration", "document_1971_radio", "document_1971_ayesha", "document_1971_victory",
+		"document_1971_crossing", "document_1971_wireless"]:
 		var path := "res://data/documents/%s.json" % name
 		_check(FileAccess.file_exists(path), "%s exists" % path)
 		if FileAccess.file_exists(path):
@@ -156,7 +160,7 @@ func _test_document_json() -> void:
 func _test_cutscene_json() -> void:
 	var cutscene_script: GDScript = load("res://scripts/systems/cutscene_player.gd")
 	_check(cutscene_script != null, "cutscene_player.gd loads")
-	for name in ["cutscene_1952_21_february", "cutscene_1971_victory"]:
+	for name in ["cutscene_1952_21_february", "cutscene_1971_intro", "cutscene_1971_victory"]:
 		var path := "res://data/cutscenes/%s.json" % name
 		_check(FileAccess.file_exists(path), "%s exists" % path)
 		if FileAccess.file_exists(path):
@@ -360,6 +364,32 @@ func _test_chapter_1969() -> void:
 	_check(typeof(dialogue) == TYPE_DICTIONARY
 		and str((dialogue as Dictionary).get("effect", "")) == "talk_to_1969_organizer",
 		"the 1969 organiser dialogue drives the talk stage")
+
+
+## Phase 15a: every era has its own synthesized theme.
+func _test_music_tracks() -> void:
+	for name in ["dhaka_morning", "camp_1971", "election_1970"]:
+		var path := "res://assets/audio/music/%s.wav" % name
+		_check(ResourceLoader.exists(path), "%s exists" % path)
+		var stream: Variant = load(path)
+		_check(stream is AudioStreamWAV, "%s loads as a wav" % name)
+	_check(AudioManager.current_music_path() is String, "the audio manager reports its theme")
+
+
+## Phase 15b: the checkpost is wired and starts with the arm up.
+func _test_checkpost() -> void:
+	var script: GDScript = load("res://scripts/vehicles/police_checkpost.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "police_checkpost.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(float(consts.get("TRIGGER_RADIUS", 0.0)) > 0.0, "the checkpost has a trigger radius")
+	_check(float(consts.get("INSPECT_TIME", 0.0)) > 0.0, "the constable takes a moment to look")
+	var post: Node = script.new()
+	if post != null:
+		_check(str(post.call("get_prompt")).length() > 0, "the checkpost has a prompt")
+		_check(bool(post.call("is_barrier_open")), "the barrier starts up")
+		post.free()
 
 
 ## Phase 14: the 1970 election chapter is complete data.

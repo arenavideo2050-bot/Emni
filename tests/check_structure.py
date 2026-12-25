@@ -57,6 +57,7 @@ REQUIRED_FILES = [
     "scripts/vehicles/fare_stand.gd",
     "scripts/systems/tea_stall.gd",
     "scripts/systems/safehouse.gd",
+    "scripts/vehicles/police_checkpost.gd",
     "scenes/vehicles/patrol_helicopter.tscn",
     "scripts/combat/pursuit_director.gd",
     "scripts/player/player_combat.gd",

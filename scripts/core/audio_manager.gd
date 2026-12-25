@@ -85,6 +85,11 @@ func play_voice(path: String) -> void:
 
 
 ## Loop an original theme (see tools/generate_music.py).
+## Phase 15: the theme that is looping right now ("" when silent).
+func current_music_path() -> String:
+	return _music_path
+
+
 func play_music(path: String) -> void:
 	if path == _music_path or not ResourceLoader.exists(path):
 		return

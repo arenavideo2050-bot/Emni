@@ -79,6 +79,8 @@ func _play_chapter(chapter_id: String) -> void:
 			"the election posters stand in 1970")
 		_check(get_tree().get_nodes_in_group("polling_station").size() == 1,
 			"a polling station waits in 1970")
+		_check(AudioManager.current_music_path().ends_with("election_1970.wav"),
+			"1970 plays its own theme")
 	else:
 		await _check_helicopter(game)
 
@@ -346,6 +348,32 @@ func _check_drive_by(game: Node) -> void:
 		car.global_position = (drop as Node3D).global_position + Vector3(0.0, 0.35, 0.0)
 		await _frames(16)
 		_check(CombatSystem.money > fare_before, "the fare pays out in taka")
+	# Phase 15: the checkpost lifts for a clean car, radios in a wanted one.
+	game.pursuit.clear()
+	CombatSystem.heal_player(9999.0)
+	await _frames(4)
+	if car != null:
+		for i in 4:
+			car.global_position = game.checkpost.global_position + Vector3(2.0, 0.35, 0.0)
+			if car.get("throttle_override") != null:
+				car.set("throttle_override", 0.0)
+			if car.get("speed") != null:
+				car.set("speed", 0.0)
+			await _frames(35)
+	_check(game.checkpost.is_barrier_open(), "the barrier lifts for a car with no heat")
+	game.pursuit.raise_heat(1)
+	CombatSystem.heal_player(9999.0)
+	if car != null:
+		for i in 4:
+			car.global_position = game.checkpost.global_position + Vector3(2.0, 0.35, 0.0)
+			if car.get("throttle_override") != null:
+				car.set("throttle_override", 0.0)
+			if car.get("speed") != null:
+				car.set("speed", 0.0)
+			await _frames(40)
+	_check(int(game.pursuit.wanted_level) >= 2, "the checkpost radios in a wanted car")
+	game.pursuit.clear()
+	await _frames(4)
 	InputManager.interact_pressed = true
 	await _frames(6)
 	game.pursuit.clear()

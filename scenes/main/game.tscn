@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/main/game.gd" id="1_game"]
 [ext_resource type="Script" path="res://scripts/systems/world_builder.gd" id="2_world"]
@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scripts/vehicles/fare_stand.gd" id="15_fare"]
 [ext_resource type="Script" path="res://scripts/systems/tea_stall.gd" id="16_tea"]
 [ext_resource type="Script" path="res://scripts/systems/safehouse.gd" id="17_safehouse"]
+[ext_resource type="Script" path="res://scripts/vehicles/police_checkpost.gd" id="18_checkpost"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.28, 0.5, 0.82, 1)
@@ -109,6 +110,9 @@ script = ExtResource("16_tea")
 
 [node name="Safehouse" type="Node3D" parent="."]
 script = ExtResource("17_safehouse")
+
+[node name="Checkpost" type="Node3D" parent="."]
+script = ExtResource("18_checkpost")
 
 [node name="DialogueUI" parent="." instance=ExtResource("8_dialogue")]
 
