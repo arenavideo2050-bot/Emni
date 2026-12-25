@@ -68,6 +68,7 @@ func _play_chapter(chapter_id: String) -> void:
 	_check(game.player.global_position.y > -1.0, chapter_id + ": player stands on the ground")
 	if chapter_id == "chapter_1952":
 		await _check_driving(game)
+		await _check_spray(game)
 		await _check_chop_shop(game)
 		await _check_upgrades(game)
 		await _check_weapon_pickup(game)
@@ -207,6 +208,40 @@ func _check_driving(game: Node) -> void:
 		_check(not game.player.is_driving(), "E gets the player out again")
 	game.player.global_position = ChapterManager.get_spawn_position()
 	await _frames(4)
+
+
+## Phase 10/17: the booth charges for a spray and calls the patrol off. Run
+## with the heat raised on purpose, so the result does not depend on how a
+## gunfight went.
+func _check_spray(game: Node) -> void:
+	if game.player.is_driving():
+		InputManager.interact_pressed = true
+		await _frames(6)
+	CombatSystem.add_money(300)
+	var before_money: int = CombatSystem.money
+	var scene: PackedScene = load("res://scenes/vehicles/vehicle.tscn")
+	if scene == null:
+		_check(false, "vehicle.tscn loads for the spray booth")
+		return
+	var car := scene.instantiate()
+	game.add_child(car)
+	car.global_position = game.garage.global_position + Vector3(7.0, 0.2, 0.0)
+	await _frames(6)
+	game.player.global_position = car.global_position + Vector3(1.6, 0.6, 0.0)
+	await _frames(6)
+	car.call("interact", game.player)
+	await _frames(6)
+	print("SPRAY debug driving=%s money=%d cool=%.1f" % [str(game.player.is_driving()), CombatSystem.money,
+		float(game.garage.get("_cooldown"))])
+	game.pursuit.raise_heat(2)
+	await _frames(4)
+	car.global_position = game.garage.global_position + Vector3(1.5, 0.3, 0.0)
+	await _frames(30)
+	print("SPRAY debug after driving=%s money=%d cool=%.1f dist=%.2f wanted=%d" % [
+		str(game.player.is_driving()), CombatSystem.money, float(game.garage.get("_cooldown")),
+		car.global_position.distance_to(game.garage.global_position), int(game.pursuit.wanted_level)])
+	_check(int(game.pursuit.wanted_level) == 0, "the garage calls off the patrol")
+	_check(CombatSystem.money < before_money, "the garage charges for the spray")
 
 
 ## Phase 11: the little lot next to the garage sells a faster car.
@@ -486,30 +521,9 @@ func _check_drive_by(game: Node) -> void:
 		await get_tree().create_timer(0.5).timeout
 		chase_wait += 0.5
 	_check(int(game.pursuit.chaser_count()) >= 1, "a patrol car joins the chase")
-	# Phase 10: drive into the garage to lose the patrol and get a new colour.
-	# A fresh car is used on purpose: the chase we just started shoots at the
-	# one we are sitting in, and a wreck cannot be serviced.
-	CombatSystem.add_money(300)
-	var before_money: int = CombatSystem.money
+	# The spray booth is checked on its own, in _check_spray, so a chase that
+	# wrecks the car we are sitting in cannot decide the result here.
 	var car: Node3D = game.player.current_vehicle()
-	if game.player.is_driving():
-		InputManager.interact_pressed = true
-		await _frames(6)
-	var scene: PackedScene = load("res://scenes/vehicles/vehicle.tscn")
-	if scene != null:
-		car = scene.instantiate()
-		game.add_child(car)
-		car.global_position = game.garage.global_position + Vector3(7.0, 0.2, 0.0)
-		await _frames(4)
-		game.player.global_position = car.global_position + Vector3(1.6, 0.6, 0.0)
-		await _frames(4)
-		car.call("interact", game.player)
-		await _frames(4)
-	if car != null and game.player.is_driving():
-		car.global_position = game.garage.global_position + Vector3(1.5, 0.3, 0.0)
-	await _frames(24)
-	_check(int(game.pursuit.wanted_level) == 0, "the garage calls off the patrol")
-	_check(CombatSystem.money < before_money, "the garage charges for the spray")
 	# Phase 12: stop at the stand, let the fare climb in, drive to the beam.
 	var fare_before: int = CombatSystem.money
 	if car != null:
