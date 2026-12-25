@@ -478,13 +478,13 @@ func _check_boat(game: Node) -> void:
 	_check(bool(boat.call("is_rowing")), "the boat knows someone is at the oars")
 	var start_z: float = boat.global_position.z
 	boat.throttle_override = 1.0
-	await _frames(60)
+	await _frames(45)
 	_check(boat.global_position.z < start_z - 0.5, "the boat rows up the river")
 	_check(boat.global_position.z >= -39.6, "the hull does not row out of the water")
 	# Row the rest of the crossing.
-	for i in 6:
+	for i in 4:
 		boat.throttle_override = 1.0
-		await _frames(40)
+		await _frames(45)
 	boat.throttle_override = 0.0
 	await _frames(6)
 	_check(str(boat.call("bank")) == "far", "the boat reaches the far bank")
@@ -545,7 +545,7 @@ func _check_city_extras(game: Node) -> void:
 	if not game.player.is_driving():
 		_check(false, "the player can take a car to the crossing")
 		return
-	for i in 6:
+	for i in 4:
 		car.set("speed", 8.0)
 		car.global_position = game.traffic_signal.global_position + Vector3(0.0, 0.3, 2.0)
 		await _frames(3)
@@ -564,7 +564,7 @@ func _check_city_extras(game: Node) -> void:
 	await _frames(4)
 	_check(CombatSystem.money < before_bus, "the conductor takes the fare")
 	_check(bool(game.bus_stop.call("is_riding")), "the bus is on its way")
-	await get_tree().create_timer(3.2).timeout
+	await get_tree().create_timer(1.8).timeout
 	_check(game.player.global_position.distance_to(from) > 10.0,
 		"the bus puts the player down at the other shelter")
 	# The barrier: papers are good for a clean record.

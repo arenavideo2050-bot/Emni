@@ -10,7 +10,7 @@ extends Node3D
 ## Two stops, one script: the shelter you stand at sends you to the other.
 
 const FARE := 10
-const RIDE_TIME := 2.5
+const RIDE_TIME := 1.2
 
 ## Where each end of the route is; index 0 is the market side.
 const STOPS := [Vector3(-14.0, 0.0, 3.0), Vector3(15.0, 0.0, -9.0)]

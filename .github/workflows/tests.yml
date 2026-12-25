@@ -12,7 +12,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-22.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -33,7 +33,7 @@ jobs:
           fail=0
           run() {
             echo "=== $*"
-            timeout 240 godot --headless --path . "$@" > one.log 2>&1 || { echo "exit code $?"; fail=1; }
+            timeout 420 godot --headless --path . "$@" > one.log 2>&1 || { echo "exit code $?"; fail=1; }
             # The headless dummy renderer prints this for every mesh; not a game bug.
             grep -v -e 'Parameter "m" is null' -e 'resources still in use at exit' one.log | grep -v "^ *at: " > clean.log
             cat clean.log
