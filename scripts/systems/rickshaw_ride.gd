@@ -40,6 +40,11 @@ func interact(player: Node3D) -> void:
 	_toast("hud_rickshaw_ride")
 
 
+func _toast(key: String) -> void:
+	if is_inside_tree():
+		get_tree().call_group("hud", "show_toast", tr(key))
+
+
 # --- Model (primitives, like everything else) --------------------------------
 
 func _build_model() -> void:

@@ -34,9 +34,10 @@ func set_chapter(chapter_id: String) -> void:
 	_index = 0
 	_cooldown = 0.0
 	if not _route.is_empty():
-		global_position = _route[0]
+		var start: Vector3 = _route[0]
+		global_position = start
 		for i in _members.size():
-			_members[i].global_position = _route[0] + _formation(i)
+			_members[i].global_position = start + _formation(i)
 
 
 func is_on_duty() -> bool:
@@ -73,8 +74,8 @@ func _process(delta: float) -> void:
 func _march(delta: float) -> void:
 	if _route.is_empty():
 		return
-	var target := _route[_index]
-	var to := target - global_position
+	var target: Vector3 = _route[_index]
+	var to: Vector3 = target - global_position
 	to.y = 0.0
 	if to.length() <= 0.6:
 		_index = (_index + 1) % _route.size()
@@ -82,7 +83,7 @@ func _march(delta: float) -> void:
 		to = target - global_position
 		to.y = 0.0
 	if to.length() > 0.001:
-		var step := to.normalized() * STEP_SPEED * delta
+		var step: Vector3 = to.normalized() * STEP_SPEED * delta
 		if step.length() > to.length():
 			step = to
 		global_position += step
@@ -103,12 +104,10 @@ func _formation(index: int) -> Vector3:
 # --- Model (primitives, like everything else) --------------------------------
 
 func _build_route() -> void:
-	_route = [
-		Vector3(-24.0, 0.0, -24.0),
-		Vector3(24.0, 0.0, -24.0),
-		Vector3(24.0, 0.0, 24.0),
-		Vector3(-24.0, 0.0, 24.0),
-	]
+	_route.append(Vector3(-24.0, 0.0, -24.0))
+	_route.append(Vector3(24.0, 0.0, -24.0))
+	_route.append(Vector3(24.0, 0.0, 24.0))
+	_route.append(Vector3(-24.0, 0.0, 24.0))
 
 
 func _build_members() -> void:
@@ -134,7 +133,8 @@ func _build_members() -> void:
 		_box(soldier, Vector3(0.06, 0.06, 0.9), Vector3(0.2, 1.25, -0.1), Color(0.16, 0.14, 0.12))
 		_members.append(soldier)
 	if not _route.is_empty():
-		global_position = _route[0]
+		var start: Vector3 = _route[0]
+		global_position = start
 
 
 func _box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
