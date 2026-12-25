@@ -60,15 +60,6 @@ jobs:
           echo "::notice title=pack-00::$(grep -E 'PACK|FAIL' pack.log | head -30 | awk '{printf "%s%%0A", $0}')"
           exit $rc
 
-      # Annotations are readable through the API without downloading
-      # logs. Each is capped at 4096 chars, so the text is chunked.
-      - name: Publish test log
-        if: always()
-        run: |
-          [ -f test.log ] || exit 0
-          grep -v "^ *at: " test.log | tail -c 32000 > short.log
-          python3 tests/annotate.py log short.log
-
       - name: Screenshots (software OpenGL)
         if: always()
         run: |
@@ -77,24 +68,35 @@ jobs:
           timeout 120 xvfb-run -a godot --path . --rendering-driver opengl3 --audio-driver Dummy res://tests/screenshots.tscn || true
 
       - name: Publish menu screenshot
-        if: always()
+        if: success()
         run: python3 tests/annotate.py menu builds/menu.jpg
 
       - name: Publish game screenshot
-        if: always()
+        if: success()
         run: python3 tests/annotate.py game builds/game.jpg
 
       - name: Publish drive screenshot
-        if: always()
+        if: success()
         run: python3 tests/annotate.py drive builds/drive.jpg
 
       - name: Publish chase screenshot
-        if: always()
+        if: success()
         run: python3 tests/annotate.py chase builds/chase.jpg
 
       - name: Publish combat screenshot
-        if: always()
+        if: success()
         run: python3 tests/annotate.py combat builds/combat.jpg
+
+      # A check run keeps at most 50 annotations, and the screenshots fill
+      # that budget on a green run. On a red one they are skipped, so the log
+      # below — the only place the failure text is readable through the API —
+      # is published last and always.
+      - name: Publish test log
+        if: always()
+        run: |
+          [ -f test.log ] || exit 0
+          grep -v "^ *at: " test.log | tail -c 32000 > short.log
+          python3 tests/annotate.py log short.log
 
       - uses: actions/upload-artifact@v4
         if: always()
