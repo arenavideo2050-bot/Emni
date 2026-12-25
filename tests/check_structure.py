@@ -214,6 +214,25 @@ for rel in [
             failures.append(f"invalid JSON: {rel} ({e})")
             print(f"FAIL: invalid JSON: {rel} ({e})")
 
+# 2a2. A chapter's missions form the chain the chapter lists, in order.
+for chapter_path in sorted((ROOT / "data/chapters").glob("*.json")):
+    try:
+        chapter = json.loads(chapter_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        continue
+    listed = chapter.get("missions", [])
+    for index, mission_id in enumerate(listed):
+        path = ROOT / "data" / "missions" / f"{mission_id}.json"
+        if not path.is_file():
+            continue
+        try:
+            mission = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            continue
+        expected = listed[index + 1] if index + 1 < len(listed) else None
+        check(mission.get("next_mission") == expected,
+              f"{mission_id} chains to {expected} (has {mission.get('next_mission')})")
+
 # 2b. Combat mission stages carry the data CombatDirector needs.
 # 2a. Every chapter's missions and historical events exist.
 for chapter_path in sorted((ROOT / "data/chapters").glob("*.json")):

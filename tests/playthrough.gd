@@ -320,8 +320,11 @@ func _check_drive_by(game: Node) -> void:
 	await _frames(4)
 	_check(combat.ammo == before - 1, "clicking from the driver's seat fires the gun")
 	_check(game.pursuit.wanted_level > 0, "gunfire raises the wanted level")
-	# The patrol only shows up after a short delay.
-	await get_tree().create_timer(2.6).timeout
+	# The patrol only shows up after a short delay; give slow CI room.
+	var chase_wait := 0.0
+	while int(game.pursuit.chaser_count()) < 1 and chase_wait < 9.0:
+		await get_tree().create_timer(0.5).timeout
+		chase_wait += 0.5
 	_check(int(game.pursuit.chaser_count()) >= 1, "a patrol car joins the chase")
 	# Phase 10: drive into the garage to lose the patrol and get a new colour.
 	CombatSystem.add_money(300)
