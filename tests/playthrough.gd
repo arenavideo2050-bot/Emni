@@ -355,8 +355,10 @@ func _check_theft(game: Node) -> void:
 	if not car is DriveableVehicle:
 		return
 	var body := car as DriveableVehicle
-	body.global_position = game.player.global_position + Vector3(6.0, 0.3, 0.0)
-	await _frames(4)
+	# Walk to the car, never the other way round: a car that arrives next to the
+	# fence is already home, and the fence sells it out from under the bot.
+	game.player.global_position = body.global_position + Vector3(1.6, 0.6, 0.0)
+	await _frames(6)
 	body.call("interact", game.player)
 	await _frames(6)
 	_check(game.player.is_driving(), "the impound car can be taken")
