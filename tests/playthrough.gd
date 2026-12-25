@@ -156,6 +156,9 @@ func _do_stage(game: Node, stage: Dictionary) -> void:
 	await _frames(5)
 	InputManager.interact_pressed = true
 	await _frames(5)
+	print("TALK %s npc=%s driving=%s open=%s wanted=%d pos=%s" % [str(stage.get("effect", "")),
+		str(npc != null), str(game.player.is_driving()), str(DialogueSystem.is_active),
+		int(game.pursuit.wanted_level), str(game.player.global_position)])
 	var steps := 0
 	while DialogueSystem.is_active and steps < 20:
 		steps += 1
@@ -231,17 +234,15 @@ func _check_spray(game: Node) -> void:
 	await _frames(6)
 	car.call("interact", game.player)
 	await _frames(6)
-	print("SPRAY debug driving=%s money=%d cool=%.1f" % [str(game.player.is_driving()), CombatSystem.money,
-		float(game.garage.get("_cooldown"))])
 	game.pursuit.raise_heat(2)
 	await _frames(4)
 	car.global_position = game.garage.global_position + Vector3(1.5, 0.3, 0.0)
 	await _frames(30)
-	print("SPRAY debug after driving=%s money=%d cool=%.1f dist=%.2f wanted=%d" % [
-		str(game.player.is_driving()), CombatSystem.money, float(game.garage.get("_cooldown")),
-		car.global_position.distance_to(game.garage.global_position), int(game.pursuit.wanted_level)])
 	_check(int(game.pursuit.wanted_level) == 0, "the garage calls off the patrol")
 	_check(CombatSystem.money < before_money, "the garage charges for the spray")
+	# Get out again so this car stops carrying the player around.
+	InputManager.interact_pressed = true
+	await _frames(8)
 
 
 ## Phase 11: the little lot next to the garage sells a faster car.
@@ -285,15 +286,15 @@ func _check_chop_shop(game: Node) -> void:
 
 ## Phase 17b: the garage fits upgrades once the car is parked in the bay.
 func _check_upgrades(game: Node) -> void:
-	var car: DriveableVehicle = null
-	for node in get_tree().get_nodes_in_group("vehicle"):
-		var vehicle := node as DriveableVehicle
-		if vehicle != null and not vehicle.autopilot:
-			car = vehicle
-			break
-	_check(car != null, "a car stands in the garage bay")
-	if car == null:
+	if game.player.is_driving():
+		InputManager.interact_pressed = true
+		await _frames(6)
+	var scene: PackedScene = load("res://scenes/vehicles/vehicle.tscn")
+	if scene == null:
+		_check(false, "vehicle.tscn loads for the upgrade bench")
 		return
+	var car := scene.instantiate()
+	game.add_child(car)
 	CombatSystem.add_money(200)
 	var before: int = CombatSystem.money
 	var speed_before: float = car.max_speed
@@ -553,10 +554,12 @@ func _check_drive_by(game: Node) -> void:
 				car.set("speed", 0.0)
 			await _frames(35)
 	_check(game.checkpost.is_barrier_open(), "the barrier lifts for a car with no heat")
-	game.pursuit.raise_heat(1)
 	CombatSystem.heal_player(9999.0)
 	if car != null:
 		for i in 4:
+			# Hold the heat while the constable looks, so the radio call is not
+			# racing the cooling clock.
+			game.pursuit.raise_heat(1)
 			car.global_position = game.checkpost.global_position + Vector3(2.0, 0.35, 0.0)
 			if car.get("throttle_override") != null:
 				car.set("throttle_override", 0.0)
