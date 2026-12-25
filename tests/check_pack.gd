@@ -9,6 +9,7 @@ func _init() -> void:
 		"res://data/chapters/chapter_1952.json", "res://data/chapters/chapter_1969.json",
 		"res://data/chapters/chapter_1970.json",
 		"res://data/chapters/chapter_1971.json",
+		"res://data/chapters/chapter_2024.json",
 		"res://data/missions/mission_01.json", "res://data/dialogues/dialogue_abdul_intro.json",
 		"res://data/characters/student_01.json", "res://data/cutscenes/cutscene_1971_victory.json",
 		"res://data/documents/document_notice_1952.json",
@@ -19,7 +20,8 @@ func _init() -> void:
 		if not FileAccess.file_exists(path):
 			missing.append(path)
 	for path in ["res://assets/audio/dialogue/abdul_line_1.wav", "res://assets/fonts/NotoSansBengali.ttf",
-			"res://assets/audio/music/election_1970.wav"]:
+			"res://assets/audio/music/election_1970.wav",
+			"res://assets/audio/music/city_2024.wav", "res://assets/audio/music/chase_theme.wav"]:
 		if not ResourceLoader.exists(path):
 			missing.append(path)
 	for path in missing:

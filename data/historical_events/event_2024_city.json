@@ -1,0 +1,30 @@
+{
+	"event_id": "event_2024_city",
+	"date": "2024",
+	"year": 2024,
+	"location": "Dhaka, Bangladesh",
+	"title": "Dhaka in the 2020s",
+	"title_bn": "২০২০-এর দশকে ঢাকা",
+	"historical_context": "Dhaka is one of the most densely populated cities in the world; cycle rickshaws, buses and, since December 2022, the MRT-6 metro line share the same corridors. This chapter is fiction about daily city life: it does not dramatise recent political events, and no living political figure appears.",
+	"historical_context_bn": "ঢাকা বিশ্বের সবচেয়ে ঘনবসতিপূর্ণ শহরগুলোর একটি; সাইকেল রিকশা, বাস আর ২০২২ সালের ডিসেম্বর থেকে এমআরটি-৬ মেট্রো রেল একই পথ ভাগ করে নেয়। এই অধ্যায়টি শহরের দৈনন্দিন জীবন নিয়ে কল্পনা — সাম্প্রতিক রাজনৈতিক ঘটনা এতে দৃশ্যায়িত করা হয়নি এবং কোনো জীবিত রাজনীতিককে দেখানো হয়নি।",
+	"verified_facts": [
+		"Dhaka is among the most densely populated cities in the world.",
+		"The MRT-6 metro line opened in Dhaka in December 2022.",
+		"Cycle rickshaws remain a common form of transport in the city."
+	],
+	"primary_sources": [
+		"Metro rail opening announcements, December 2022 (to be collected and cited)"
+	],
+	"secondary_sources": [
+		"Urban studies of Dhaka (to be cited)"
+	],
+	"witness_accounts": [],
+	"conflicting_accounts": [
+		"Population and density figures differ by source and by year; the game quotes none as exact."
+	],
+	"fictional_elements": [
+		"Every character, job and errand in this chapter is fiction; recent contested politics are deliberately left out."
+	],
+	"confidence_level": "medium_for_detail",
+	"status": "draft_needs_verification"
+}

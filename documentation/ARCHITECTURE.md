@@ -40,6 +40,9 @@ Gameplay systems (non-autoload):
 | `CombatDirector` | Spawns encounter enemies from mission data, counts survivors, cleans up |
 | `GameRadar` | Circular minimap (player facing, enemies, NPCs, objective) |
 | `HUD` / `DialogueUI` / `ArchiveUI` / `TouchControls` / `PauseMenu` | In-game UI |
+| `TimeOfDay` | Slow day/night clock driving the sun (Phase 16) |
+| `JobBoard` / `FareStand` / `TeaStall` / `Safehouse` | Side work and services (Phases 12, 16) |
+| `PoliceCheckpost` / `SprayGarage` / `CarDealer` | Road-side systems (Phases 10, 11, 15) |
 
 ## 1b. Combat and mission completion (Phase 7)
 

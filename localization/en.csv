@@ -263,3 +263,36 @@ radio_1971_body,A battery set kept under a tarpaulin. It carries the sector's me
 cut_1971_intro_1,The camp grows every week.
 cut_1971_intro_2,"Tents, a well, a ration table and a radio mast."
 cut_1971_intro_3,"From here the road runs north, towards the sector."
+hud_prompt_job,E — Volunteer work (৳%d)
+hud_job_started,Chore taken — reach the green beam in %d s (৳%d)
+hud_job_done,Chore done. Paid ৳%d.
+hud_job_failed,The camp gave the chore to someone else.
+job_sign,WORK
+mission_2024_01_title,The City Archive
+mission_2024_01_obj,Open the notice board and read today's entry.
+mission_2024_02_title,The Rickshaw Man
+mission_2024_02_obj,"Talk to Karim, the rickshaw puller."
+mission_2024_03_title,The Jam
+mission_2024_03_obj,Reach the blocked crossing.
+mission_2024_03_obj_2,Chase off the men robbing the queue.
+mission_2024_04_title,Under the Metro
+mission_2024_04_obj,Hold your ground in the crowd.
+mission_2024_04_obj_2,Slip away before the patrol arrives.
+mission_2024_05_title,The City Remembers
+mission_2024_05_obj,Meet at the memorial.
+dlg_2024_1,You want the city in one sentence? Everything moves at once.
+dlg_2024_2,The metro took my long trips. The short ones are still mine.
+dlg_2024_3,Write it down properly. In fifty years someone will want to know how we lived.
+cut_2024_intro_1,"Dhaka, 2024. Towers, rickshaws and a metro line overhead."
+cut_2024_intro_2,The city runs on millions of small errands.
+cut_2024_intro_3,And keeps a place for what it remembers.
+cut_2024_1,The memorial still stands where the road turns.
+cut_2024_2,Every generation adds a name and takes one more step.
+cut_2024_3,"1952, 1969, 1970, 1971 — and the city that came after."
+doc_2024_archive_title,"City Archive Entry, 2024"
+doc_2024_archive_body,"A student's note pinned to the old board: 'Same square as 1952. The tram is gone, the rickshaws are not.'"
+doc_2024_fare_title,"Rickshaw Fare Note, 2024"
+doc_2024_fare_body,"Fares written on the back of a receipt: two crossings, one jam, no argument about the price."
+doc_2024_memorial_title,The Memorial Inscription
+doc_2024_memorial_body,"The same words the city has kept since 1952, and the dates added beside them: 1952, 1969, 1970, 1971."
+billboard_2024,DHAKA 2024

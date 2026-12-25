@@ -1,0 +1,47 @@
+{
+	"cutscene_id": "cutscene_2024_intro",
+	"shots": [
+		{
+			"camera_position": [
+				6.0,
+				6.0,
+				20.0
+			],
+			"look_at": [
+				0.0,
+				4.0,
+				0.0
+			],
+			"duration": 3.0,
+			"subtitle_key": "cut_2024_intro_1"
+		},
+		{
+			"camera_position": [
+				-9.0,
+				3.0,
+				10.0
+			],
+			"look_at": [
+				0.0,
+				2.0,
+				0.0
+			],
+			"duration": 3.0,
+			"subtitle_key": "cut_2024_intro_2"
+		},
+		{
+			"camera_position": [
+				0.0,
+				2.2,
+				2.0
+			],
+			"look_at": [
+				0.0,
+				1.2,
+				-8.0
+			],
+			"duration": 3.0,
+			"subtitle_key": "cut_2024_intro_3"
+		}
+	]
+}

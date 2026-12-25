@@ -1,0 +1,23 @@
+{
+	"dialogue_id": "dialogue_2024_rickshaw",
+	"npc_id": "npc_karim_2024",
+	"start": "line_1",
+	"effect": "talk_to_2024_rickshaw",
+	"lines": {
+		"line_1": {
+			"speaker": "Karim",
+			"text_key": "dlg_2024_1",
+			"next": "line_2"
+		},
+		"line_2": {
+			"speaker": "Karim",
+			"text_key": "dlg_2024_2",
+			"next": "line_3"
+		},
+		"line_3": {
+			"speaker": "Karim",
+			"text_key": "dlg_2024_3",
+			"end": true
+		}
+	}
+}

@@ -24,5 +24,6 @@
 		0.5,
 		12.0
 	],
-	"intro_cutscene": "cutscene_1971_intro"
+	"intro_cutscene": "cutscene_1971_intro",
+	"next_chapter": "chapter_2024"
 }

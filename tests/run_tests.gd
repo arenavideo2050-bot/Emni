@@ -33,6 +33,9 @@ func _ready() -> void:
 	_test_chapter_1970()
 	_test_music_tracks()
 	_test_checkpost()
+	_test_job_board()
+	_test_time_of_day()
+	_test_chapter_2024()
 	_test_voice_files()
 	_test_localization_files()
 
@@ -79,7 +82,7 @@ func _test_input_clamp() -> void:
 
 
 func _test_chapter_json() -> void:
-	for chapter_id in ["chapter_1952", "chapter_1969", "chapter_1970", "chapter_1971"]:
+	for chapter_id in ["chapter_1952", "chapter_1969", "chapter_1970", "chapter_1971", "chapter_2024"]:
 		var path := "res://data/chapters/%s.json" % chapter_id
 		_check(FileAccess.file_exists(path), "%s exists" % path)
 		if not FileAccess.file_exists(path):
@@ -101,7 +104,8 @@ func _test_mission_json() -> void:
 	_check(mission_script != null, "mission_system.gd loads")
 	var mission_ids := ["mission_01", "mission_02", "mission_03", "mission_04", "mission_05",
 		"mission_1971_00", "mission_1971_01", "mission_1971_02", "mission_1971_02b",
-		"mission_1971_03", "mission_1971_04", "mission_1971_05"]
+		"mission_1971_03", "mission_1971_04", "mission_1971_05",
+		"mission_2024_01", "mission_2024_02", "mission_2024_03", "mission_2024_04", "mission_2024_05"]
 	for mission_id in mission_ids:
 		var path := "res://data/missions/%s.json" % mission_id
 		_check(FileAccess.file_exists(path), "%s exists" % path)
@@ -143,7 +147,8 @@ func _test_character_json() -> void:
 func _test_document_json() -> void:
 	for name in ["document_notice_1952", "document_student_letter_1952", "document_teacher_diary_1952", "document_21_february_1952",
 		"document_1971_searchlight", "document_1971_ration", "document_1971_radio", "document_1971_ayesha", "document_1971_victory",
-		"document_1971_crossing", "document_1971_wireless"]:
+		"document_1971_crossing", "document_1971_wireless",
+		"document_2024_archive", "document_2024_fare", "document_2024_memorial"]:
 		var path := "res://data/documents/%s.json" % name
 		_check(FileAccess.file_exists(path), "%s exists" % path)
 		if FileAccess.file_exists(path):
@@ -160,7 +165,8 @@ func _test_document_json() -> void:
 func _test_cutscene_json() -> void:
 	var cutscene_script: GDScript = load("res://scripts/systems/cutscene_player.gd")
 	_check(cutscene_script != null, "cutscene_player.gd loads")
-	for name in ["cutscene_1952_21_february", "cutscene_1971_intro", "cutscene_1971_victory"]:
+	for name in ["cutscene_1952_21_february", "cutscene_1971_intro", "cutscene_1971_victory",
+			"cutscene_2024_intro", "cutscene_2024_remember"]:
 		var path := "res://data/cutscenes/%s.json" % name
 		_check(FileAccess.file_exists(path), "%s exists" % path)
 		if FileAccess.file_exists(path):
@@ -366,9 +372,72 @@ func _test_chapter_1969() -> void:
 		"the 1969 organiser dialogue drives the talk stage")
 
 
+## Phase 16a: the camp job board pays for chores.
+func _test_job_board() -> void:
+	var script: GDScript = load("res://scripts/systems/job_board.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "job_board.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(int(consts.get("PAY", 0)) > 0, "a chore pays taka")
+	_check(float(consts.get("TIME_LIMIT", 0.0)) > 0.0, "a chore has a clock")
+	var board: Node = script.new()
+	if board != null:
+		_check(str(board.call("get_prompt")).contains(str(consts.get("PAY", 0))),
+			"the job prompt names the pay")
+		_check(not bool(board.call("is_job_active")), "no chore runs at spawn")
+		board.free()
+
+
+## Phase 16b: the clock drives the sun.
+func _test_time_of_day() -> void:
+	var script: GDScript = load("res://scripts/systems/time_of_day.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "time_of_day.gd loads")
+		return
+	var noon: Dictionary = TimeOfDay.sun_state(12.0)
+	var midnight: Dictionary = TimeOfDay.sun_state(0.0)
+	var dusk: Dictionary = TimeOfDay.sun_state(18.5)
+	_check(float(noon["energy"]) > float(midnight["energy"]), "noon is brighter than midnight")
+	_check(float(noon["elevation"]) > 0.9, "the sun is overhead at noon")
+	_check(float(midnight["elevation"]) < 0.0, "the sun is below the horizon at midnight")
+	_check(float(dusk["energy"]) < float(noon["energy"]), "dusk is dimmer than noon")
+	var clock: Node = script.new()
+	if clock != null:
+		clock.call("set_chapter", "chapter_1971")
+		_check(float(clock.get("hour")) > 17.0, "1971 opens at dusk")
+		clock.call("set_chapter", "chapter_1952")
+		_check(float(clock.get("hour")) < 12.0, "1952 opens in the morning")
+		clock.free()
+
+
+## Phase 16c: the 2024 chapter is complete data.
+func _test_chapter_2024() -> void:
+	var data: Dictionary = ChapterManager.load_chapter_data("chapter_2024")
+	_check(not data.is_empty(), "chapter_2024 loads")
+	_check(int(data.get("year", 0)) == 2024, "the 2024 chapter is dated 2024")
+	_check(str(data.get("playable_character", "")) == "student_2024", "2024 has its own character")
+	_check(FileAccess.file_exists("res://data/characters/student_2024.json"),
+		"the 2024 character file exists")
+	_check(str(data.get("intro_cutscene", "")) != "", "2024 opens with an intro cutscene")
+	_check(ChapterManager.load_chapter_data("chapter_1971").get("next_chapter", "") == "chapter_2024",
+		"1971 leads into 2024")
+	for mission_id in data.get("missions", []):
+		var path := "res://data/missions/%s.json" % str(mission_id)
+		_check(FileAccess.file_exists(path), "%s exists" % path)
+	for event_id in data.get("historical_events", []):
+		var path := "res://data/historical_events/%s.json" % str(event_id)
+		_check(FileAccess.file_exists(path), "%s exists" % path)
+	var dialogue: Variant = JSON.parse_string(
+		FileAccess.get_file_as_string("res://data/dialogues/dialogue_2024_rickshaw.json"))
+	_check(typeof(dialogue) == TYPE_DICTIONARY
+		and str((dialogue as Dictionary).get("effect", "")) == "talk_to_2024_rickshaw",
+		"the 2024 rickshaw dialogue drives the talk stage")
+
+
 ## Phase 15a: every era has its own synthesized theme.
 func _test_music_tracks() -> void:
-	for name in ["dhaka_morning", "camp_1971", "election_1970"]:
+	for name in ["dhaka_morning", "camp_1971", "election_1970", "chase_theme", "city_2024"]:
 		var path := "res://assets/audio/music/%s.wav" % name
 		_check(ResourceLoader.exists(path), "%s exists" % path)
 		var stream: Variant = load(path)

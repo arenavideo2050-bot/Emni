@@ -1,0 +1,19 @@
+{
+	"mission_id": "mission_2024_02",
+	"chapter_id": "chapter_2024",
+	"title_key": "mission_2024_02_title",
+	"stages": [
+		{
+			"objective_key": "mission_2024_02_obj",
+			"type": "talk",
+			"effect": "talk_to_2024_rickshaw",
+			"marker_position": [
+				-3.4,
+				0.0,
+				2.0
+			]
+		}
+	],
+	"reward_document": "document_2024_fare",
+	"next_mission": "mission_2024_03"
+}

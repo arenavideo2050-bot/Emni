@@ -1,0 +1,48 @@
+{
+	"mission_id": "mission_2024_03",
+	"chapter_id": "chapter_2024",
+	"title_key": "mission_2024_03_title",
+	"stages": [
+		{
+			"objective_key": "mission_2024_03_obj",
+			"type": "reach",
+			"marker_position": [
+				0.0,
+				0.0,
+				-6.0
+			],
+			"radius": 4.0
+		},
+		{
+			"objective_key": "mission_2024_03_obj_2",
+			"type": "eliminate",
+			"encounter_id": "2024_muggers",
+			"enemy_type": "mastan",
+			"count": 3,
+			"marker_position": [
+				0.0,
+				0.0,
+				-12.0
+			],
+			"spawn_points": [
+				[
+					-4.0,
+					0.0,
+					-9.0
+				],
+				[
+					4.0,
+					0.0,
+					-9.0
+				],
+				[
+					0.0,
+					0.0,
+					-15.0
+				]
+			]
+		}
+	],
+	"reward_money": 200,
+	"next_mission": "mission_2024_04"
+}

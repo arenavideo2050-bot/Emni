@@ -33,6 +33,7 @@ func _ready() -> void:
 	await _play_chapter("chapter_1969")
 	await _play_chapter("chapter_1970")
 	await _play_chapter("chapter_1971")
+	await _play_chapter("chapter_2024")
 
 	print("PLAYTHROUGH: %d failures" % _failures)
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -81,8 +82,19 @@ func _play_chapter(chapter_id: String) -> void:
 			"a polling station waits in 1970")
 		_check(AudioManager.current_music_path().ends_with("election_1970.wav"),
 			"1970 plays its own theme")
-	else:
+	elif chapter_id == "chapter_1971":
 		await _check_helicopter(game)
+		await _check_job_board(game)
+	else:
+		_check(get_tree().get_nodes_in_group("skyline_2024").size() >= 4,
+			"modern towers stand in 2024")
+		_check(get_tree().get_nodes_in_group("billboard_2024").size() == 1,
+			"the billboard stands in 2024")
+		_check(AudioManager.current_music_path().ends_with("city_2024.wav"),
+			"2024 plays its own theme")
+		var clock_hour: float = float(game.time_of_day.hour)
+		await _frames(90)
+		_check(float(game.time_of_day.hour) > clock_hour, "the day/night clock is running")
 
 	_check(not game.hud.get_node("Control/LetterboxTop").visible, "letterbox hidden in gameplay")
 	_check(game.hud.chapter_label.visible and game.hud.mission_title_label.visible, "HUD shows chapter and mission")
@@ -207,6 +219,26 @@ func _check_car_dealer(game: Node) -> void:
 		await _frames(4)
 	_check(CombatSystem.money < before, "the car lot takes the taka")
 	_check(get_tree().get_nodes_in_group("vehicle").size() > cars, "a new car waits in the lot")
+
+
+## Phase 16a: take a chore at the camp board and get paid on arrival.
+func _check_job_board(game: Node) -> void:
+	CombatSystem.add_money(50)
+	var before: int = CombatSystem.money
+	game.player.global_position = game.job_board.global_position + Vector3(1.4, 0.6, 0.0)
+	await _frames(6)
+	InputManager.interact_pressed = true
+	await _frames(8)
+	var target := get_tree().get_first_node_in_group("job_target")
+	if target == null:
+		game.job_board.call("interact", game.player)
+		await _frames(4)
+		target = get_tree().get_first_node_in_group("job_target")
+	_check(target != null, "the board hands out a chore")
+	if target != null:
+		game.player.global_position = (target as Node3D).global_position + Vector3(0.0, 0.6, 0.0)
+		await _frames(12)
+		_check(CombatSystem.money > before, "the chore pays out")
 
 
 ## Phase 12: tea heals for taka.

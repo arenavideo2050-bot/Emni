@@ -1,0 +1,21 @@
+{
+	"mission_id": "mission_2024_05",
+	"chapter_id": "chapter_2024",
+	"title_key": "mission_2024_05_title",
+	"stages": [
+		{
+			"objective_key": "mission_2024_05_obj",
+			"type": "cutscene",
+			"target": "memorial_spot",
+			"cutscene_id": "cutscene_2024_remember",
+			"marker_position": [
+				0.0,
+				0.0,
+				-18.0
+			]
+		}
+	],
+	"reward_money": 400,
+	"reward_document": "document_2024_memorial",
+	"next_mission": null
+}

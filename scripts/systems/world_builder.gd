@@ -32,6 +32,8 @@ func _ready() -> void:
 		_build_1969_world()
 	elif chapter == "chapter_1970":
 		_build_1970_world()
+	elif chapter == "chapter_2024":
+		_build_2024_world()
 	else:
 		_build_1952_world()
 	_build_boundary()
@@ -134,6 +136,95 @@ func _build_1970_polling_station() -> void:
 		_add_box(station, Vector3(0.06, 2.0, 0.06), Vector3(x, 1.0, -1.4), Color(0.5, 0.45, 0.36))
 	_add_box(station, Vector3(2.0, 1.6, 0.05), Vector3(0, 1.0, -1.55), Color(0.76, 0.72, 0.62), false)
 	_add_box(station, Vector3(2.0, 0.08, 0.4), Vector3(0, 2.0, -1.4), Color(0.55, 0.45, 0.3), false)
+
+
+## Phase 16: 2024 is the same city grown tall — towers on the skyline, a
+## metro viaduct over the cross road and a billboard on the corner.
+func _build_2024_world() -> void:
+	_build_dhaka_city()
+	_build_2024_skyline()
+	_build_2024_props()
+	_spawn_2024_npcs()
+
+
+func _build_2024_skyline() -> void:
+	var towers := [
+		{"pos": Vector3(-22, 0, -20), "size": Vector3(8, 26, 8), "color": Color(0.78, 0.8, 0.82)},
+		{"pos": Vector3(22, 0, -22), "size": Vector3(9, 30, 9), "color": Color(0.7, 0.74, 0.78)},
+		{"pos": Vector3(-24, 0, 8), "size": Vector3(7, 20, 7), "color": Color(0.83, 0.8, 0.74)},
+		{"pos": Vector3(24, 0, 14), "size": Vector3(8, 24, 8), "color": Color(0.74, 0.78, 0.8)},
+		{"pos": Vector3(0, 0, -26), "size": Vector3(10, 22, 8), "color": Color(0.8, 0.78, 0.72)},
+		{"pos": Vector3(-14, 0, -26), "size": Vector3(7, 18, 7), "color": Color(0.76, 0.79, 0.81)},
+		{"pos": Vector3(14, 0, 26), "size": Vector3(9, 20, 9), "color": Color(0.82, 0.8, 0.76)},
+		{"pos": Vector3(-8, 0, 26), "size": Vector3(6, 16, 6), "color": Color(0.79, 0.77, 0.73)},
+	]
+	for tower in towers:
+		var holder := Node3D.new()
+		holder.name = "Tower2024"
+		holder.position = tower["pos"]
+		holder.add_to_group("skyline_2024")
+		add_child(holder)
+		var size: Vector3 = tower["size"]
+		var color: Color = tower["color"]
+		_add_box(holder, size, Vector3(0, size.y * 0.5, 0), color)
+		# Glazing bands and a roof box.
+		for i in 3:
+			var height := size.y * (0.3 + i * 0.22)
+			_add_box(holder, Vector3(size.x + 0.1, 0.9, size.z + 0.1),
+				Vector3(0, height, 0), Color(0.45, 0.55, 0.62), false)
+		_add_box(holder, Vector3(size.x * 0.5, 2.2, size.z * 0.5),
+			Vector3(0, size.y + 1.1, 0), color.darkened(0.2), false)
+
+
+func _build_2024_props() -> void:
+	var font: FontFile = load("res://assets/fonts/NotoSansBengali.ttf") as FontFile
+	# Billboard on the corner.
+	var billboard := Node3D.new()
+	billboard.name = "Billboard2024"
+	billboard.position = Vector3(7.2, 0.0, 10.0)
+	billboard.rotation.y = -PI * 0.25
+	billboard.add_to_group("billboard_2024")
+	add_child(billboard)
+	for x in [-2.0, 2.0]:
+		_add_cylinder(billboard, 0.12, 0.12, 5.2, Vector3(x, 2.6, 0), Color(0.45, 0.45, 0.47))
+	_add_box(billboard, Vector3(5.4, 2.8, 0.2), Vector3(0, 5.6, 0), Color(0.16, 0.18, 0.22), false)
+	_add_box(billboard, Vector3(5.0, 2.4, 0.06), Vector3(0, 5.6, 0.14), Color(0.95, 0.93, 0.85), false)
+	var label := Label3D.new()
+	label.text = tr("billboard_2024")
+	label.font_size = 96
+	label.pixel_size = 0.006
+	label.outline_size = 10
+	label.modulate = Color(0.12, 0.32, 0.34)
+	if font != null:
+		label.font = font
+	label.position = Vector3(0, 5.6, 0.2)
+	billboard.add_child(label)
+
+	# Metro viaduct across the cross road.
+	var metro := Node3D.new()
+	metro.name = "Metro2024"
+	metro.position = Vector3(0.0, 0.0, 8.5)
+	metro.add_to_group("metro_2024")
+	add_child(metro)
+	for x in [-9.0, -3.0, 3.0, 9.0]:
+		_add_cylinder(metro, 0.55, 0.7, 6.4, Vector3(x, 3.2, 0), Color(0.72, 0.72, 0.7))
+	_add_box(metro, Vector3(24, 1.1, 2.6), Vector3(0, 7.0, 0), Color(0.8, 0.8, 0.78), false)
+	_add_box(metro, Vector3(24, 0.3, 2.9), Vector3(0, 6.4, 0), Color(0.4, 0.55, 0.6), false)
+
+
+func _spawn_2024_npcs() -> void:
+	_spawn([
+		{"npc_id": "npc_karim_2024", "name": "Karim — Rickshaw Puller", "name_bn": "করিম — রিকশাচালক", "pos": Vector3(-3.4, 0, 2), "radius": 1.5, "dialogue_id": "dialogue_2024_rickshaw",
+			"outfit": {"style": "lungi", "shirt": Color(0.5, 0.62, 0.45), "lower": Color(0.24, 0.28, 0.34)}},
+		{"npc_id": "npc_2024_shop", "name": "Shopkeeper", "name_bn": "দোকানদার", "pos": Vector3(5.4, 0, 1.4), "radius": 1.2, "dialogue_id": "",
+			"outfit": {"style": "trousers", "shirt": Color(0.85, 0.78, 0.6), "lower": Color(0.28, 0.26, 0.24)}},
+		{"npc_id": "npc_2024_student_1", "name": "Student", "name_bn": "ছাত্র", "pos": Vector3(1.8, 0, 3.4), "radius": 2.2, "dialogue_id": "",
+			"outfit": {"style": "trousers", "shirt": Color(0.4, 0.55, 0.7), "lower": Color(0.2, 0.22, 0.28)}},
+		{"npc_id": "npc_2024_student_2", "name": "Student", "name_bn": "ছাত্রী", "pos": Vector3(-2.2, 0, -1.6), "radius": 2.0, "dialogue_id": "",
+			"outfit": {"style": "sari", "shirt": Color(0.62, 0.35, 0.4), "lower": Color(0.9, 0.86, 0.72), "scale": 0.95}},
+		{"npc_id": "npc_2024_walker", "name": "Commuter", "name_bn": "যাত্রী", "pos": Vector3(0.0, 0, 12.0), "radius": 3.4, "dialogue_id": "",
+			"outfit": {"style": "trousers", "shirt": Color(0.92, 0.9, 0.84), "lower": Color(0.22, 0.3, 0.3)}},
+	])
 
 
 func _spawn_1970_npcs() -> void:

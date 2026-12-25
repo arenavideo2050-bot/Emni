@@ -1,0 +1,24 @@
+{
+	"character_id": "student_2024",
+	"name": "Ayaan",
+	"name_bn": "আয়ান",
+	"era": 2024,
+	"role": "playable_student",
+	"description": "A Dhaka University student documenting the city in 2024. Fictional character.",
+	"fictional": true,
+	"walk_speed": 5.2,
+	"sprint_speed": 9.0,
+	"color": [
+		0.24,
+		0.42,
+		0.55
+	],
+	"chapters": [
+		"chapter_2024"
+	],
+	"spawn": [
+		0.0,
+		0.5,
+		8.0
+	]
+}

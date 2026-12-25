@@ -122,3 +122,19 @@ render("election_1970", 32, [
     (9.5, [(9, 1), (7, 1), (5, 1), (7, 2), (9, 1), (11, 3)]),
     (18.5, [(12, 1), (11, 1), (9, 1), (7, 2), (9, 1), (7, 1), (4, 3)]),
 ], beat=0.6, birds=8, flute_gain=0.19)
+
+# Tension theme, used while the heat is high: fast, low and percussive
+# (Bhairavi-flavoured, no birds).
+render("chase_theme", 24, [
+    (0.5, [(0, 1), (0, 1), (3, 1), (0, 1), (5, 2), (3, 1), (0, 1)]),
+    (8.5, [(7, 1), (5, 1), (3, 1), (5, 2), (3, 1), (1, 1), (0, 2)]),
+    (16.5, [(0, 1), (1, 1), (3, 1), (5, 1), (3, 1), (1, 1), (0, 3)]),
+], beat=0.42, birds=0, flute_gain=0.16)
+
+# 2024 city theme: bright, quick and modern-sounding, pentatonic over a
+# busier tanpura cycle.
+render("city_2024", 32, [
+    (1.0, [(7, 1), (9, 1), (12, 1), (14, 2), (12, 1), (9, 1), (7, 2)]),
+    (10.5, [(9, 1), (12, 1), (14, 1), (16, 2), (14, 1), (12, 1), (9, 2)]),
+    (20.0, [(12, 1), (9, 1), (7, 1), (4, 2), (7, 1), (9, 1), (7, 3)]),
+], beat=0.5, birds=12, flute_gain=0.2)

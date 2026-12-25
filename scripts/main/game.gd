@@ -22,6 +22,8 @@ const SAVE_INTERVAL: float = 15.0
 @onready var tea_stall: TeaStall = $TeaStall
 @onready var safehouse: Safehouse = $Safehouse
 @onready var checkpost: PoliceCheckpost = $Checkpost
+@onready var job_board: JobBoard = $JobBoard
+@onready var time_of_day: TimeOfDay = $TimeOfDay
 
 var _save_timer: float = 0.0
 var _respawning: bool = false
@@ -51,6 +53,7 @@ func _ready() -> void:
 	safehouse.set_chapter(ChapterManager.current_chapter_id)
 	# Phase 15: a checkpost on the road into town.
 	checkpost.set_chapter(ChapterManager.current_chapter_id)
+	job_board.set_chapter(ChapterManager.current_chapter_id)
 
 	player.position = SaveSystem.get_player_position()
 	player.interact_prompt_changed.connect(hud.set_interact_prompt)
@@ -76,6 +79,8 @@ func _ready() -> void:
 
 	hud.set_chapter_title(ChapterManager.get_display_title())
 	_apply_chapter_lighting(ChapterManager.current_chapter_id)
+	time_of_day.configure(sun, world_environment.environment)
+	time_of_day.set_chapter(ChapterManager.current_chapter_id)
 	_apply_quality()
 	AudioManager.start_ambience()
 	AudioManager.play_music("res://assets/audio/music/%s.wav" % _chapter_music())
@@ -101,8 +106,19 @@ func _chapter_music() -> String:
 			return "camp_1971"
 		"chapter_1970":
 			return "election_1970"
+		"chapter_2024":
+			return "city_2024"
 		_:
 			return "dhaka_morning"
+
+
+## Phase 16: two stars and the score switches to the tension theme; the
+## chapter's own theme comes back when the heat dies down.
+func _update_music_for_heat() -> void:
+	var track := "chase_theme" if int(pursuit.wanted_level) >= 2 else _chapter_music()
+	var path := "res://assets/audio/music/%s.wav" % track
+	if AudioManager.current_music_path() != path:
+		AudioManager.play_music(path)
 
 
 ## Phase 5 lighting: 1952 is a bright noon; the 1971 camp is
@@ -120,6 +136,12 @@ func _apply_chapter_lighting(chapter_id: String) -> void:
 		sun.light_energy = 1.0
 		env.fog_density = 0.008
 		env.ambient_light_energy = 0.55
+	elif chapter_id == "chapter_2024":
+		# Modern Dhaka: bright, a little smoggy.
+		sun.light_color = Color(1.0, 0.95, 0.86)
+		sun.light_energy = 1.1
+		env.fog_density = 0.006
+		env.ambient_light_energy = 0.6
 	elif chapter_id == "chapter_1970":
 		# Winter haze, pale and dry, over a city queuing to vote.
 		sun.light_color = Color(1.0, 0.93, 0.82)
@@ -262,6 +284,7 @@ func _process(delta: float) -> void:
 			hud.show_toast(tr("hud_drive_hint"))
 	else:
 		hud.set_vehicle_speed(-1)
+	_update_music_for_heat()
 	_save_timer += delta
 	if _save_timer >= SAVE_INTERVAL:
 		_save_timer = 0.0
