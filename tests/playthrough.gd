@@ -487,10 +487,25 @@ func _check_drive_by(game: Node) -> void:
 		chase_wait += 0.5
 	_check(int(game.pursuit.chaser_count()) >= 1, "a patrol car joins the chase")
 	# Phase 10: drive into the garage to lose the patrol and get a new colour.
+	# A fresh car is used on purpose: the chase we just started shoots at the
+	# one we are sitting in, and a wreck cannot be serviced.
 	CombatSystem.add_money(300)
 	var before_money: int = CombatSystem.money
 	var car: Node3D = game.player.current_vehicle()
-	if car != null:
+	if game.player.is_driving():
+		InputManager.interact_pressed = true
+		await _frames(6)
+	var scene: PackedScene = load("res://scenes/vehicles/vehicle.tscn")
+	if scene != null:
+		car = scene.instantiate()
+		game.add_child(car)
+		car.global_position = game.garage.global_position + Vector3(7.0, 0.2, 0.0)
+		await _frames(4)
+		game.player.global_position = car.global_position + Vector3(1.6, 0.6, 0.0)
+		await _frames(4)
+		car.call("interact", game.player)
+		await _frames(4)
+	if car != null and game.player.is_driving():
 		car.global_position = game.garage.global_position + Vector3(1.5, 0.3, 0.0)
 	await _frames(24)
 	_check(int(game.pursuit.wanted_level) == 0, "the garage calls off the patrol")
