@@ -296,3 +296,27 @@ doc_2024_fare_body,"Fares written on the back of a receipt: two crossings, one j
 doc_2024_memorial_title,The Memorial Inscription
 doc_2024_memorial_body,"The same words the city has kept since 1952, and the dates added beside them: 1952, 1969, 1970, 1971."
 billboard_2024,DHAKA 2024
+hud_blackout_start,Air raid! Lights out — get under canvas (%d s).
+hud_blackout_clear,All clear. The lamps are back on.
+hud_blackout_spot,A patrol caught you in the open — one star.
+hud_patrol_spotted,The foot patrol has seen you — one star.
+chop_sign,Garage market
+hud_prompt_chop,Sell a hot car here
+hud_chop_no_car,Bring a stolen car into the yard first.
+hud_chop_sold,The car is stripped and gone: +৳%d
+hud_upgrade_bought,Upgrade fitted (%d taka).
+hud_upgrade_max,Nothing left to fit on this car.
+hud_upgrade_no_money,Not enough taka for the upgrade.
+metro_station_sign,Metro Station
+hud_prompt_metro,Buy a ticket (%d)
+hud_metro_ride,The train puts you down across the road.
+hud_metro_no_money,No taka for a ticket.
+hud_metro_on_foot,Park the car first — trains don't take cars.
+hud_prompt_rickshaw,Rickshaw to the market (%d)
+hud_rickshaw_ride,Karim's rickshaw drops you by the market.
+hud_rickshaw_no_money,The puller wants his fare first.
+delivery_sign,Delivery
+hud_prompt_delivery,Take a parcel (%d)
+hud_delivery_start,Deliver the parcel in %d s — ৳%d.
+hud_delivery_done,Delivered: +৳%d
+hud_delivery_failed,The customer stopped waiting.

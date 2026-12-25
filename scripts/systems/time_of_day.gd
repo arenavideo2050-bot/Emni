@@ -13,12 +13,32 @@ const NIGHT_ENERGY := 0.10
 const DAY_ENERGY := 1.15
 const NIGHT_AMBIENT_FACTOR := 0.45
 const DAY_AMBIENT_FACTOR := 1.05
+## Phase 17: an air-raid blackout scales the whole sky down; the clock
+## keeps ticking underneath so the dimming never desyncs it.
+const BLACKOUT_SCALE := 0.12
 
 var hour: float = 9.0
+var dimmed: bool = false
 
 var _sun: DirectionalLight3D
 var _env: Environment
 var _base_ambient: float = 0.55
+
+
+func _ready() -> void:
+	add_to_group("time_of_day")
+
+
+## Phase 17: the blackout drill dims the sky through the clock, so only
+## one system ever writes to the sun.
+func set_dimmed(value: bool) -> void:
+	dimmed = value
+	_apply()
+
+
+## 0 in daylight, 1 in full dark — the helicopter reads this.
+func night_factor() -> float:
+	return 1.0 - float(sun_state(hour)["day"])
 
 
 func configure(sun: DirectionalLight3D, env: Environment) -> void:
@@ -77,8 +97,9 @@ func _apply() -> void:
 	if _sun == null:
 		return
 	var state := sun_state(hour)
+	var scale := BLACKOUT_SCALE if dimmed else 1.0
 	_sun.rotation_degrees = Vector3(float(state["pitch"]), float(state["yaw"]), 0.0)
 	_sun.light_color = state["color"]
-	_sun.light_energy = float(state["energy"])
+	_sun.light_energy = float(state["energy"]) * scale
 	if _env != null:
-		_env.ambient_light_energy = _base_ambient * float(state["ambient_factor"])
+		_env.ambient_light_energy = _base_ambient * float(state["ambient_factor"]) * scale

@@ -12,6 +12,10 @@ const FOLLOW_DISTANCE := 9.0
 const ROTOR_PERIOD := 0.45
 const BEAM_CATCH_DOT := 0.96
 const THUMP_RANGE := 70.0
+## Phase 17: after dark the beam is brighter and wider, so a night
+## blackout really is the worst time to be seen.
+const NIGHT_BEAM_BOOST := 0.85
+const BASE_BEAM_ENERGY := 7.0
 
 var target: Node3D = null
 ## True when the beam is actually on the player (read by PursuitDirector).
@@ -22,6 +26,9 @@ var _beam_pivot: Node3D = null
 var _beam_dir: Vector3 = Vector3(0.0, -1.0, 0.0)
 var _time: float = 0.0
 var _thump: float = 0.0
+var _light: SpotLight3D = null
+var _cone_mat: StandardMaterial3D = null
+var _night: float = 0.0
 
 
 func _ready() -> void:
@@ -38,6 +45,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_follow(delta)
 	_aim_beam(delta)
+	_update_night()
 	_thump -= delta
 	if _thump <= 0.0 and global_position.distance_to(target.global_position) < THUMP_RANGE:
 		_thump = ROTOR_PERIOD
@@ -53,6 +61,24 @@ func _follow(delta: float) -> void:
 	var desired: Vector3 = target.global_position - back
 	desired.y = target.global_position.y + HOVER_HEIGHT + sin(_time * 1.3) * 0.25
 	global_position = global_position.lerp(desired, clampf(delta * 1.5, 0.0, 1.0))
+
+
+## Read the clock (no direct reference, so the scene stays free of cycles).
+func _update_night() -> void:
+	var clock := get_tree().get_first_node_in_group("time_of_day")
+	_night = 0.0
+	if clock != null and clock.has_method("night_factor"):
+		_night = clampf(float(clock.call("night_factor")), 0.0, 1.0)
+	if _light != null:
+		_light.light_energy = BASE_BEAM_ENERGY * (1.0 + NIGHT_BEAM_BOOST * _night)
+		_light.spot_angle = 22.0 + 8.0 * _night
+	if _cone_mat != null:
+		_cone_mat.albedo_color = Color(1.0, 0.96, 0.78, 0.09 + 0.06 * _night)
+
+
+## 0 by day, 1 at night — exposed for the tests.
+func night_factor() -> float:
+	return _night
 
 
 func _aim_beam(delta: float) -> void:
@@ -109,6 +135,7 @@ func _build_body() -> void:
 	light.light_color = Color(1.0, 0.97, 0.86)
 	light.shadow_enabled = false
 	_beam_pivot.add_child(light)
+	_light = light
 
 	var cone := MeshInstance3D.new()
 	var cone_mesh := CylinderMesh.new()
@@ -122,6 +149,7 @@ func _build_body() -> void:
 	cone.rotation.x = -PI * 0.5
 	cone.position = Vector3(0.0, 0.0, -15.0)
 	var cone_mat := StandardMaterial3D.new()
+	_cone_mat = cone_mat
 	cone_mat.albedo_color = Color(1.0, 0.96, 0.78, 0.09)
 	cone_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	cone_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

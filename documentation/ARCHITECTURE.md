@@ -42,6 +42,9 @@ Gameplay systems (non-autoload):
 | `HUD` / `DialogueUI` / `ArchiveUI` / `TouchControls` / `PauseMenu` | In-game UI |
 | `TimeOfDay` | Slow day/night clock driving the sun (Phase 16) |
 | `JobBoard` / `FareStand` / `TeaStall` / `Safehouse` | Side work and services (Phases 12, 16) |
+| `DeliveryJob` / `MetroStation` / `RickshawRide` | 2024 side work and fast travel (Phase 17) |
+| `BlackoutDrill` / `PatrolSquad` | 1971 blackouts and the camp perimeter (Phase 17) |
+| `ChopShop` | The yard that buys stolen cars (Phase 17) |
 | `PoliceCheckpost` / `SprayGarage` / `CarDealer` | Road-side systems (Phases 10, 11, 15) |
 
 ## 1b. Combat and mission completion (Phase 7)

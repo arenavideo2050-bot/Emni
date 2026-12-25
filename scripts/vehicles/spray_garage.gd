@@ -10,6 +10,10 @@ extends Node3D
 const PRICE := 60
 const SERVICE_RADIUS := 4.6
 const COOLDOWN := 6.0
+## Phase 17: while you are out of the car, E in the bay fits one tier of an
+## upgrade. Order is deliberate: grip, then power, then armour.
+const UPGRADE_PRICE := 120
+const UPGRADE_ORDER := ["tires", "engine", "armor"]
 
 var interact_distance: float = 4.6
 
@@ -36,10 +40,51 @@ func get_prompt() -> String:
 	return tr("hud_prompt_spray") % PRICE
 
 
-## On foot the garage only explains what it needs.
-func interact(player: Node3D) -> void:
-	if _vehicle_of(player) == null:
+## On foot the garage fits one upgrade to whatever car is in the bay; with
+## no car in reach it only explains what it needs.
+func interact(_player: Node3D) -> void:
+	var car := _nearest_vehicle()
+	if car == null:
 		get_tree().call_group("hud", "show_toast", tr("hud_spray_need_car"))
+		return
+	var kind := _next_upgrade(car)
+	if kind == "":
+		get_tree().call_group("hud", "show_toast", tr("hud_upgrade_max"))
+		return
+	if not CombatSystem.spend_money(UPGRADE_PRICE):
+		get_tree().call_group("hud", "show_toast", tr("hud_upgrade_no_money"))
+		return
+	if car.has_method("apply_upgrade"):
+		car.call("apply_upgrade", kind)
+	if car.has_method("repaint"):
+		car.call("repaint", car.get("body_color"))
+	get_tree().call_group("hud", "show_toast", tr("hud_upgrade_bought") % UPGRADE_PRICE)
+
+
+## First tier in UPGRADE_ORDER the car has not maxed out yet ("" if none).
+func _next_upgrade(car: Node3D) -> String:
+	for kind in UPGRADE_ORDER:
+		var level := 0
+		if car.has_method("upgrade_level"):
+			level = int(car.call("upgrade_level", kind))
+		if level < DriveableVehicle.UPGRADE_TIERS:
+			return str(kind)
+	return ""
+
+
+## Any car parked in the service bay, driver or not.
+func _nearest_vehicle() -> Node3D:
+	var best: Node3D = null
+	var best_dist := INF
+	for node in get_tree().get_nodes_in_group("vehicle"):
+		var vehicle := node as Node3D
+		if vehicle == null or not is_instance_valid(vehicle):
+			continue
+		var dist := global_position.distance_to(vehicle.global_position)
+		if dist <= SERVICE_RADIUS and dist < best_dist:
+			best = vehicle
+			best_dist = dist
+	return best
 
 
 func _physics_process(delta: float) -> void:

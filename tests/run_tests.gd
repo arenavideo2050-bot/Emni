@@ -36,6 +36,11 @@ func _ready() -> void:
 	_test_job_board()
 	_test_time_of_day()
 	_test_chapter_2024()
+	_test_blackout_drill()
+	_test_patrol_squad()
+	_test_chop_shop()
+	_test_vehicle_upgrades()
+	_test_2024_side_work()
 	_test_voice_files()
 	_test_localization_files()
 
@@ -409,6 +414,138 @@ func _test_time_of_day() -> void:
 		clock.call("set_chapter", "chapter_1952")
 		_check(float(clock.get("hour")) < 12.0, "1952 opens in the morning")
 		clock.free()
+
+
+## Phase 17a: the blackout drill dims the sky and schedules itself.
+func _test_blackout_drill() -> void:
+	var script: GDScript = load("res://scripts/systems/blackout_drill.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "blackout_drill.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(float(consts.get("DURATION", 0.0)) > 5.0, "a blackout lasts a few seconds")
+	_check(float(consts.get("SHELTER_RADIUS", 0.0)) > 1.0, "shelter has a radius")
+	_check(float(consts.get("OPEN_RADIUS", 0.0)) > 0.0, "the open country starts somewhere")
+	var drill: Node = script.new()
+	if drill != null:
+		drill.call("set_chapter", "chapter_1971")
+		_check(not bool(drill.call("is_blackout_active")), "no drill runs at spawn")
+		drill.call("start_drill")
+		_check(bool(drill.call("is_blackout_active")), "a drill can be started")
+		_check(float(drill.call("time_left")) > 0.0, "the drill has a clock")
+		drill.call("end_drill")
+		_check(not bool(drill.call("is_blackout_active")), "the all-clear ends the drill")
+		drill.free()
+	var clock_script: GDScript = load("res://scripts/systems/time_of_day.gd")
+	if clock_script != null and clock_script.can_instantiate():
+		var clock: Node = clock_script.new()
+		clock.call("set_dimmed", true)
+		_check(bool(clock.get("dimmed")), "the clock can be dimmed for a blackout")
+		_check(float(clock.call("night_factor")) <= 1.0, "the night factor stays in range")
+		clock.free()
+
+
+## Phase 17a: a foot patrol walks the perimeter and can spot the player.
+func _test_patrol_squad() -> void:
+	var script: GDScript = load("res://scripts/npc/patrol_squad.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "patrol_squad.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(int(consts.get("MEMBERS", 0)) >= 2, "a patrol is a squad, not one man")
+	_check(float(consts.get("SPOT_RADIUS", 0.0)) > 0.0, "the patrol has eyes")
+	_check(float(consts.get("STEP_SPEED", 0.0)) > 0.0, "the patrol walks")
+	var squad: Node = script.new()
+	if squad != null:
+		squad.call("set_chapter", "chapter_1952")
+		_check(not bool(squad.call("is_on_duty")), "the patrol stays home outside 1971")
+		squad.call("set_chapter", "chapter_1971")
+		_check(bool(squad.call("is_on_duty")), "the patrol walks in 1971")
+		squad.free()
+
+
+## Phase 17b: the yard buys hot cars at a price per kind.
+func _test_chop_shop() -> void:
+	var script: GDScript = load("res://scripts/vehicles/chop_shop.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "chop_shop.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(float(consts.get("YARD_RADIUS", 0.0)) > 1.0, "the yard has a size")
+	var shop: Node = script.new()
+	if shop != null:
+		_check(str(shop.call("get_prompt")).length() > 0, "the yard has a prompt")
+		_check(int(shop.call("price_for", "car")) > 0, "a car is worth taka")
+		_check(int(shop.call("price_for", "jeep")) > int(shop.call("price_for", "rickshaw")),
+			"a jeep is worth more than a rickshaw")
+		_check(int(shop.call("price_for", "submarine")) > 0,
+			"an unknown kind still pays something")
+		shop.free()
+
+
+## Phase 17b: per-car upgrades stack, cap out and start clean.
+func _test_vehicle_upgrades() -> void:
+	var scene: PackedScene = load("res://scenes/vehicles/vehicle.tscn")
+	if scene == null:
+		_check(false, "vehicle.tscn loads for upgrades")
+		return
+	var car := scene.instantiate()
+	_check(not bool(car.get("stolen")), "a lot car is not stolen")
+	var top_speed: float = car.max_speed
+	_check(bool(car.call("apply_upgrade", "engine")), "an engine can be fitted")
+	_check(car.max_speed > top_speed, "the engine makes the car faster")
+	_check(int(car.call("upgrade_level", "engine")) == 1, "the tier is recorded")
+	car.call("apply_upgrade", "engine")
+	_check(int(car.call("upgrade_level", "engine")) == 2, "a second tier fits")
+	_check(not bool(car.call("apply_upgrade", "engine")), "the third tier is refused")
+	_check(not bool(car.call("apply_upgrade", "wings")),
+		"unknown upgrades are refused")
+	var armour: float = car.max_health
+	car.call("apply_upgrade", "armor")
+	_check(car.max_health > armour, "armour raises the health pool")
+	_check(car.health == car.max_health, "fitting armour repairs the car")
+	car.free()
+
+
+## Phase 17c: the 2024 side work has its own prices and routes.
+func _test_2024_side_work() -> void:
+	var delivery_script: GDScript = load("res://scripts/systems/delivery_job.gd")
+	if delivery_script != null and delivery_script.can_instantiate():
+		var consts: Dictionary = delivery_script.get_script_constant_map()
+		_check(int(consts.get("PAY", 0)) > 0, "a delivery pays")
+		_check(float(consts.get("TIME_LIMIT", 0.0)) > 0.0, "a delivery has a clock")
+		var job: Node = delivery_script.new()
+		job.call("set_chapter", "chapter_2024")
+		_check(str(job.call("get_prompt")).contains(str(consts.get("PAY", 0))),
+			"the delivery prompt names the pay")
+		_check(not bool(job.call("is_job_active")), "no parcel is carried at spawn")
+		_check((job.call("_spots") as Array).size() >= 2, "there is somewhere to deliver")
+		job.free()
+	else:
+		_check(false, "delivery_job.gd loads")
+	var metro_script: GDScript = load("res://scripts/systems/metro_station.gd")
+	if metro_script != null and metro_script.can_instantiate():
+		var consts: Dictionary = metro_script.get_script_constant_map()
+		_check(int(consts.get("TICKET", 0)) > 0, "a metro ticket costs taka")
+		var station: Node = metro_script.new()
+		station.call("set_chapter", "chapter_1952")
+		_check(not bool(station.get("visible")), "there is no metro in 1952")
+		station.call("set_chapter", "chapter_2024")
+		_check(bool(station.get("visible")), "the metro stands in 2024")
+		station.free()
+	else:
+		_check(false, "metro_station.gd loads")
+	var ride_script: GDScript = load("res://scripts/systems/rickshaw_ride.gd")
+	if ride_script != null and ride_script.can_instantiate():
+		var consts: Dictionary = ride_script.get_script_constant_map()
+		_check(int(consts.get("FARE", 0)) > 0, "a rickshaw fare costs taka")
+		var ride: Node = ride_script.new()
+		_check(str(ride.call("get_prompt")).length() > 0, "the rickshaw has a prompt")
+		ride.free()
+	else:
+		_check(false, "rickshaw_ride.gd loads")
+	_check(ChapterManager.load_chapter_data("chapter_2024").get("missions", []).size() == 5,
+		"2024 keeps its five missions alongside the side work")
 
 
 ## Phase 16c: the 2024 chapter is complete data.

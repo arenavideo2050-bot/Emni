@@ -296,3 +296,27 @@ doc_2024_fare_body,"রসিদের পিছনে লেখা ভাড়
 doc_2024_memorial_title,স্মৃতিসৌধের লেখা
 doc_2024_memorial_body,"১৯৫২ থেকে শহর যে কথাগুলো ধরে রেখেছে, আর পাশে যোগ হওয়া তারিখ: ১৯৫২, ১৯৬৯, ১৯৭০, ১৯৭১।"
 billboard_2024,ঢাকা ২০২৪
+hud_blackout_start,ব্ল্যাকআউট! আলো নেভাও — তাঁবুর নিচে যাও (%d সেকেন্ড)।
+hud_blackout_clear,অ্যাল ক্লিয়ার। বাতি আবার জ্বলছে।
+hud_blackout_spot,খোলা জায়গায় টহলদল তোমাকে ধরে ফেলেছে — এক স্টার।
+hud_patrol_spotted,পদাতিক টহলদল তোমাকে দেখে ফেলেছে — এক স্টার।
+chop_sign,গ্যারেজ বাজার
+hud_prompt_chop,এখানে চুরি করা গাড়ি বেচো
+hud_chop_no_car,আগে চুরি করা গাড়িটা উঠোনে আনো।
+hud_chop_sold,গাড়িটা খুলে ফেলা হলো: +৳%d
+hud_upgrade_bought,আপগ্রেড বসানো হলো (%d টাকা)।
+hud_upgrade_max,এই গাড়িতে আর বসানোর কিছু নেই।
+hud_upgrade_no_money,আপগ্রেডের জন্য টাকা কম।
+metro_station_sign,মেট্রো স্টেশন
+hud_prompt_metro,টিকিট কাটো (%d)
+hud_metro_ride,ট্রেন তোমাকে রাস্তার ওপারে নামিয়ে দিল।
+hud_metro_no_money,টিকিটের টাকা নেই।
+hud_metro_on_foot,আগে গাড়ি থেকে নামো — ট্রেনে গাড়ি ওঠে না।
+hud_prompt_rickshaw,বাজার পর্যন্ত রিকশা (%d)
+hud_rickshaw_ride,করিমের রিকশা তোমাকে বাজারের পাশে নামিয়ে দিল।
+hud_rickshaw_no_money,রিকশাওয়ালা আগে ভাড়া চায়।
+delivery_sign,ডেলিভারি
+hud_prompt_delivery,পার্সেল নাও (%d)
+hud_delivery_start,পার্সেলটা %d সেকেন্ডে পৌঁছাও — ৳%d।
+hud_delivery_done,পৌঁছানো হলো: +৳%d
+hud_delivery_failed,কাস্টমার অপেক্ষা ছেড়ে দিয়েছে।

@@ -15,6 +15,8 @@ var _cooldown: float = 0.0
 func _ready() -> void:
 	add_to_group("interactable")
 	add_to_group("safehouse")
+	# Phase 17: a roof is cover during a blackout drill.
+	add_to_group("shelter")
 	_build_model()
 
 

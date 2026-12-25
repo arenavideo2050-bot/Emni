@@ -24,6 +24,12 @@ const SAVE_INTERVAL: float = 15.0
 @onready var checkpost: PoliceCheckpost = $Checkpost
 @onready var job_board: JobBoard = $JobBoard
 @onready var time_of_day: TimeOfDay = $TimeOfDay
+@onready var chop_shop: ChopShop = $ChopShop
+@onready var patrol: PatrolSquad = $PatrolSquad
+@onready var blackout: BlackoutDrill = $BlackoutDrill
+@onready var metro_station: MetroStation = $MetroStation
+@onready var rickshaw_ride: RickshawRide = $RickshawRide
+@onready var delivery_job: DeliveryJob = $DeliveryJob
 
 var _save_timer: float = 0.0
 var _respawning: bool = false
@@ -54,6 +60,13 @@ func _ready() -> void:
 	# Phase 15: a checkpost on the road into town.
 	checkpost.set_chapter(ChapterManager.current_chapter_id)
 	job_board.set_chapter(ChapterManager.current_chapter_id)
+	# Phase 17: the yard, the foot patrol and the 2024 side work.
+	chop_shop.set_chapter(ChapterManager.current_chapter_id)
+	patrol.set_chapter(ChapterManager.current_chapter_id)
+	blackout.set_chapter(ChapterManager.current_chapter_id)
+	metro_station.set_chapter(ChapterManager.current_chapter_id)
+	rickshaw_ride.set_chapter(ChapterManager.current_chapter_id)
+	delivery_job.set_chapter(ChapterManager.current_chapter_id)
 
 	player.position = SaveSystem.get_player_position()
 	player.interact_prompt_changed.connect(hud.set_interact_prompt)
@@ -81,6 +94,7 @@ func _ready() -> void:
 	_apply_chapter_lighting(ChapterManager.current_chapter_id)
 	time_of_day.configure(sun, world_environment.environment)
 	time_of_day.set_chapter(ChapterManager.current_chapter_id)
+	blackout.configure(time_of_day)
 	_apply_quality()
 	AudioManager.start_ambience()
 	AudioManager.play_music("res://assets/audio/music/%s.wav" % _chapter_music())

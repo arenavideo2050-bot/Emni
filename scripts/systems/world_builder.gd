@@ -786,6 +786,8 @@ func _make_tent(pos: Vector3, rot_y: float) -> void:
 	var tent := Node3D.new()
 	tent.position = pos
 	tent.rotation.y = rot_y
+	# Phase 17: canvas is cover during a blackout (see BlackoutDrill).
+	tent.add_to_group("shelter")
 	add_child(tent)
 	var left := _add_box(tent, Vector3(2.4, 0.06, 2.2), Vector3(0, 1.1, -0.55), Color(0.75, 0.68, 0.5), false)
 	left.rotation.x = deg_to_rad(38.0)

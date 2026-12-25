@@ -39,6 +39,11 @@ var steer_override: float = 0.0
 var chase_target: Node3D = null
 var health: float = 120.0
 var is_wrecked: bool = false
+## Phase 17: street traffic you take over counts as stolen until it is
+## resprayed or sold; upgrades are per-car and survive a repaint.
+var stolen: bool = false
+var upgrades: Array[String] = []
+const UPGRADE_TIERS := 2
 
 const SMOKE_THRESHOLD := 0.45
 var _smoke: CPUParticles3D = null
@@ -98,6 +103,9 @@ func enter(player: Node3D) -> void:
 	if driver != null or player == null:
 		return
 	driver = player
+	if autopilot:
+	# A car that was driving itself down the street is nobody's car.
+		stolen = true
 	player.call("begin_driving", self)
 	AudioManager.play_door()
 	AudioManager.play_engine()
@@ -208,6 +216,42 @@ func _start_smoke(strength: float) -> void:
 	_smoke = smoke
 
 
+## Phase 17: how many tiers of this upgrade the car already carries.
+func upgrade_level(kind: String) -> int:
+	var count := 0
+	for entry in upgrades:
+		if str(entry) == kind:
+			count += 1
+	return count
+
+
+## Fit one tier of an upgrade. Returns false when the kind is unknown or
+## the car is already fully kitted, so the garage can say so.
+func apply_upgrade(kind: String) -> bool:
+	if not kind in ["tires", "engine", "armor"]:
+		return false
+	if upgrade_level(kind) >= UPGRADE_TIERS:
+		return false
+	upgrades.append(kind)
+	match kind:
+		"tires":
+			# Grip: quicker steering and a little more bite off the line.
+			steer_rate *= 1.25
+			acceleration *= 1.18
+		"engine":
+			max_speed *= 1.12
+			acceleration *= 1.08
+		"armor":
+			max_health += 40.0
+			health = max_health
+	return true
+
+
+## The yard pays for hot metal; a respray makes a car clean again.
+func is_stolen() -> bool:
+	return stolen
+
+
 ## Spray booth: new paint, full health, no smoke, drivable again even if
 ## it was a wreck. `color` black means "pick something loud".
 func repaint(color: Color = Color(0, 0, 0)) -> void:
@@ -216,6 +260,7 @@ func repaint(color: Color = Color(0, 0, 0)) -> void:
 	else:
 		body_color = color
 	is_wrecked = false
+	stolen = false
 	health = max_health
 	add_to_group("interactable")
 	if _smoke != null:

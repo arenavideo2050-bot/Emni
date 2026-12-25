@@ -68,6 +68,8 @@ func _play_chapter(chapter_id: String) -> void:
 	_check(game.player.global_position.y > -1.0, chapter_id + ": player stands on the ground")
 	if chapter_id == "chapter_1952":
 		await _check_driving(game)
+		await _check_chop_shop(game)
+		await _check_upgrades(game)
 		await _check_weapon_pickup(game)
 		await _check_drive_by(game)
 	elif chapter_id == "chapter_1969":
@@ -85,6 +87,8 @@ func _play_chapter(chapter_id: String) -> void:
 	elif chapter_id == "chapter_1971":
 		await _check_helicopter(game)
 		await _check_job_board(game)
+		await _check_blackout(game)
+		await _check_patrol(game)
 	else:
 		_check(get_tree().get_nodes_in_group("skyline_2024").size() >= 4,
 			"modern towers stand in 2024")
@@ -95,6 +99,9 @@ func _play_chapter(chapter_id: String) -> void:
 		var clock_hour: float = float(game.time_of_day.hour)
 		await _frames(90)
 		_check(float(game.time_of_day.hour) > clock_hour, "the day/night clock is running")
+		await _check_metro(game)
+		await _check_rickshaw(game)
+		await _check_delivery(game)
 
 	_check(not game.hud.get_node("Control/LetterboxTop").visible, "letterbox hidden in gameplay")
 	_check(game.hud.chapter_label.visible and game.hud.mission_title_label.visible, "HUD shows chapter and mission")
@@ -219,6 +226,127 @@ func _check_car_dealer(game: Node) -> void:
 		await _frames(4)
 	_check(CombatSystem.money < before, "the car lot takes the taka")
 	_check(get_tree().get_nodes_in_group("vehicle").size() > cars, "a new car waits in the lot")
+
+
+## Phase 17b: the yard behind the garage buys hot metal.
+func _check_chop_shop(game: Node) -> void:
+	var scene: PackedScene = load("res://scenes/vehicles/vehicle.tscn")
+	if scene == null:
+		_check(false, "vehicle.tscn loads for the yard")
+		return
+	var car := scene.instantiate()
+	car.vehicle_kind = "car"
+	car.stolen = true
+	game.add_child(car)
+	car.global_position = game.chop_shop.global_position + Vector3(0.0, 0.4, 2.0)
+	await _frames(4)
+	var before: int = CombatSystem.money
+	game.chop_shop.call("interact", game.player)
+	await _frames(6)
+	_check(CombatSystem.money > before, "the yard pays for a hot car")
+	_check(not is_instance_valid(car) or bool(car.is_queued_for_deletion()),
+		"the car is broken up for parts")
+
+
+## Phase 17b: the garage fits upgrades once the car is parked in the bay.
+func _check_upgrades(game: Node) -> void:
+	var car: DriveableVehicle = null
+	for node in get_tree().get_nodes_in_group("vehicle"):
+		var vehicle := node as DriveableVehicle
+		if vehicle != null and not vehicle.autopilot:
+			car = vehicle
+			break
+	_check(car != null, "a car stands in the garage bay")
+	if car == null:
+		return
+	CombatSystem.add_money(200)
+	var before: int = CombatSystem.money
+	var speed_before: float = car.max_speed
+	car.global_position = game.garage.global_position
+	game.player.global_position = game.garage.global_position + Vector3(1.2, 0.6, 0.0)
+	await _frames(6)
+	game.garage.call("interact", game.player)
+	await _frames(6)
+	_check(CombatSystem.money < before, "an upgrade costs taka")
+	_check(car.upgrades.size() > 0 or car.max_speed > speed_before,
+		"the car comes out of the bay tuned")
+	game.player.global_position = ChapterManager.get_spawn_position()
+	await _frames(4)
+
+
+## Phase 17a: the siren dims the sky and the all-clear brings the lamps back.
+func _check_blackout(game: Node) -> void:
+	game.blackout.call("start_drill")
+	await _frames(4)
+	_check(bool(game.blackout.call("is_blackout_active")), "the siren starts a blackout")
+	_check(bool(game.time_of_day.get("dimmed")), "the sky goes dark during a blackout")
+	game.blackout.call("end_drill")
+	await _frames(4)
+	_check(not bool(game.time_of_day.get("dimmed")), "the lamps come back after the all-clear")
+
+
+## Phase 17a: the foot patrol is out and it notices you in the open.
+func _check_patrol(game: Node) -> void:
+	_check(get_tree().get_nodes_in_group("patrol_squad").size() == 1,
+		"a foot patrol walks the perimeter in 1971")
+	_check(int(game.patrol.call("member_count")) >= 3, "the patrol has three soldiers")
+	game.pursuit.clear()
+	var spotted := false
+	for i in 40:
+		game.player.global_position = game.patrol.global_position + Vector3(2.0, 0.6, 0.0)
+		await _frames(1)
+		if int(game.pursuit.wanted_level) > 0:
+			spotted = true
+			break
+	_check(spotted, "the foot patrol spots you in the open")
+	game.pursuit.clear()
+	game.player.global_position = ChapterManager.get_spawn_position()
+	await _frames(4)
+
+
+## Phase 17c: a metro ticket carries you across the road.
+func _check_metro(game: Node) -> void:
+	if game.player.is_driving():
+		InputManager.interact_pressed = true
+		await _frames(6)
+	CombatSystem.add_money(60)
+	var before: int = CombatSystem.money
+	var start: Vector3 = game.player.global_position
+	game.player.global_position = game.metro_station.global_position + Vector3(1.2, 0.6, 1.2)
+	await _frames(6)
+	game.metro_station.call("interact", game.player)
+	await _frames(4)
+	_check(CombatSystem.money < before, "the metro takes the fare")
+	_check(game.player.global_position.distance_to(start) > 5.0,
+		"the train puts you down elsewhere")
+
+
+## Phase 17c: the rickshaw is a fare, not a friend.
+func _check_rickshaw(game: Node) -> void:
+	CombatSystem.add_money(60)
+	var before: int = CombatSystem.money
+	game.player.global_position = game.rickshaw_ride.global_position + Vector3(1.2, 0.6, 0.0)
+	await _frames(6)
+	game.rickshaw_ride.call("interact", game.player)
+	await _frames(4)
+	_check(CombatSystem.money < before, "the rickshaw takes the fare")
+	_check(game.player.global_position.distance_to(RickshawRide.DESTINATION) < 2.0,
+		"the rickshaw drops you by the market")
+
+
+## Phase 17c: the courier desk pays when the parcel arrives.
+func _check_delivery(game: Node) -> void:
+	var before: int = CombatSystem.money
+	game.player.global_position = game.delivery_job.global_position + Vector3(1.4, 0.6, 0.0)
+	await _frames(6)
+	game.delivery_job.call("interact", game.player)
+	await _frames(4)
+	var target := get_tree().get_first_node_in_group("delivery_target")
+	_check(target != null, "the courier desk hands out a parcel")
+	if target != null:
+		game.player.global_position = (target as Node3D).global_position + Vector3(0.0, 0.6, 0.0)
+		await _frames(12)
+		_check(CombatSystem.money > before, "the parcel pays on delivery")
 
 
 ## Phase 16a: take a chore at the camp board and get paid on arrival.

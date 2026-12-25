@@ -14,6 +14,9 @@ func _init() -> void:
 		"res://data/characters/student_01.json", "res://data/cutscenes/cutscene_1971_victory.json",
 		"res://data/documents/document_notice_1952.json",
 		"res://data/historical_events/event_1952_02_21.json",
+		"res://scripts/systems/metro_station.gd",
+		"res://scripts/systems/delivery_job.gd",
+		"res://scripts/systems/blackout_drill.gd",
 		"res://localization/bn.csv", "res://localization/en.csv",
 	]
 	for path in required:
