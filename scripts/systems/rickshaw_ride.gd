@@ -20,7 +20,9 @@ func _ready() -> void:
 func set_chapter(chapter_id: String) -> void:
 	var here := chapter_id == "chapter_2024"
 	visible = here
-	global_position = Vector3(-7.2, 0.0, 3.2)
+	# position, not global_position: the tests instantiate this script on
+	# its own, and the global setter needs a tree.
+	position = Vector3(-7.2, 0.0, 3.2)
 	rotation.y = PI * 0.35
 	if here:
 		add_to_group("interactable")

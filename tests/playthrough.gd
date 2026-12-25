@@ -128,7 +128,6 @@ func _do_stage(game: Node, stage: Dictionary) -> void:
 	var marker: Array = stage.get("marker_position", [0.0, 0.0, 0.0])
 	var target := Vector3(marker[0], 0.5, marker[2])
 	var type := str(stage.get("type", ""))
-	var talked_to: Node = null
 	if type == "eliminate":
 		await _fight(game)
 		return
@@ -145,7 +144,6 @@ func _do_stage(game: Node, stage: Dictionary) -> void:
 		return
 	if type == "talk":
 		var npc := _npc_for_effect(str(stage.get("effect", "")))
-		talked_to = npc
 		_check(npc != null, "an NPC offers " + str(stage.get("effect", "")))
 		if npc == null:
 			return
@@ -158,9 +156,6 @@ func _do_stage(game: Node, stage: Dictionary) -> void:
 	await _frames(5)
 	InputManager.interact_pressed = true
 	await _frames(5)
-	print("TALK %s npc=%s driving=%s open=%s wanted=%d pos=%s" % [str(stage.get("effect", "")),
-		str(talked_to != null), str(game.player.is_driving()), str(DialogueSystem.is_active),
-		int(game.pursuit.wanted_level), str(game.player.global_position)])
 	var steps := 0
 	while DialogueSystem.is_active and steps < 20:
 		steps += 1

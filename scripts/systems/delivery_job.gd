@@ -28,7 +28,9 @@ func _ready() -> void:
 func set_chapter(chapter_id: String) -> void:
 	var here := chapter_id == "chapter_2024"
 	visible = here
-	global_position = Vector3(9.6, 0.0, 11.4)
+	# position, not global_position: the tests instantiate this script on
+	# its own, and the global setter needs a tree.
+	position = Vector3(9.6, 0.0, 11.4)
 	rotation.y = -PI * 0.25
 	set_process(here)
 	if here:
