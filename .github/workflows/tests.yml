@@ -60,6 +60,17 @@ jobs:
           echo "::notice title=pack-00::$(grep -E 'PACK|FAIL' pack.log | head -30 | awk '{printf "%s%%0A", $0}')"
           exit $rc
 
+      # Annotations are readable through the API without downloading logs,
+      # and a check run keeps at most 50 of them. The log goes first so the
+      # counts (and any failure text) always survive; the screenshots take
+      # whatever is left, and are skipped entirely on a red run.
+      - name: Publish test log
+        if: always()
+        run: |
+          [ -f test.log ] || exit 0
+          grep -v "^ *at: " test.log | tail -c 32000 > short.log
+          python3 tests/annotate.py log short.log
+
       - name: Screenshots (software OpenGL)
         if: always()
         run: |
@@ -86,17 +97,6 @@ jobs:
       - name: Publish combat screenshot
         if: success()
         run: python3 tests/annotate.py combat builds/combat.jpg
-
-      # A check run keeps at most 50 annotations, and the screenshots fill
-      # that budget on a green run. On a red one they are skipped, so the log
-      # below — the only place the failure text is readable through the API —
-      # is published last and always.
-      - name: Publish test log
-        if: always()
-        run: |
-          [ -f test.log ] || exit 0
-          grep -v "^ *at: " test.log | tail -c 32000 > short.log
-          python3 tests/annotate.py log short.log
 
       - uses: actions/upload-artifact@v4
         if: always()
