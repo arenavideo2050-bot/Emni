@@ -41,24 +41,36 @@ func set_chapter(_chapter_id: String) -> void:
 
 func bird_count() -> int:
 	var total := 0
-	for node in _birds:
-		if is_instance_valid(node):
+	for entry in _birds:
+		var node := _bird_node(entry)
+		if node != null:
 			total += 1
 	return total
 
 
 func set_visible_for_weather(visible_now: bool) -> void:
-	for node in _birds:
-		if is_instance_valid(node):
-			(node as Node3D).visible = visible_now
+	for entry in _birds:
+		var node := _bird_node(entry)
+		if node != null:
+			node.visible = visible_now
+
+
+## Each flock entry is a dictionary; this is the only way to the node.
+func _bird_node(entry: Variant) -> Node3D:
+	if not (entry is Dictionary):
+		return null
+	var node: Variant = (entry as Dictionary).get("node")
+	if node is Node3D and is_instance_valid(node):
+		return node as Node3D
+	return null
 
 
 func _process(delta: float) -> void:
 	_update_visibility()
 	for entry in _birds:
 		var bird := entry as Dictionary
-		var node: Node3D = bird.get("node")
-		if node == null or not is_instance_valid(node):
+		var node := _bird_node(entry)
+		if node == null:
 			continue
 		var angle := float(bird.get("angle", 0.0)) + float(bird.get("speed", 0.5)) * delta
 		bird["angle"] = angle

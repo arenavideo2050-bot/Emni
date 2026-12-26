@@ -28,6 +28,8 @@ const SPAWN_DISTANCE := 17.0
 const SIGHT_RANGE := 58.0
 const SIGHT_LOST_TIME := 4.0
 const SEARCH_TIME := 20.0
+## For a few seconds after a crime, dispatch knows exactly where you are.
+const DISPATCH_TIME := 3.0
 ## Standing this close to where they last saw you keeps you spotted.
 const SEEN_STAY_RANGE := 18.0
 const NIGHT_SIGHT_FACTOR := 0.68
@@ -70,6 +72,7 @@ var _search_state: String = "clear"
 var _last_known: Vector3 = Vector3.ZERO
 var _sight_lost: float = 0.0
 var _search_timer: float = 0.0
+var _dispatch_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -81,6 +84,7 @@ func raise_heat(amount: int = 1) -> void:
 	if amount <= 0:
 		return
 	_heat_timer = HEAT_SECONDS
+	_dispatch_timer = DISPATCH_TIME
 	var before := wanted_level
 	wanted_level = clampi(wanted_level + amount, 0, MAX_WANTED)
 	if wanted_level != before:
@@ -98,6 +102,7 @@ func clear() -> void:
 	_set_search_state("clear")
 	_sight_lost = 0.0
 	_search_timer = 0.0
+	_dispatch_timer = 0.0
 	_clear_pursuers()
 	_despawn_helicopter()
 	_despawn_water_patrol()
@@ -342,7 +347,8 @@ func water_patrol_count() -> int:
 func _update_search(player: Node3D, delta: float) -> void:
 	# Right after a crime dispatch knows where you are, even before a unit
 	# has rounded the corner: that window is what "pursuing" means.
-	if _pursuers.is_empty() and _heat_timer > HEAT_SECONDS * 0.5:
+	if _dispatch_timer > 0.0:
+		_dispatch_timer = maxf(_dispatch_timer - delta, 0.0)
 		_last_known = player.global_position
 		_sight_lost = 0.0
 		_search_timer = 0.0

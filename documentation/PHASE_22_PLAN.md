@@ -49,8 +49,8 @@ Four states, each a tuple of fog, a light multiplier and a rain amount:
 `PursuitDirector` now runs a four-state machine: `clear` → `pursuing` →
 `searching` → `clear`.
 
-* Dispatch knows where you are for the first half of a fresh heat timer, so
-  "pursuing" is honest even before a unit rounds the corner.
+* For `DISPATCH_TIME 3 s` after a crime dispatch knows exactly where you are,
+  so "pursuing" is honest even before a unit rounds the corner.
 * Otherwise a unit within `SIGHT_RANGE 58 m` (× `NIGHT_SIGHT_FACTOR 0.68` at
   night) keeps the trail alive; standing within `SEEN_STAY_RANGE 18 m` of where
   they last saw you also counts.
