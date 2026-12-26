@@ -92,6 +92,10 @@ func capture() -> bool:
 func _grab_viewport() -> Image:
 	if not is_inside_tree():
 		return null
+	# CI runs headless: there is no rendered frame to read, and asking for one
+	# fills the log with "Parameter "t" is null." instead of a picture.
+	if DisplayServer.get_name() == "headless":
+		return null
 	var viewport := get_viewport()
 	if viewport == null:
 		return null
