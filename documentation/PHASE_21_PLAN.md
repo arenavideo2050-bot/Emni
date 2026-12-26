@@ -93,3 +93,10 @@ and a camera in the pocket.
   `_check_radio` (dial turns, holds against heat), `_check_photo_mode` (HUD
   hides, camera frames, HUD returns).
 * `tests/check_structure.py` also requires the five new scripts.
+
+## Verified
+
+Green on `8da66f4` (`test` and `web`): **89 scripts, 0 failures**, **689 unit
+checks**, **PLAYTHROUGH: 0 failures** with all 31 missions (including
+`mission_1971_08` / `_09`), **PACK CHECK: 0 missing**, 401 localization keys
+per locale, 25 archive records.
