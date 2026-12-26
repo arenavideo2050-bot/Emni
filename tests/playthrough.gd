@@ -92,6 +92,7 @@ func _play_chapter(chapter_id: String) -> void:
 		await _check_patrol(game)
 		await _check_theft(game)
 		await _check_boat(game)
+		await _check_far_bank(game)
 		await _check_heat_five(game)
 		await _check_archive(game)
 	else:
@@ -495,6 +496,39 @@ func _check_boat(game: Node) -> void:
 	# Leave the boat at the dock: the chapter's last cutscene is played there.
 	boat.global_position = Vector3(0.0, 0.16, -26.2)
 	boat.rotation.y = PI
+	game.player.global_position = ChapterManager.get_spawn_position()
+	await _frames(4)
+
+
+## Phase 20: the far bank is a place — beacon, landing and a note.
+func _check_far_bank(game: Node) -> void:
+	if game.player.is_driving():
+		InputManager.interact_pressed = true
+		await _frames(6)
+	var fire := get_tree().get_first_node_in_group("signal_fire") as SignalFire
+	_check(fire != null, "the far bank has a signal fire")
+	if fire == null:
+		return
+	_check(not bool(fire.call("is_lit")), "the beacon is cold before anyone lights it")
+	game.player.global_position = fire.global_position + Vector3(1.6, 0.6, 0.0)
+	await _frames(8)
+	fire.call("interact", game.player)
+	await _frames(8)
+	_check(bool(fire.call("is_lit")), "the beacon lights when the player reaches it")
+	# The landing across the bank: a point with an archive record behind it.
+	var found := false
+	for node in get_tree().get_nodes_in_group("interactable"):
+		var point := node as InfoPoint
+		if point != null and str(point.target_id) == "ferry_run":
+			found = true
+			_check(str(point.document_id) == "document_1971_ferry",
+				"the landing carries the ferry manifest")
+	_check(found, "the far bank has a ferry landing")
+	# The bank is solid ground, not a drop into nothing.
+	var bank_point := Vector3(-1.4, 0.5, -40.6)
+	game.player.global_position = bank_point + Vector3(0.0, 0.6, 0.0)
+	await _frames(20)
+	_check(game.player.global_position.y > 0.1, "the far bank holds the player up")
 	game.player.global_position = ChapterManager.get_spawn_position()
 	await _frames(4)
 

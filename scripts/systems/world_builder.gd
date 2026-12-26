@@ -914,14 +914,35 @@ func _build_1971_river() -> void:
 		cutscene_requested.emit(cutscene_id)
 	)
 
-	# Phase 19: the far bank the boat is rowed to — sand, a hut and a note.
-	_add_box(self, Vector3(44, 0.6, 5.0), Vector3(0, 0.2, -41.5), Color(0.52, 0.45, 0.31), true)
+	# Phase 19/20: the far bank the boat is rowed to. A whole small place:
+	# sand, huts, a drying rack, a ferry landing and the signal fire (the
+	# fire itself is spawned after the bake, in _post_build).
+	_add_box(self, Vector3(56, 0.6, 10.0), Vector3(0, 0.2, -44.0), Color(0.52, 0.45, 0.31), true)
+	# A worn path along the bank, from the landing to the fire.
+	_add_box(self, Vector3(30, 0.04, 1.6), Vector3(-4, 0.51, -41.5), Color(0.42, 0.36, 0.25), false)
+	# Two huts: the fisher's, and a lean-to for the ferrymen.
 	_add_box(self, Vector3(3.0, 2.2, 3.0), Vector3(-2.5, 1.6, -42.5), Color(0.58, 0.5, 0.36), true)
 	_add_box(self, Vector3(3.6, 0.16, 3.6), Vector3(-2.5, 2.8, -42.5), Color(0.42, 0.33, 0.22), false)
 	_add_box(self, Vector3(0.9, 1.6, 0.12), Vector3(-2.5, 1.3, -41.0), Color(0.24, 0.18, 0.12), false)
+	_add_box(self, Vector3(4.0, 2.0, 3.0), Vector3(12.0, 1.5, -45.0), Color(0.5, 0.44, 0.32), true)
+	_add_box(self, Vector3(4.4, 0.14, 3.4), Vector3(12.0, 2.5, -45.0), Color(0.38, 0.3, 0.2), false)
+	# Drying rack with nets on it.
 	for x in [-6.0, 5.0]:
 		_add_cylinder(self, 0.09, 0.09, 2.2, Vector3(x, 1.1, -43.8), Color(0.3, 0.24, 0.15))
 	_add_box(self, Vector3(0.12, 0.12, 8.0), Vector3(-0.5, 2.2, -43.8), Color(0.34, 0.28, 0.18), false)
+	for i in 3:
+		_add_box(self, Vector3(2.4, 1.0, 0.06), Vector3(-4.5 + i * 4.0, 1.7, -43.8),
+			Color(0.36, 0.36, 0.3), false)
+	# Ferry landing: a short jetty, mooring posts and a lamp.
+	for x in [6.4, 9.6]:
+		_add_cylinder(self, 0.1, 0.1, 1.4, Vector3(x, 0.7, -39.6), Color(0.32, 0.25, 0.16))
+	_add_box(self, Vector3(4.4, 0.12, 1.4), Vector3(8.0, 1.2, -39.4), Color(0.46, 0.38, 0.26), false)
+	_add_cylinder(self, 0.08, 0.08, 2.6, Vector3(10.6, 0.5, -42.0), Color(0.34, 0.3, 0.2))
+	_add_box(self, Vector3(0.3, 0.3, 0.3), Vector3(10.6, 3.2, -42.0), Color(1.0, 0.88, 0.6), false)
+	# Reeds and a couple of stumps so the edges are not a clean rectangle.
+	for i in 5:
+		_add_box(self, Vector3(1.4, 0.6, 0.9), Vector3(-24.0 + i * 11.0, 0.6, -47.6),
+			Color(0.24, 0.34, 0.18), false)
 	var bank_point := InfoPoint.new()
 	bank_point.name = "FarBankPoint"
 	bank_point.position = Vector3(-1.4, 0.5, -40.6)
@@ -934,12 +955,25 @@ func _build_1971_river() -> void:
 	bank_point.info_requested.connect(func(title: String, body: String) -> void:
 		info_requested.emit(title, body)
 	)
+	var ferry_point := InfoPoint.new()
+	ferry_point.name = "FerryPoint"
+	ferry_point.position = Vector3(8.0, 0.5, -43.0)
+	ferry_point.target_id = "ferry_run"
+	ferry_point.prompt_text = tr("hud_prompt_interact")
+	ferry_point.info_title_key = "ferry_point_title"
+	ferry_point.info_body_key = "ferry_point_body"
+	ferry_point.document_id = "document_1971_ferry"
+	add_child(ferry_point)
+	ferry_point.info_requested.connect(func(title: String, body: String) -> void:
+		info_requested.emit(title, body)
+	)
 
 
 ## Chapter-specific things that carry their own script. Runs after the bake.
 func _post_build(chapter: String) -> void:
 	if chapter == "chapter_1971":
 		_spawn_1971_boat()
+		_spawn_1971_signal_fire()
 
 
 ## The boat the camp's last mission is played at — a real, rowable vehicle.
@@ -950,6 +984,18 @@ func _spawn_1971_boat() -> void:
 	boat.global_position = Vector3(0.0, 0.16, -26.2)
 	# Bow up the river: a boat at the dock waits pointing at the far bank.
 	boat.rotation.y = PI
+
+
+## The beacon on the far bank. Spawned after the bake, because its stones are
+## primitives that the bake would otherwise merge into the scenery.
+func _spawn_1971_signal_fire() -> void:
+	var fire := SignalFire.new()
+	fire.name = "SignalFire"
+	add_child(fire)
+	fire.position = Vector3(-14.0, 0.5, -41.5)
+	fire.cutscene_requested.connect(func(cutscene_id: String) -> void:
+		cutscene_requested.emit(cutscene_id)
+	)
 
 
 func _build_1971_gate() -> void:

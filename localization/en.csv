@@ -369,3 +369,23 @@ hud_checkpost_papers,The constable looks at the papers and lifts the arm.
 hud_checkpost_papers_refused,Papers are no good to you with that much heat on you.
 hud_roadblock,Control: road blocked ahead — nobody gets past.
 hud_spotlight_wave,The beam holds on you. Control sends everyone.
+mission_1971_08_title,The Signal Fire
+mission_1971_08_obj_1,Get up to the fire pit on the far bank
+mission_1971_08_obj_2,Light the beacon
+mission_1971_08_obj,Watch the camp see it
+mission_1971_09_title,The Ferry Run
+mission_1971_09_obj_1,Take the ferry manifest from the landing
+mission_1971_09_obj_2,Shake the patrol boat
+mission_1971_09_obj,Reach the ferry landing
+cut_1971_signal_1,Dry bamboo takes the flame on the first match.
+cut_1971_signal_2,"One light on the far bank. Across the water, the camp stops moving."
+cut_1971_signal_3,From the water the flame is a small orange point — and enough.
+hud_prompt_signal_light,Light the beacon
+hud_prompt_signal_off,The beacon is burning
+hud_signal_lit,"The bamboo catches, and the smoke goes straight up."
+ferry_point_title,The ferry landing
+ferry_point_body,"A plank jetty for a ferry that stopped running in November. The manifest still hangs on the post, nailed down against the wind."
+doc_1971_signal_title,Signal log
+doc_1971_signal_body,"Three lights means the water is clear, two means wait, one means come now. The last entry is one light, at 2 a.m."
+doc_1971_ferry_title,Ferry manifest
+doc_1971_ferry_body,"Names, weights and a column for what each passenger carried. Halfway down the page the handwriting changes, and the cargo column starts saying `medicine`."

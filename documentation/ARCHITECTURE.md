@@ -49,6 +49,7 @@ Gameplay systems (non-autoload):
 | `CityPolice` | 2024 traffic sergeant, mobile court, loudspeaker (Phase 18) |
 | `RowBoat` | The 1971 country boat as a water vehicle (Phase 19) |
 | `TrafficSignal` / `BusStop` | 2024 crossing light and city bus (Phase 19) |
+| `SignalFire` | The beacon on the 1971 far bank (Phase 20) |
 | `PoliceCheckpost` / `SprayGarage` / `CarDealer` | Road-side systems (Phases 10, 11, 15) |
 
 ## 1b. Combat and mission completion (Phase 7)

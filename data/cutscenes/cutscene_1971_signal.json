@@ -1,0 +1,47 @@
+{
+	"cutscene_id": "cutscene_1971_signal",
+	"shots": [
+		{
+			"camera_position": [
+				6.0,
+				3.2,
+				-37.0
+			],
+			"look_at": [
+				-14.0,
+				1.2,
+				-41.5
+			],
+			"duration": 3.0,
+			"subtitle_key": "cut_1971_signal_1"
+		},
+		{
+			"camera_position": [
+				-8.0,
+				1.8,
+				-38.5
+			],
+			"look_at": [
+				-14.0,
+				1.4,
+				-41.5
+			],
+			"duration": 3.0,
+			"subtitle_key": "cut_1971_signal_2"
+		},
+		{
+			"camera_position": [
+				-14.0,
+				6.0,
+				-35.5
+			],
+			"look_at": [
+				0.0,
+				0.5,
+				-30.0
+			],
+			"duration": 3.5,
+			"subtitle_key": "cut_1971_signal_3"
+		}
+	]
+}

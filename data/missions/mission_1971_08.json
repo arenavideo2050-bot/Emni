@@ -1,0 +1,41 @@
+{
+	"mission_id": "mission_1971_08",
+	"chapter_id": "chapter_1971",
+	"title_key": "mission_1971_08_title",
+	"stages": [
+		{
+			"objective_key": "mission_1971_08_obj_1",
+			"type": "reach",
+			"radius": 3.0,
+			"marker_position": [
+				-14.0,
+				0.5,
+				-43.0
+			]
+		},
+		{
+			"objective_key": "mission_1971_08_obj_2",
+			"type": "interact",
+			"target": "signal_fire",
+			"marker_position": [
+				-14.0,
+				0.5,
+				-41.5
+			]
+		},
+		{
+			"objective_key": "mission_1971_08_obj",
+			"type": "cutscene",
+			"target": "signal_fire",
+			"cutscene_id": "cutscene_1971_signal",
+			"marker_position": [
+				-14.0,
+				0.5,
+				-41.5
+			]
+		}
+	],
+	"reward_money": 200,
+	"reward_document": "document_1971_signal",
+	"next_mission": "mission_1971_09"
+}

@@ -50,6 +50,7 @@ func _ready() -> void:
 	_test_bus_stop()
 	_test_heat_scale()
 	_test_checkpost_papers()
+	_test_signal_fire()
 	_test_voice_files()
 	_test_localization_files()
 
@@ -119,7 +120,7 @@ func _test_mission_json() -> void:
 	var mission_ids := ["mission_01", "mission_02", "mission_03", "mission_04", "mission_05",
 		"mission_1971_00", "mission_1971_01", "mission_1971_02", "mission_1971_02b",
 		"mission_1971_03", "mission_1971_04", "mission_1971_05",
-		"mission_1971_06", "mission_1971_07",
+		"mission_1971_06", "mission_1971_07", "mission_1971_08", "mission_1971_09",
 		"mission_2024_01", "mission_2024_02", "mission_2024_03", "mission_2024_04", "mission_2024_05"]
 	for mission_id in mission_ids:
 		var path := "res://data/missions/%s.json" % mission_id
@@ -164,6 +165,7 @@ func _test_document_json() -> void:
 		"document_1971_searchlight", "document_1971_ration", "document_1971_radio", "document_1971_ayesha", "document_1971_victory",
 		"document_1971_crossing", "document_1971_wireless",
 		"document_1971_blackout", "document_1971_river", "document_1971_far_bank",
+		"document_1971_signal", "document_1971_ferry",
 		"document_2024_archive", "document_2024_fare", "document_2024_memorial"]:
 		var path := "res://data/documents/%s.json" % name
 		_check(FileAccess.file_exists(path), "%s exists" % path)
@@ -182,7 +184,8 @@ func _test_cutscene_json() -> void:
 	var cutscene_script: GDScript = load("res://scripts/systems/cutscene_player.gd")
 	_check(cutscene_script != null, "cutscene_player.gd loads")
 	for name in ["cutscene_1952_21_february", "cutscene_1971_intro", "cutscene_1971_victory",
-			"cutscene_2024_intro", "cutscene_2024_remember", "cutscene_1971_river"]:
+			"cutscene_2024_intro", "cutscene_2024_remember", "cutscene_1971_river",
+			"cutscene_1971_signal"]:
 		var path := "res://data/cutscenes/%s.json" % name
 		_check(FileAccess.file_exists(path), "%s exists" % path)
 		if FileAccess.file_exists(path):
@@ -431,15 +434,21 @@ func _test_time_of_day() -> void:
 func _test_chapter_1971_night() -> void:
 	var chapter: Dictionary = ChapterManager.load_chapter_data("chapter_1971")
 	var missions: Array = chapter.get("missions", [])
-	_check(missions.size() == 9, "1971 now runs nine missions")
-	_check(str(missions[missions.size() - 2]) == "mission_1971_06", "the radio mission comes after the last stand")
-	_check(str(missions[missions.size() - 1]) == "mission_1971_07", "the boat mission closes the chapter")
+	_check(missions.size() == 11, "1971 now runs eleven missions")
+	_check(str(missions[missions.size() - 3]) == "mission_1971_07", "the crossing comes before the far bank")
+	_check(str(missions[missions.size() - 2]) == "mission_1971_08", "the signal fire follows the crossing")
+	_check(str(missions[missions.size() - 1]) == "mission_1971_09", "the ferry run closes the chapter")
+	var crossing: Variant = JSON.parse_string(
+		FileAccess.get_file_as_string("res://data/missions/mission_1971_07.json"))
+	_check(typeof(crossing) == TYPE_DICTIONARY
+		and str((crossing as Dictionary).get("next_mission", "")) == "mission_1971_08",
+		"the crossing chains into the far bank")
 	var last_stand: Variant = JSON.parse_string(
 		FileAccess.get_file_as_string("res://data/missions/mission_1971_05.json"))
 	_check(typeof(last_stand) == TYPE_DICTIONARY
 		and str((last_stand as Dictionary).get("next_mission", "")) == "mission_1971_06",
 		"the last stand chains into the radio mission")
-	for name in ["mission_1971_06", "mission_1971_07"]:
+	for name in ["mission_1971_06", "mission_1971_07", "mission_1971_08", "mission_1971_09"]:
 		var path := "res://data/missions/%s.json" % name
 		_check(FileAccess.file_exists(path), "%s exists" % path)
 		if FileAccess.file_exists(path):
@@ -659,6 +668,27 @@ func _test_checkpost_papers() -> void:
 	if post != null:
 		_check(float(post.call("paper_grace")) == 0.0, "no paper-pass before you show one")
 		post.free()
+
+
+## Phase 20: the beacon on the far bank is cold until somebody lights it.
+func _test_signal_fire() -> void:
+	var script: GDScript = load("res://scripts/systems/signal_fire.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "signal_fire.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(str(consts.get("TARGET_ID", "")) == "signal_fire", "the fire answers the mission target")
+	var fire: Node = script.new()
+	if fire != null:
+		_check(not bool(fire.call("is_lit")), "the beacon is cold at the start")
+		_check(str(fire.call("get_prompt")).length() > 0, "the beacon has a prompt")
+		fire.call("light")
+		_check(bool(fire.call("is_lit")), "the beacon lights")
+		_check(str(fire.call("get_prompt")) != "", "a burning beacon still has a prompt")
+		fire.free()
+	for name in ["cutscene_1971_signal"]:
+		_check(FileAccess.file_exists("res://data/cutscenes/%s.json" % name),
+			"%s exists" % name)
 
 
 ## Phase 17a: the blackout drill dims the sky and schedules itself.

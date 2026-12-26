@@ -13,7 +13,7 @@ covering Bangladesh's history from **1952 to 2024**.
 
 Chapters 1952, 1969, 1970, 1971 and 2024 are playable with placeholder (primitive-shape)
 graphics and original synthesized music. CI (`.github/workflows/tests.yml`, Godot 4.3) checks that
-every script loads, runs the unit tests, has a bot finish all 29
+every script loads, runs the unit tests, has a bot finish all 31
 missions across five chapters, and checks the exported pack, and plays the Web build in Chromium (PC and phone).
 
 **Phase 7 — action update (GTA-style loop).** Health, armour and taka;
@@ -62,6 +62,15 @@ light (red-light fines), a ৳10 bus between two shelters, and a paper-pass that
 lifts the barrier on foot. And the wanted scale runs to five stars: at four the
 patrol blocks the road ahead, at five the helicopter's beam calls in a wave. See
 `documentation/PHASE_19_PLAN.md`.
+
+**Phase 20 — the far bank.** Across the water there is now a place, not a
+landing: a path, two huts, a drying rack, a ferry jetty with a lamp on a pole,
+and the **signal fire** — nine stones, five bamboo poles, cold until you light
+it (flame, smoke, a light that flickers and can be seen from the camp). Two
+missions live out there: `mission_1971_08` lights the beacon and closes on
+`cutscene_1971_signal`, `mission_1971_09` takes the ferry manifest and shakes the
+patrol boat on the way back. That makes eleven missions in 1971 and 25 archive
+records. See `documentation/PHASE_20_PLAN.md`.
 
 **Not yet verified:** real Windows and Android devices, touch controls
 by hand, performance, and an independent check of the historical text.
