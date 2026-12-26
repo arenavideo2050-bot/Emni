@@ -557,7 +557,7 @@ func _check_phone(game: Node) -> void:
 
 ## Phase 22: right mouse raises the sights on a gun and the camera comes in.
 func _check_sights(game: Node) -> void:
-	var combat := game.player.combat
+	var combat: PlayerCombat = game.player.combat
 	var camera: Node3D = get_tree().get_first_node_in_group("camera")
 	_check(camera != null, "the camera is there to aim through")
 	combat.call("equip", "pistol", 12)
