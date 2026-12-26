@@ -18,10 +18,10 @@ const HULL_DAMAGE := 7.0
 ## Searchlight swing, purely for looks.
 const LAMP_SWING := 0.9
 
-var chase_target: Node3D = null
-
+### `chase_target` is inherited from DriveableVehicle — do not redeclare it.
 var _fire_timer: float = FIRE_PERIOD
-var _time: float = 0.0
+## Not `_time`: RowBoat already owns that name (bobbing clock).
+var _clock: float = 0.0
 var _lamp: MeshInstance3D = null
 
 
@@ -42,8 +42,13 @@ func get_prompt() -> String:
 	return ""
 
 
+## A launch is not for boarding.
+func interact(_player: Node3D) -> void:
+	pass
+
+
 func _physics_process(delta: float) -> void:
-	_time += delta
+	_clock += delta
 	if chase_target != null and is_instance_valid(chase_target):
 		_chase(delta)
 	else:
@@ -54,7 +59,7 @@ func _physics_process(delta: float) -> void:
 	_float_and_clamp(delta)
 	_fire_tick(delta)
 	if _lamp != null:
-		_lamp.rotation.y = sin(_time * 1.7) * LAMP_SWING
+		_lamp.rotation.y = sin(_clock * 1.7) * LAMP_SWING
 
 
 ## Steer at the target: yaw follows the bearing, throttle follows the gap.
