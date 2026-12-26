@@ -1,4 +1,4 @@
-[gd_scene load_steps=36 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="Script" path="res://scripts/main/game.gd" id="1_game"]
 [ext_resource type="Script" path="res://scripts/systems/world_builder.gd" id="2_world"]
@@ -30,6 +30,9 @@
 [ext_resource type="Script" path="res://scripts/systems/city_police.gd" id="28_police"]
 [ext_resource type="Script" path="res://scripts/systems/traffic_signal.gd" id="29_signal"]
 [ext_resource type="Script" path="res://scripts/systems/bus_stop.gd" id="30_bus"]
+[ext_resource type="Script" path="res://scripts/vehicles/owned_garage.gd" id="31_owned"]
+[ext_resource type="Script" path="res://scripts/systems/radio_station.gd" id="32_radio"]
+[ext_resource type="Script" path="res://scripts/systems/photo_mode.gd" id="33_photo"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.28, 0.5, 0.82, 1)
@@ -163,6 +166,15 @@ script = ExtResource("30_bus")
 
 [node name="BusStopEast" type="Node3D" parent="."]
 script = ExtResource("30_bus")
+
+[node name="OwnedGarage" type="Node3D" parent="."]
+script = ExtResource("31_owned")
+
+[node name="RadioStation" type="Node" parent="."]
+script = ExtResource("32_radio")
+
+[node name="PhotoMode" type="Node" parent="."]
+script = ExtResource("33_photo")
 
 [node name="DialogueUI" parent="." instance=ExtResource("8_dialogue")]
 

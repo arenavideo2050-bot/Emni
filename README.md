@@ -57,7 +57,7 @@ city-corporation loudspeaker you can talk into. See
 vehicle you row yourself: WASD on the water, E to step out on whichever bank is
 nearer, and a far bank with a hut and a note (`document_1971_far_bank`) on the
 other side. The archive screen lists **every** record the game ships, grouped by
-year, with `Saved: n of 23` and locked entries greyed out. 2024 gained a crossing
+year, with `Saved: n of 25` and locked entries greyed out. 2024 gained a crossing
 light (red-light fines), a ৳10 bus between two shelters, and a paper-pass that
 lifts the barrier on foot. And the wanted scale runs to five stars: at four the
 patrol blocks the road ahead, at five the helicopter's beam calls in a wave. See
@@ -71,6 +71,22 @@ missions live out there: `mission_1971_08` lights the beacon and closes on
 `cutscene_1971_signal`, `mission_1971_09` takes the ferry manifest and shakes the
 patrol boat on the way back. That makes eleven missions in 1971 and 25 archive
 records. See `documentation/PHASE_20_PLAN.md`.
+
+**Phase 21 — the river, the garage, the dial and the shutter.** The Phase 20
+report's four follow-ups, all in one pass. A **ferry** is tied up at the far-bank
+jetty: four cargo slots, a slower hull, and a prompt that tells you how loaded
+you are. Work the river with any heat on you and a **patrol launch** comes out
+of the reeds — it steers at your hull, eases off at nine metres, and puts holes
+in it every 1.8 seconds until you beach or the heat dies. Cars are now **yours**:
+the lot's purchase is written into the save as a spec (`{id, kind, color,
+max_speed, health, upgrades}`) and rebuilt on the garage apron every time a
+chapter loads, with `repair_price()` telling you what a dented one costs. Every
+car has a **radio** — **R** steps the dial (each chapter has its own stations),
+the name comes up as a toast, and for 40 seconds the dial outranks the heat
+score. The pause menu finally has **sound sliders** (Master / Music / Effects)
+that survive a restart, and **F2** opens **photo mode**: interface gone, camera
+pulled back, left click to write a PNG to `user://photos/`. See
+`documentation/PHASE_21_PLAN.md`.
 
 **Not yet verified:** real Windows and Android devices, touch controls
 by hand, performance, and an independent check of the historical text.

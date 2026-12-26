@@ -16,6 +16,7 @@ signal wanted_changed(level: int)
 const PURSUIT_SCENE: PackedScene = preload("res://scenes/vehicles/pursuit_vehicle.tscn")
 const ENEMY_SCENE: PackedScene = preload("res://scenes/combat/enemy_fighter.tscn")
 const HELI_SCENE: PackedScene = preload("res://scenes/vehicles/patrol_helicopter.tscn")
+const PATROL_BOAT_SCRIPT: GDScript = preload("res://scripts/vehicles/patrol_boat.gd")
 
 const MAX_WANTED := 5
 const HEAT_SECONDS := 26.0
@@ -36,6 +37,11 @@ const SPOTLIGHT_LEVEL := 5
 const SPOTLIGHT_HOLD := 3.0
 const SPOTLIGHT_COOLDOWN := 20.0
 const SPOTLIGHT_WAVE := 2
+## Phase 21 — the river has its own patrol. A hot boat draws a launch.
+const WATER_PATROL_LEVEL := 1
+const WATER_PATROL_MAX := 2
+const WATER_SPAWN := 19.0
+const WATER_RESPAWN := 4.0
 
 var wanted_level: int = 0
 
@@ -50,6 +56,8 @@ var _spot_timer: float = 0.0
 var _spot_cooldown: float = 0.0
 var _roadblocks: int = 0
 var _waves_called: int = 0
+var _water_patrol: Array = []
+var _water_cooldown: float = 0.0
 
 
 func _ready() -> void:
@@ -77,6 +85,7 @@ func clear() -> void:
 	wanted_level = 0
 	_clear_pursuers()
 	_despawn_helicopter()
+	_despawn_water_patrol()
 	if had != 0:
 		wanted_changed.emit(0)
 
@@ -106,6 +115,7 @@ func _process(delta: float) -> void:
 	var player := _player_body()
 	_update_helicopter(player)
 	_update_spotlight(player, delta)
+	_update_water_patrol(player, delta)
 	if wanted_level <= 0 or player == null:
 		return
 	_heat_timer = maxf(_heat_timer - delta, 0.0)
@@ -254,6 +264,59 @@ func roadblock_count() -> int:
 ## How many spotlight waves have been called — exposed for the tests.
 func spotlight_waves() -> int:
 	return _waves_called
+
+
+## A boat on the water at any heat draws a launch (Phase 21). It chases the
+## hull the player is in and shoots holes in it; leave the water and it goes.
+func _update_water_patrol(player: Node3D, delta: float) -> void:
+	_water_cooldown = maxf(_water_cooldown - delta, 0.0)
+	_prune_water_patrol()
+	if player == null:
+		_despawn_water_patrol()
+		return
+	var boat := _driving_vehicle(player) as RowBoat
+	if boat == null or wanted_level < WATER_PATROL_LEVEL:
+		_despawn_water_patrol()
+		return
+	var limit := mini(int(wanted_level), WATER_PATROL_MAX)
+	if _water_patrol.size() >= limit or _water_cooldown > 0.0:
+		return
+	_water_cooldown = WATER_RESPAWN
+	var patrol := PATROL_BOAT_SCRIPT.new() as PatrolBoat
+	if patrol == null:
+		return
+	add_child(patrol)
+	var side := 1.0 if _water_patrol.size() % 2 == 0 else -1.0
+	var spot := boat.global_position + Vector3(WATER_SPAWN * side, 0.0, 0.0)
+	spot.x = clampf(spot.x, -28.0, 28.0)
+	spot.z = clampf(spot.z, -38.5, -25.0)
+	spot.y = 0.16
+	patrol.global_position = spot
+	patrol.chase_target = boat
+	_water_patrol.append(patrol)
+	if is_inside_tree():
+		get_tree().call_group("hud", "show_toast", tr("hud_patrol_boat"))
+		AudioManager.play_radio()
+
+
+func _prune_water_patrol() -> void:
+	var alive: Array = []
+	for node in _water_patrol:
+		if is_instance_valid(node) and not (node as Node).is_queued_for_deletion():
+			alive.append(node)
+	_water_patrol = alive
+
+
+func _despawn_water_patrol() -> void:
+	for node in _water_patrol:
+		if is_instance_valid(node):
+			(node as Node).queue_free()
+	_water_patrol.clear()
+
+
+## How many launches are on the water — exposed for the tests.
+func water_patrol_count() -> int:
+	return _water_patrol.size()
 
 
 func _despawn_helicopter() -> void:

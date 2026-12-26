@@ -29,6 +29,9 @@ static func default_save_data() -> Dictionary:
 			"master_volume_db": 0.0,
 			"music_volume_db": 0.0,
 			"sfx_volume_db": 0.0,
+			"master_volume": 0.9,
+			"music_volume": 0.65,
+			"sfx_volume": 0.9,
 			"locale": "bn",
 			"quality": "auto",
 		},
@@ -43,6 +46,7 @@ static func default_save_data() -> Dictionary:
 			"current_character": "student_01",
 			"money": 0,
 			"kills": 0,
+			"owned_vehicles": [],
 		},
 		"stats": {
 			"play_time_seconds": 0,
@@ -174,6 +178,47 @@ func collect_document(document_id: String) -> void:
 	if not list.has(document_id):
 		list.append(document_id)
 		data["progress"]["collected_documents"] = list
+
+
+## Phase 21: the cars the player owns. A spec is a plain dictionary so it
+## survives a save/load round trip unchanged:
+##   {id, kind, color:[r,g,b], max_speed, health, upgrades:[...]}
+func owned_vehicles() -> Array:
+	var list: Variant = data.get("progress", {}).get("owned_vehicles", [])
+	return list if list is Array else []
+
+
+## Add or replace a car by id. Returns the spec that was stored.
+func own_vehicle(spec: Dictionary) -> Dictionary:
+	var id := str(spec.get("id", ""))
+	if id == "":
+		return {}
+	var list: Array = owned_vehicles()
+	var replaced := false
+	for i in list.size():
+		if str((list[i] as Dictionary).get("id", "")) == id:
+			list[i] = spec
+			replaced = true
+			break
+	if not replaced:
+		list.append(spec)
+	data["progress"]["owned_vehicles"] = list
+	return spec
+
+
+func has_owned_vehicle(id: String) -> bool:
+	for spec in owned_vehicles():
+		if str((spec as Dictionary).get("id", "")) == id:
+			return true
+	return false
+
+
+func forget_vehicle(id: String) -> void:
+	var kept: Array = []
+	for spec in owned_vehicles():
+		if str((spec as Dictionary).get("id", "")) != id:
+			kept.append(spec)
+	data["progress"]["owned_vehicles"] = kept
 
 
 func has_document(document_id: String) -> bool:

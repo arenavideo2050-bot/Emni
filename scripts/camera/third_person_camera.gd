@@ -17,11 +17,15 @@ var pitch: float = -0.22  # slight high-angle view at spawn
 ## Set by PlayerController while driving: the camera eases behind the
 ## car / rickshaw so steering lines up with what the player sees.
 var drive_target: Node3D = null
+## Phase 21: photo mode. No drive easing, a longer arm and a wider pitch
+## range, so the player can frame the street instead of steering it.
+var photo_mode: bool = false
 const DRIVE_PITCH := -0.12
 var _drive_blend: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group("camera")
 	_apply_rotation()
 
 
@@ -44,8 +48,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		_apply_rotation()
 
 
+func set_photo_mode(active: bool) -> void:
+	photo_mode = active
+	if photo_mode and is_instance_valid(spring_arm):
+		spring_arm.spring_length = maxf(spring_arm.spring_length, 7.0)
+
+
 func _process(delta: float) -> void:
-	var driving := drive_target != null and is_instance_valid(drive_target)
+	var driving := drive_target != null and is_instance_valid(drive_target) and not photo_mode
 	if driving:
 		yaw = lerp_angle(yaw, drive_target.rotation.y + PI, 3.0 * delta)
 	_apply_rotation()
@@ -58,8 +68,8 @@ func _process(delta: float) -> void:
 	($SpringArm3D/Camera3D as Camera3D).fov = 84.0 if UIManager.is_portrait() else 70.0
 	# Phase 5 polish: ease the camera closer during dialogues; Phase 8
 	# pulls it back behind the car so the whole vehicle stays in frame.
-	var target_length := 5.2
-	if DialogueSystem.is_active:
+	var target_length := 9.0 if photo_mode else 5.2
+	if DialogueSystem.is_active and not photo_mode:
 		target_length = 4.2
 	elif driving:
 		target_length = 6.2

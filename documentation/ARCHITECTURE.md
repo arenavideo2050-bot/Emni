@@ -50,6 +50,10 @@ Gameplay systems (non-autoload):
 | `RowBoat` | The 1971 country boat as a water vehicle (Phase 19) |
 | `TrafficSignal` / `BusStop` | 2024 crossing light and city bus (Phase 19) |
 | `SignalFire` | The beacon on the 1971 far bank (Phase 20) |
+| `FerryBoat` / `PatrolBoat` | The working ferry and the launch that chases it on the water (Phase 21) |
+| `OwnedGarage` | Cars bought at the lot, stored in the save and rebuilt on the apron (Phase 21) |
+| `RadioStation` | The dial in every car; overrides the heat score for 40 s (Phase 21) |
+| `PhotoMode` | F2 hides the HUD, pulls the camera back, writes PNGs to `user://photos/` (Phase 21) |
 | `PoliceCheckpost` / `SprayGarage` / `CarDealer` | Road-side systems (Phases 10, 11, 15) |
 
 ## 1b. Combat and mission completion (Phase 7)

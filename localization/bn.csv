@@ -389,3 +389,13 @@ doc_1971_signal_title,সংকেতের খাতা
 doc_1971_signal_body,"তিনটা আলো মানে পানি পরিষ্কার, দুইটা মানে অপেক্ষা করো, একটাই মানে এখনই এসো। শেষ লেখাটা এক আলোর — রাত দুইটায়।"
 doc_1971_ferry_title,ফেরির তালিকা
 doc_1971_ferry_body,"নাম, ওজন, আর প্রত্যেকে কী বহন করছে তার একটা কলাম। পৃষ্ঠার অর্ধেকের পর হাতের লেখা বদলায়, আর মালের কলামে লেখা শুরু হয় `ঔষধ`।"
+hud_prompt_ferry,ফেরিতে ওঠো
+hud_prompt_ferry_loaded,ফেরি বোঝাই (%d বাক্স) — ছেড়ে দাও
+hud_patrol_boat,নদীতে একটা প্যাট্রোল-লঞ্চ ঘুরছে।
+hud_radio_station,রেডিও: %s
+hud_photo_hint,"ফটো মোড — ছবি তুলতে বাঁ ক্লিক, বেরোতে F2।"
+hud_photo_saved,ছবি সংরক্ষিত (%d)
+pause_sound,শব্দ
+pause_volume_master,সব শব্দ
+pause_volume_music,সংগীত
+pause_volume_sfx,প্রভাব

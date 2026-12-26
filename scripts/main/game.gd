@@ -35,6 +35,9 @@ const SAVE_INTERVAL: float = 15.0
 @onready var traffic_signal: TrafficSignal = $TrafficSignal
 @onready var bus_stop: BusStop = $BusStop
 @onready var bus_stop_east: BusStop = $BusStopEast
+@onready var owned_garage: OwnedGarage = $OwnedGarage
+@onready var radio: RadioStation = $RadioStation
+@onready var photo_mode: PhotoMode = $PhotoMode
 
 var _save_timer: float = 0.0
 var _respawning: bool = false
@@ -46,6 +49,8 @@ var _had_heat: bool = false
 
 
 func _ready() -> void:
+	# Phase 21: the sliders from last session are already in force.
+	AudioManager.apply_saved_volumes()
 	UIManager.register_pause_overlay(pause_overlay)
 	UIManager.paused_changed.connect(_on_paused_changed)
 
@@ -80,6 +85,9 @@ func _ready() -> void:
 	bus_stop_east.stop_index = 1
 	bus_stop.set_chapter(ChapterManager.current_chapter_id)
 	bus_stop_east.set_chapter(ChapterManager.current_chapter_id)
+	# Phase 21: the cars the player owns, and the dial in the car.
+	owned_garage.set_chapter(ChapterManager.current_chapter_id)
+	radio.set_chapter(ChapterManager.current_chapter_id)
 
 	player.position = SaveSystem.get_player_position()
 	player.interact_prompt_changed.connect(hud.set_interact_prompt)
@@ -142,6 +150,9 @@ func _chapter_music() -> String:
 ## Phase 16: two stars and the score switches to the tension theme; the
 ## chapter's own theme comes back when the heat dies down.
 func _update_music_for_heat() -> void:
+	# The player's own dial wins for a while after they tune it.
+	if radio != null and radio.override_active():
+		return
 	var track := "chase_theme" if int(pursuit.wanted_level) >= 2 else _chapter_music()
 	var path := "res://assets/audio/music/%s.wav" % track
 	if AudioManager.current_music_path() != path:

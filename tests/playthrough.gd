@@ -88,11 +88,15 @@ func _play_chapter(chapter_id: String) -> void:
 	elif chapter_id == "chapter_1971":
 		await _check_helicopter(game)
 		await _check_job_board(game)
+		await _check_owned_cars(game)
+		await _check_radio(game)
+		await _check_photo_mode(game)
 		await _check_blackout(game)
 		await _check_patrol(game)
 		await _check_theft(game)
 		await _check_boat(game)
 		await _check_far_bank(game)
+		await _check_ferry(game)
 		await _check_heat_five(game)
 		await _check_archive(game)
 	else:
@@ -498,6 +502,121 @@ func _check_boat(game: Node) -> void:
 	boat.rotation.y = PI
 	game.player.global_position = ChapterManager.get_spawn_position()
 	await _frames(4)
+
+
+## Phase 21a: the ferry loads, rows and draws a launch when it is hot.
+func _check_ferry(game: Node) -> void:
+	if game.player.is_driving():
+		InputManager.interact_pressed = true
+		await _frames(6)
+	var ferry: FerryBoat = null
+	for node in get_tree().get_nodes_in_group("ferry"):
+		var found := node as FerryBoat
+		if found != null:
+			ferry = found
+			break
+	_check(ferry != null, "the landing has a ferry")
+	if ferry == null:
+		return
+	_check(int(ferry.call("cargo_count")) == 0, "the ferry is empty before it is loaded")
+	game.player.global_position = ferry.global_position + Vector3(1.8, 0.6, 0.0)
+	await _frames(8)
+	ferry.call("interact", game.player)
+	await _frames(8)
+	_check(game.player.is_driving(), "E puts the player on the ferry")
+	_check(bool(ferry.call("load_cargo", "medicine")), "a crate goes aboard")
+	_check(int(ferry.call("cargo_count")) >= 1, "the ferry carries cargo")
+	var start: Vector3 = ferry.global_position
+	ferry.throttle_override = 1.0
+	await _frames(70)
+	_check(ferry.global_position.distance_to(start) > 0.5, "a loaded ferry still rows")
+	# A hot boat on the water draws a launch.
+	game.pursuit.raise_heat(1)
+	await _frames(40)
+	_check(int(game.pursuit.water_patrol_count()) >= 1, "heat on the water draws a patrol boat")
+	game.pursuit.clear()
+	await _frames(12)
+	_check(int(game.pursuit.water_patrol_count()) == 0, "clearing the heat sends the launch away")
+	ferry.throttle_override = 0.0
+	ferry.call("exit")
+	await _frames(8)
+	if game.player.is_driving():
+		InputManager.interact_pressed = true
+		await _frames(6)
+	game.player.global_position = ChapterManager.get_spawn_position()
+	await _frames(4)
+
+
+## Phase 21b: a car bought at the lot is kept and parked on the apron.
+func _check_owned_cars(game: Node) -> void:
+	if game.player.is_driving():
+		InputManager.interact_pressed = true
+		await _frames(6)
+	var before: int = int(game.owned_garage.call("parked_count"))
+	var owned_before: int = SaveSystem.owned_vehicles().size()
+	CombatSystem.add_money(300)
+	game.player.global_position = game.dealer.global_position + Vector3(1.4, 0.6, 0.0)
+	await _frames(8)
+	game.dealer.call("interact", game.player)
+	await _frames(8)
+	_check(SaveSystem.owned_vehicles().size() > owned_before, "a bought car goes into the save")
+	game.owned_garage.call("respawn")
+	await _frames(8)
+	_check(int(game.owned_garage.call("parked_count")) > before,
+		"the owned car is standing on the apron")
+	_check(get_tree().get_nodes_in_group("owned_car").size() >= 1,
+		"owned cars are on the map")
+	var owned: DriveableVehicle = null
+	for node in get_tree().get_nodes_in_group("owned_car"):
+		owned = node as DriveableVehicle
+		if owned != null:
+			break
+	if owned != null:
+		var price := int(OwnedGarage.repair_price(owned))
+		_check(price >= 0, "a repair has a price")
+		owned.take_damage(40.0)
+		_check(int(OwnedGarage.repair_price(owned)) > price,
+			"a damaged owned car costs more to fix")
+	game.player.global_position = ChapterManager.get_spawn_position()
+	await _frames(4)
+
+
+## Phase 21c: the dial turns while driving and takes the score with it.
+func _check_radio(game: Node) -> void:
+	game.radio.call("set_chapter", ChapterManager.current_chapter_id)
+	_check(int(game.radio.call("station_count")) >= 1, "this chapter has a station")
+	var first := str((game.radio.call("current_station") as Dictionary).get("name", ""))
+	var name := str(game.radio.call("tune_next"))
+	_check(name != "", "the dial turns")
+	_check(bool(game.radio.call("override_active")), "the tuned station outranks the score")
+	var path := AudioManager.current_music_path()
+	_check(path.contains("/music/"), "the radio puts a track on")
+	if int(game.radio.call("station_count")) > 1:
+		_check(name != first, "the next station is a different one")
+	# Heat must not steal the dial back while the override is running.
+	game.pursuit.raise_heat(2)
+	await _frames(20)
+	_check(AudioManager.current_music_path() == path, "the dial holds while it is hot")
+	game.pursuit.clear()
+	await _frames(4)
+
+
+## Phase 21d: photo mode clears the screen, then puts it back.
+func _check_photo_mode(game: Node) -> void:
+	_check(not bool(game.photo_mode.call("is_active")), "photo mode is off by default")
+	game.photo_mode.call("open")
+	await _frames(4)
+	_check(bool(game.photo_mode.call("is_active")), "F2 opens photo mode")
+	var hud_control := game.hud.get_node_or_null("Control") as CanvasItem
+	_check(hud_control != null and not hud_control.visible, "the interface gets out of the way")
+	var camera: Node = get_tree().get_first_node_in_group("camera")
+	_check(camera != null and bool(camera.get("photo_mode")), "the camera knows it is framing")
+	game.photo_mode.call("capture")
+	_check(int(game.photo_mode.call("photo_count")) >= 0, "the shutter does not crash headless")
+	game.photo_mode.call("close")
+	await _frames(4)
+	_check(not bool(game.photo_mode.call("is_active")), "F2 closes photo mode")
+	_check(hud_control != null and hud_control.visible, "the interface comes back")
 
 
 ## Phase 20: the far bank is a place — beacon, landing and a note.

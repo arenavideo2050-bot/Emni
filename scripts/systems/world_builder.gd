@@ -974,6 +974,7 @@ func _post_build(chapter: String) -> void:
 	if chapter == "chapter_1971":
 		_spawn_1971_boat()
 		_spawn_1971_signal_fire()
+		_spawn_1971_ferry()
 
 
 ## The boat the camp's last mission is played at — a real, rowable vehicle.
@@ -984,6 +985,15 @@ func _spawn_1971_boat() -> void:
 	boat.global_position = Vector3(0.0, 0.16, -26.2)
 	# Bow up the river: a boat at the dock waits pointing at the far bank.
 	boat.rotation.y = PI
+
+
+## The working ferry, tied up at the far-bank landing.
+func _spawn_1971_ferry() -> void:
+	var ferry := FerryBoat.new()
+	ferry.name = "Ferry1971"
+	add_child(ferry)
+	ferry.global_position = Vector3(10.0, 0.16, -38.2)
+	ferry.rotation.y = PI * 0.5
 
 
 ## The beacon on the far bank. Spawned after the bake, because its stones are

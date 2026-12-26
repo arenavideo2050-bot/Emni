@@ -389,3 +389,13 @@ doc_1971_signal_title,Signal log
 doc_1971_signal_body,"Three lights means the water is clear, two means wait, one means come now. The last entry is one light, at 2 a.m."
 doc_1971_ferry_title,Ferry manifest
 doc_1971_ferry_body,"Names, weights and a column for what each passenger carried. Halfway down the page the handwriting changes, and the cargo column starts saying `medicine`."
+hud_prompt_ferry,Take the ferry
+hud_prompt_ferry_loaded,Ferry loaded (%d crates) — cast off
+hud_patrol_boat,A launch is working the river.
+hud_radio_station,Radio: %s
+hud_photo_hint,"Photo mode — left click to take the picture, F2 to leave."
+hud_photo_saved,Photo saved (%d)
+pause_sound,Sound
+pause_volume_master,Master
+pause_volume_music,Music
+pause_volume_sfx,Effects

@@ -193,6 +193,17 @@ func _process(delta: float) -> void:
 			toast_label.visible = false
 
 
+## Phase 21: photo mode wants the street, not the interface. Hides every
+## control layer except the fade, which stays available to the caller.
+func set_photo_hidden(hidden: bool) -> void:
+	var control := get_node_or_null("Control") as Control
+	if control != null:
+		control.visible = not hidden
+	var radar := get_node_or_null("Radar") as CanvasItem
+	if radar != null:
+		radar.visible = not hidden
+
+
 func set_chapter_title(title: String) -> void:
 	chapter_label.text = title
 

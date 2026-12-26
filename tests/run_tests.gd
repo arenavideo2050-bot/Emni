@@ -51,6 +51,11 @@ func _ready() -> void:
 	_test_heat_scale()
 	_test_checkpost_papers()
 	_test_signal_fire()
+	_test_ferry_and_patrol_boat()
+	_test_owned_vehicles()
+	_test_radio_stations()
+	_test_audio_volumes()
+	_test_photo_mode()
 	_test_voice_files()
 	_test_localization_files()
 
@@ -689,6 +694,147 @@ func _test_signal_fire() -> void:
 	for name in ["cutscene_1971_signal"]:
 		_check(FileAccess.file_exists("res://data/cutscenes/%s.json" % name),
 			"%s exists" % name)
+
+
+## Phase 21a: a ferry carries crates and a launch carries a grudge.
+func _test_ferry_and_patrol_boat() -> void:
+	var ferry_script: GDScript = load("res://scripts/vehicles/ferry.gd")
+	if ferry_script == null or not ferry_script.can_instantiate():
+		_check(false, "ferry.gd loads")
+	else:
+		var consts: Dictionary = ferry_script.get_script_constant_map()
+		_check(int(consts.get("MAX_CARGO", 0)) >= 2, "the ferry holds cargo")
+		_check(float(consts.get("FERRY_SPEED", 0.0)) > 0.0, "the ferry moves")
+		var ferry: Node = ferry_script.new()
+		if ferry != null:
+			_check(int(ferry.call("cargo_count")) == 0, "the ferry starts empty")
+			_check(not bool(ferry.call("is_full")), "an empty ferry is not full")
+			_check(bool(ferry.call("load_cargo", "medicine")), "medicine goes on the deck")
+			_check(int(ferry.call("cargo_count")) == 1, "the crate is counted")
+			_check(not bool(ferry.call("load_cargo", "passengers")), "unknown cargo is refused")
+			for i in 5:
+				ferry.call("load_cargo", "rice")
+			_check(bool(ferry.call("is_full")), "the deck fills up")
+			_check(int(ferry.call("cargo_count")) <= int(consts.get("MAX_CARGO", 0)),
+				"cargo never exceeds the deck")
+			_check(str(ferry.call("get_prompt")) != "", "a loaded ferry has a prompt")
+			ferry.free()
+	var patrol_script: GDScript = load("res://scripts/vehicles/patrol_boat.gd")
+	if patrol_script == null or not patrol_script.can_instantiate():
+		_check(false, "patrol_boat.gd loads")
+	else:
+		var consts: Dictionary = patrol_script.get_script_constant_map()
+		_check(float(consts.get("FIRE_RANGE", 0.0)) > 0.0, "the launch has a range")
+		_check(float(consts.get("HULL_DAMAGE", 0.0)) > 0.0, "the launch damages hulls")
+		var director_script: GDScript = load("res://scripts/combat/pursuit_director.gd")
+		var pursuit: Dictionary = director_script.get_script_constant_map()
+		_check(int(pursuit.get("WATER_PATROL_LEVEL", 0)) >= 1, "any heat draws a launch")
+		_check(int(pursuit.get("WATER_PATROL_MAX", 0)) >= 1, "there is a ceiling on launches")
+
+
+## Phase 21b: a bought car is stored in the save and rebuilt later.
+func _test_owned_vehicles() -> void:
+	SaveSystem.forget_vehicle("test_owned")
+	_check(not SaveSystem.has_owned_vehicle("test_owned"), "the test car is not owned yet")
+	var spec := {"id": "test_owned", "kind": "car", "color": [0.4, 0.5, 0.6],
+		"max_speed": 15.0, "health": 90.0, "upgrades": ["tires"]}
+	SaveSystem.own_vehicle(spec)
+	_check(SaveSystem.has_owned_vehicle("test_owned"), "buying stores the car")
+	var stored: Array = SaveSystem.owned_vehicles()
+	var found := false
+	for entry in stored:
+		if str((entry as Dictionary).get("id", "")) == "test_owned":
+			found = true
+			_check(float((entry as Dictionary).get("max_speed", 0.0)) == 15.0,
+				"the spec keeps its speed")
+	_check(found, "the saved car is in the list")
+	# Buying the same id twice replaces instead of duplicating.
+	var count_before := stored.size()
+	SaveSystem.own_vehicle(spec)
+	_check(SaveSystem.owned_vehicles().size() == count_before, "the same car is not doubled")
+	SaveSystem.forget_vehicle("test_owned")
+	_check(not SaveSystem.has_owned_vehicle("test_owned"), "the car can be sold")
+	# The garage script knows its own limits and prices.
+	var garage_script: GDScript = load("res://scripts/vehicles/owned_garage.gd")
+	if garage_script == null:
+		_check(false, "owned_garage.gd loads")
+		return
+	var consts: Dictionary = garage_script.get_script_constant_map()
+	_check(int(consts.get("MAX_BAYS", 0)) >= 1, "the apron has bays")
+	var garage: Node = garage_script.new()
+	if garage != null:
+		_check(garage.has_method("spec_of"), "a live car can be turned into a spec")
+		_check(garage.has_method("repair_price"), "repairs have a price")
+		_check(int(garage.call("parked_count")) == 0, "the apron is empty at the start")
+		garage.free()
+
+
+## Phase 21c: every chapter has a dial, and every station has a file.
+func _test_radio_stations() -> void:
+	var script: GDScript = load("res://scripts/systems/radio_station.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "radio_station.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	var stations: Dictionary = consts.get("STATIONS", {})
+	_check(stations.size() >= 5, "every chapter has a dial")
+	for chapter_id in stations:
+		var list: Array = stations[chapter_id]
+		_check(list.size() >= 1, "%s has a station" % chapter_id)
+		for station in list:
+			var path := "res://assets/audio/music/%s.wav" % str((station as Dictionary).get("track", ""))
+			_check(FileAccess.file_exists(path), "%s exists" % path)
+	var radio: Node = script.new()
+	if radio != null:
+		radio.call("set_chapter", "chapter_1971")
+		_check(int(radio.call("station_count")) >= 1, "1971 has something on the dial")
+		var first := str((radio.call("current_station") as Dictionary).get("name", ""))
+		var second := str(radio.call("tune_next"))
+		_check(second != "", "the dial turns")
+		if int(radio.call("station_count")) > 1:
+			_check(second != first, "the next station is a different one")
+		_check(bool(radio.call("override_active")), "a tuned station outranks the score")
+		radio.free()
+
+
+## Phase 21c: the sliders speak 0..1 and the mixer hears decibels.
+func _test_audio_volumes() -> void:
+	AudioManager.set_bus_volume_linear("Music", 1.0)
+	_check(AudioManager.bus_volume_linear("Music") > 0.9, "full volume is full")
+	AudioManager.set_bus_volume_linear("Music", 0.5)
+	var half := AudioManager.bus_volume_linear("Music")
+	_check(half > 0.4 and half < 0.6, "half volume is about half")
+	AudioManager.set_bus_volume_linear("Music", 0.0)
+	_check(AudioManager.bus_volume_linear("Music") <= 0.01, "zero is silence")
+	AudioManager.set_bus_volume_linear("Music", 2.0)
+	_check(AudioManager.bus_volume_linear("Music") <= 1.01, "the slider cannot exceed full")
+	AudioManager.set_bus_volume_linear("Music", float(SaveSystem.get_setting("music_volume", 0.65)))
+	SaveSystem.set_setting("music_volume", 0.3)
+	_check(absf(float(SaveSystem.get_setting("music_volume", 1.0)) - 0.3) < 0.001,
+		"the volume is remembered")
+	AudioManager.apply_saved_volumes()
+	_check(absf(AudioManager.bus_volume_linear("Music") - 0.3) < 0.08,
+		"the saved volume is applied on boot")
+	SaveSystem.set_setting("music_volume", 0.65)
+	AudioManager.apply_saved_volumes()
+
+
+## Phase 21d: photo mode opens, closes and knows its folder.
+func _test_photo_mode() -> void:
+	var script: GDScript = load("res://scripts/systems/photo_mode.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "photo_mode.gd loads")
+		return
+	var photo: Node = script.new()
+	if photo != null:
+		_check(not bool(photo.call("is_active")), "photo mode starts closed")
+		_check(str(photo.call("photo_dir")) == "user://photos", "photos have a home")
+		_check(bool(photo.call("toggle")), "F2 opens photo mode")
+		_check(bool(photo.call("is_active")), "photo mode is open")
+		photo.call("capture")
+		_check(int(photo.call("photo_count")) >= 0, "a shot is counted or refused, never fatal")
+		_check(not bool(photo.call("toggle")), "F2 closes photo mode")
+		photo.free()
 
 
 ## Phase 17a: the blackout drill dims the sky and schedules itself.

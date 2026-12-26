@@ -407,6 +407,32 @@ func _make_ambience_stream() -> AudioStreamWAV:
 	return stream
 
 
+## Phase 21: sliders speak 0..1, the mixer speaks decibels.
+func set_bus_volume_linear(bus_name: String, value: float) -> void:
+	var clamped := clampf(value, 0.0, 1.0)
+	if clamped <= 0.001:
+		set_volume_db(bus_name, -80.0)
+		return
+	set_volume_db(bus_name, linear_to_db(clamped))
+
+
+func bus_volume_linear(bus_name: String) -> float:
+	var idx := AudioServer.get_bus_index(bus_name)
+	if idx < 0:
+		return 1.0
+	if AudioServer.is_bus_mute(idx):
+		return 0.0
+	return clampf(db_to_linear(AudioServer.get_bus_volume_db(idx)), 0.0, 1.0)
+
+
+## Push the three saved sliders into the mixer. Called when a game scene
+## starts, so a settings change from last session is already in force.
+func apply_saved_volumes() -> void:
+	set_bus_volume_linear("Master", float(SaveSystem.get_setting("master_volume", 0.9)))
+	set_bus_volume_linear("Music", float(SaveSystem.get_setting("music_volume", 0.65)))
+	set_bus_volume_linear("SFX", float(SaveSystem.get_setting("sfx_volume", 0.9)))
+
+
 func set_volume_db(bus_name: String, db: float) -> void:
 	var idx := AudioServer.get_bus_index(bus_name)
 	if idx >= 0:

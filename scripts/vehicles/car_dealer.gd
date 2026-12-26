@@ -40,7 +40,13 @@ func interact(player: Node3D) -> void:
 	if not CombatSystem.spend_money(PRICE):
 		_toast("hud_buy_car_no_money")
 		return
-	_spawn_car()
+	var car := _spawn_car()
+	# Phase 21: a car bought here is kept in the save and parked on the
+	# garage apron when the next chapter loads.
+	if car != null and is_inside_tree():
+		var garage := get_tree().get_first_node_in_group("owned_garage")
+		if garage != null and garage.has_method("park"):
+			garage.call("park", car)
 	_toast("hud_buy_car_ok")
 
 
@@ -49,10 +55,10 @@ func _toast(key: String) -> void:
 		get_tree().call_group("hud", "show_toast", tr(key))
 
 
-func _spawn_car() -> void:
+func _spawn_car() -> DriveableVehicle:
 	var car := VEHICLE_SCENE.instantiate() as DriveableVehicle
 	if car == null:
-		return
+		return null
 	car.vehicle_kind = "car"
 	car.body_color = Color(randf_range(0.3, 0.9), randf_range(0.3, 0.85), randf_range(0.35, 0.95))
 	car.max_speed = RACER_SPEED
@@ -60,6 +66,7 @@ func _spawn_car() -> void:
 	add_child(car)
 	car.global_position = global_position + Vector3(3.2, 0.35, 0.0)
 	car.rotation.y = PI * 0.5
+	return car
 
 
 # --- Model --------------------------------------------------------------------
