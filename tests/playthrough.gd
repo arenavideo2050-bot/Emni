@@ -582,11 +582,14 @@ func _check_search(game: Node) -> void:
 	await _frames(4)
 	_check(str(game.pursuit.call("search_state")) == "clear", "no heat, no police")
 	game.pursuit.call("raise_heat", 2)
-	await _frames(150)
+	# Freeze new spawns for this check: a unit that lands next to the player
+	# would count as eyes and there would be no cold trail to test.
+	game.pursuit.set("_spawn_timer", 9999.0)
+	await _frames(100)
 	_check(str(game.pursuit.call("search_state")) == "pursuing", "heat brings eyes")
 	# Step well outside sight and wait out the trail.
 	game.player.global_position = Vector3(220.0, 0.6, 220.0)
-	await _frames(330)
+	await _frames(420)
 	_check(str(game.pursuit.call("search_state")) == "searching", "a cold trail becomes a search")
 	game.pursuit.call("clear")
 	await _frames(4)
