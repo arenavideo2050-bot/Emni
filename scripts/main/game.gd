@@ -38,6 +38,9 @@ const SAVE_INTERVAL: float = 15.0
 @onready var owned_garage: OwnedGarage = $OwnedGarage
 @onready var radio: RadioStation = $RadioStation
 @onready var photo_mode: PhotoMode = $PhotoMode
+@onready var weather: WeatherSystem = $Weather
+@onready var ambient_life: AmbientLife = $AmbientLife
+@onready var phone: PhoneUI = $PhoneUI
 
 var _save_timer: float = 0.0
 var _respawning: bool = false
@@ -88,6 +91,8 @@ func _ready() -> void:
 	# Phase 21: the cars the player owns, and the dial in the car.
 	owned_garage.set_chapter(ChapterManager.current_chapter_id)
 	radio.set_chapter(ChapterManager.current_chapter_id)
+	weather.set_chapter(ChapterManager.current_chapter_id)
+	ambient_life.set_chapter(ChapterManager.current_chapter_id)
 
 	player.position = SaveSystem.get_player_position()
 	player.interact_prompt_changed.connect(hud.set_interact_prompt)
@@ -114,6 +119,11 @@ func _ready() -> void:
 	hud.set_chapter_title(ChapterManager.get_display_title())
 	_apply_chapter_lighting(ChapterManager.current_chapter_id)
 	time_of_day.configure(sun, world_environment.environment)
+	# Phase 22: weather scales the clock's light, never writes it.
+	weather.configure(world_environment.environment, time_of_day)
+	weather.set_player(player)
+	ambient_life.configure(weather)
+	phone.bind(radio, photo_mode, time_of_day, weather, pursuit)
 	time_of_day.set_chapter(ChapterManager.current_chapter_id)
 	blackout.configure(time_of_day)
 	_apply_quality()

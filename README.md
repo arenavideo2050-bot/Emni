@@ -88,6 +88,16 @@ that survive a restart, and **F2** opens **photo mode**: interface gone, camera
 pulled back, left click to write a PNG to `user://photos/`. See
 `documentation/PHASE_21_PLAN.md`.
 
+**Phase 22 — the GTA-flavoured pass.** Weather with four skies (fog, light
+scale, 900-drop rain that follows the player, lightning with thunder on top of
+the filmic tonemap and bloom), a handbrake that actually drifts a car, aim-down-
+sights on firearms with tighter cones, harder aimed hits, hit markers and
+recoil, police that *search* your last known position instead of teleporting
+(pursuing → searching → cold, with SPOTTED / SEARCHING in the HUD), a phone on
+Tab with map, radio, gallery and info screens, a DJ between records on every
+station, and birds in the sky that land when it storms. See
+`documentation/PHASE_22_PLAN.md`.
+
 **Not yet verified:** real Windows and Android devices, touch controls
 by hand, performance, and an independent check of the historical text.
 **Not yet made:** Blender models, chapters after 1971.

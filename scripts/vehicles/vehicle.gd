@@ -34,6 +34,11 @@ var interact_distance: float = 3.0
 var driver: Node3D = null
 var speed: float = 0.0
 var throttle_override: float = 0.0
+## Phase 22: handbrake. Space in a vehicle locks the rear and lets the back
+## step out; the HUD and the camera both read `drifting`.
+const DRIFT_STEER_BOOST := 2.1
+const DRIFT_SPEED_FLOOR := 0.55
+var drifting: bool = false
 var steer_override: float = 0.0
 ## Phase 9: chasers steer straight at this node instead of waypoints.
 var chase_target: Node3D = null
@@ -148,6 +153,12 @@ func seat_position() -> Vector3:
 ## Cars take gunfire now. Below 45% they smoke; at zero they are wrecks
 ## that nobody can drive (the driver is thrown out unhurt).
 func take_damage(amount: float, _from_dir: Vector3 = Vector3.ZERO) -> void:
+	# Phase 22: a hit on the car is felt in the camera.
+	if is_inside_tree() and driver != null:
+		for node in get_tree().get_nodes_in_group("camera"):
+			if node.has_method("add_shake"):
+				node.call("add_shake", clampf(amount / 60.0, 0.1, 0.6))
+				break
 	if is_wrecked or amount <= 0.0:
 		return
 	health = maxf(health - amount, 0.0)
@@ -312,8 +323,19 @@ func _drive_by_player(delta: float) -> void:
 	if Input.is_action_just_pressed("attack") or InputManager.consume_attack():
 		if driver.has_method("attack"):
 			driver.call("attack")
+	var handbrake := _is_handbrake_held()
 	var throttle := _read_throttle()
 	var steer := _read_steer()
+	# A handbrake turn: the wheels lock, the tail steps out, the car keeps
+	# most of its speed — the thing every arcade chase is built on.
+	var was_drifting := drifting
+	drifting = handbrake and absf(speed) > 3.0 and absf(steer) > 0.15
+	if drifting and not was_drifting:
+		AudioManager.play_skid()
+	if drifting:
+		speed = move_toward(speed, speed * DRIFT_SPEED_FLOOR, brake * 0.35 * delta)
+		rotation.y += steer * steer_rate * DRIFT_STEER_BOOST * delta * signf(speed)
+		return
 	if throttle > 0.05:
 		speed = move_toward(speed, max_speed * throttle, acceleration * delta)
 	elif throttle < -0.05:
@@ -386,6 +408,12 @@ func _read_throttle() -> float:
 	if InputManager.touch_mode and InputManager.move_vector.length() > 0.15:
 		return -InputManager.move_vector.y
 	return Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")
+
+
+func _is_handbrake_held() -> bool:
+	if InputManager.touch_mode:
+		return InputManager.block_held
+	return Input.is_action_pressed("handbrake")
 
 
 func _read_steer() -> float:

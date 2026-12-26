@@ -399,3 +399,38 @@ pause_sound,Sound
 pause_volume_master,Master
 pause_volume_music,Music
 pause_volume_sfx,Effects
+weather_clear,Clear sky
+weather_overcast,Overcast
+weather_rain,Rain
+weather_storm,Storm
+hud_search_state_pursuing,SPOTTED
+hud_search_state_searching,SEARCHING
+phone_title,Phone — %s
+phone_tab_map,Map
+phone_tab_radio,Radio
+phone_tab_gallery,Photos
+phone_tab_info,Info
+phone_footer,Tab closes · ← → switches · E uses
+phone_map_you,You are at %s.
+phone_map_objective,Objective: %d m away.
+phone_map_none,Nothing marked.
+phone_map_police,Police: %s
+phone_police_clear,nobody is looking
+phone_police_pursuing,they have eyes on you
+phone_police_searching,sweeping your last position
+phone_radio_now,Now playing: %s
+phone_radio_stations,%d stations on this dial.
+phone_gallery_count,%d photos saved.
+phone_gallery_dir,Folder: %s
+phone_info_clock,Time: %s
+phone_info_weather,Weather: %s
+phone_info_money,Taka: %d
+phone_info_heat,Kills tonight: %d
+hud_dj_01,"%s — all night, all yours."
+hud_dj_02,You are listening to %s.
+hud_dj_03,"%s, coming at you through the rain."
+hud_dj_04,Stay off the main road tonight. This is %s.
+hud_dj_05,One more for the drivers out there — %s.
+hud_dj_06,%s. Keep your head down and your tank full.
+hud_dj_07,"The city never sleeps, and neither do we. %s."
+hud_dj_08,That was the news. This is %s.

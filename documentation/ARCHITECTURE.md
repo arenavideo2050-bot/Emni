@@ -54,6 +54,9 @@ Gameplay systems (non-autoload):
 | `OwnedGarage` | Cars bought at the lot, stored in the save and rebuilt on the apron (Phase 21) |
 | `RadioStation` | The dial in every car; overrides the heat score for 40 s (Phase 21) |
 | `PhotoMode` | F2 hides the HUD, pulls the camera back, writes PNGs to `user://photos/` (Phase 21) |
+| `WeatherSystem` | Four skies, fog, rain that follows the player, lightning; scales `TimeOfDay` (Phase 22) |
+| `AmbientLife` | Twelve birds circling the city, grounded by rain and night (Phase 22) |
+| `PhoneUI` | Tab phone: map, radio, gallery, info (Phase 22) |
 | `PoliceCheckpost` / `SprayGarage` / `CarDealer` | Road-side systems (Phases 10, 11, 15) |
 
 ## 1b. Combat and mission completion (Phase 7)

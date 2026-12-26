@@ -31,6 +31,9 @@ var _death_label: Label
 var _ammo_label: Label
 var _speed_label: Label
 var _wanted_label: Label
+var _hitmarker: Label
+var _search_label: Label
+var _hit_timer: float = 0.0
 var _damage_rect: ColorRect
 var _radar: GameRadar
 var _layout_touch: bool = false
@@ -49,6 +52,7 @@ func _ready() -> void:
 	# Subtitles must draw above the cinematic bars.
 	$Control.move_child(subtitle_label, -1)
 	_build_combat_ui()
+	_build_feedback_ui()
 	_style_text()
 	_guide = _make_label(20, Color(1.0, 0.86, 0.35))
 	_hint = _make_label(16, Color.WHITE)
@@ -142,6 +146,45 @@ func _style_text() -> void:
 	mission_title_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.35))
 
 
+## Phase 22: hit markers and the police search readout.
+func _build_feedback_ui() -> void:
+	_hitmarker = _make_label(34, Color(1.0, 0.95, 0.85))
+	_hitmarker.text = "×"
+	_hitmarker.visible = false
+	_hitmarker.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_hitmarker.offset_left = -40.0
+	_hitmarker.offset_right = 40.0
+	_hitmarker.offset_top = -60.0
+	_hitmarker.offset_bottom = -10.0
+	_search_label = _make_label(18, Color(1.0, 0.6, 0.4))
+	_search_label.text = ""
+	_search_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_search_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_search_label.offset_left = -300.0
+	_search_label.offset_right = -16.0
+	_search_label.offset_top = 118.0
+	_search_label.offset_bottom = 142.0
+
+
+## A hit landed. `aimed` shots flash hot.
+func show_hitmarker(aimed: bool = false) -> void:
+	if _hitmarker == null:
+		return
+	_hitmarker.text = "✷" if aimed else "×"
+	_hitmarker.add_theme_color_override("font_color",
+		Color(1.0, 0.42, 0.3) if aimed else Color(1.0, 0.95, 0.85))
+	_hitmarker.visible = true
+	_hitmarker.modulate.a = 1.0
+	_hit_timer = 0.45
+
+
+## "SEARCHING" while the patrol sweeps your last known position.
+func set_search_state(text: String) -> void:
+	if _search_label == null:
+		return
+	_search_label.text = text
+
+
 func _make_label(font_size: int, color: Color) -> Label:
 	var label := Label.new()
 	label.add_theme_font_size_override("font_size", font_size)
@@ -186,6 +229,12 @@ func _process(delta: float) -> void:
 	_hint.visible = not InputManager.touch_mode and OS.has_feature("web") \
 		and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not UIManager.needs_cursor() \
 		and not CutscenePlayer.is_playing
+	if _hit_timer > 0.0:
+		_hit_timer = maxf(_hit_timer - delta, 0.0)
+		if _hitmarker != null:
+			_hitmarker.modulate.a = clampf(_hit_timer / 0.45, 0.0, 1.0)
+			if _hit_timer <= 0.0:
+				_hitmarker.visible = false
 	if _toast_timer > 0.0:
 		_toast_timer -= delta
 		toast_label.modulate.a = clampf(_toast_timer, 0.0, 1.0)

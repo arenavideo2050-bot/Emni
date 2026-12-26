@@ -19,6 +19,10 @@ const BLACKOUT_SCALE := 0.12
 
 var hour: float = 9.0
 var dimmed: bool = false
+## Phase 22: weather multiplies the clock's light instead of writing it, so
+## the sun still belongs to one system.
+var weather_scale: float = 1.0
+var weather_flash: float = 0.0
 
 var _sun: DirectionalLight3D
 var _env: Environment
@@ -33,6 +37,18 @@ func _ready() -> void:
 ## one system ever writes to the sun.
 func set_dimmed(value: bool) -> void:
 	dimmed = value
+	_apply()
+
+
+## Called by WeatherSystem. 1.0 is a clear sky.
+func set_weather_scale(value: float) -> void:
+	weather_scale = clampf(value, 0.05, 2.0)
+	_apply()
+
+
+## A short brightening for lightning.
+func set_weather_flash(value: float) -> void:
+	weather_flash = maxf(value, 0.0)
 	_apply()
 
 
@@ -97,9 +113,10 @@ func _apply() -> void:
 	if _sun == null:
 		return
 	var state := sun_state(hour)
-	var scale := BLACKOUT_SCALE if dimmed else 1.0
+	var scale := (BLACKOUT_SCALE if dimmed else 1.0) * weather_scale
 	_sun.rotation_degrees = Vector3(float(state["pitch"]), float(state["yaw"]), 0.0)
 	_sun.light_color = state["color"]
 	_sun.light_energy = float(state["energy"]) * scale
 	if _env != null:
-		_env.ambient_light_energy = _base_ambient * float(state["ambient_factor"]) * scale
+		_env.ambient_light_energy = _base_ambient * float(state["ambient_factor"]) * scale \
+			+ weather_flash * 0.6

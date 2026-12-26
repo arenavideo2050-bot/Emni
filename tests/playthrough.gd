@@ -91,6 +91,11 @@ func _play_chapter(chapter_id: String) -> void:
 		await _check_owned_cars(game)
 		await _check_radio(game)
 		await _check_photo_mode(game)
+		await _check_weather(game)
+		await _check_phone(game)
+		await _check_sights(game)
+		await _check_search(game)
+		await _check_ambient_life(game)
 		await _check_blackout(game)
 		await _check_patrol(game)
 		await _check_theft(game)
@@ -502,6 +507,113 @@ func _check_boat(game: Node) -> void:
 	boat.rotation.y = PI
 	game.player.global_position = ChapterManager.get_spawn_position()
 	await _frames(4)
+
+
+## Phase 22: the sky turns, the fog follows and the light comes down with it.
+func _check_weather(game: Node) -> void:
+	var env: Environment = game.world_environment.environment
+	game.weather.call("set_weather", "clear")
+	await _frames(4)
+	var clear_fog: float = env.fog_density
+	_check(absf(float(game.time_of_day.weather_scale) - 1.0) < 0.01, "a clear sky is full light")
+	game.weather.call("set_weather", "storm")
+	await _frames(6)
+	_check(bool(game.weather.call("is_storm")), "the storm lands")
+	_check(bool(game.weather.call("is_raining")), "the storm rains")
+	_check(env.fog_density > clear_fog, "a storm thickens the fog")
+	_check(float(game.time_of_day.weather_scale) < 0.7, "a storm takes the light down")
+	var rain: CPUParticles3D = game.weather.call("rain_node")
+	_check(rain != null, "there is rain in the sky")
+	if rain != null:
+		_check(rain.emitting, "the rain is falling")
+	game.weather.call("set_weather", "clear")
+	await _frames(6)
+	_check(not bool(game.weather.call("is_raining")), "the sky can clear again")
+	_check(rain != null and not rain.emitting, "the rain stops")
+
+
+## Phase 22: the phone opens, changes screens, tunes and closes.
+func _check_phone(game: Node) -> void:
+	_check(not bool(game.phone.call("is_open")), "the phone is in the pocket")
+	game.phone.call("open")
+	await _frames(4)
+	_check(bool(game.phone.call("is_open")), "Tab opens the phone")
+	_check(game.player.input_locked, "the player stops walking while the phone is up")
+	game.phone.call("next_tab")
+	_check(str(game.phone.call("tab_name")) == "radio", "the phone changes screens")
+	var tuned := str(game.phone.call("use_current_tab"))
+	_check(tuned != "", "the radio screen tunes a station")
+	game.phone.call("select_tab", 2)
+	_check(str(game.phone.call("tab_name")) == "gallery", "the gallery screen opens")
+	game.phone.call("select_tab", 3)
+	await _frames(2)
+	var body := str(game.phone.body_label.text)
+	_check(body != "", "the info screen has something to say")
+	game.phone.call("close")
+	await _frames(4)
+	_check(not bool(game.phone.call("is_open")), "Tab closes the phone")
+	_check(not game.player.input_locked, "the player can walk again")
+
+
+## Phase 22: right mouse raises the sights on a gun and the camera comes in.
+func _check_sights(game: Node) -> void:
+	var combat := game.player.combat
+	var camera: Node3D = get_tree().get_first_node_in_group("camera")
+	_check(camera != null, "the camera is there to aim through")
+	combat.call("equip", "pistol", 12)
+	await _frames(4)
+	_check(bool(combat.call("is_armed")), "a pistol is in hand")
+	InputManager.block_held = true
+	await _frames(30)
+	_check(bool(combat.call("is_aiming")), "right mouse raises the sights")
+	if camera != null:
+		var lens := camera.get_node("SpringArm3D/Camera3D") as Camera3D
+		_check(lens != null and lens.fov < 68.0, "aiming narrows the lens")
+	InputManager.block_held = false
+	await _frames(30)
+	_check(not bool(combat.call("is_aiming")), "the sights come down")
+	combat.call("switch_to_fists")
+	await _frames(2)
+
+
+## Phase 22: heat you cannot see behind you becomes a search, then a cold trail.
+func _check_search(game: Node) -> void:
+	game.pursuit.call("clear")
+	await _frames(4)
+	_check(str(game.pursuit.call("search_state")) == "clear", "no heat, no police")
+	game.pursuit.call("raise_heat", 1)
+	await _frames(30)
+	_check(str(game.pursuit.call("search_state")) == "pursuing", "heat brings eyes")
+	# Step well outside sight and wait out the trail.
+	game.player.global_position = Vector3(220.0, 0.6, 220.0)
+	await _frames(300)
+	_check(str(game.pursuit.call("search_state")) == "searching", "a cold trail becomes a search")
+	game.pursuit.call("clear")
+	await _frames(4)
+	_check(str(game.pursuit.call("search_state")) == "clear", "clearing the heat ends the search")
+	game.player.global_position = ChapterManager.get_spawn_position()
+	await _frames(4)
+
+
+## Phase 22: birds in the day, none in the rain.
+func _check_ambient_life(game: Node) -> void:
+	_check(int(game.ambient_life.call("bird_count")) >= 8, "there are birds over the city")
+	game.weather.call("set_weather", "storm")
+	await _frames(6)
+	var hidden := true
+	for node in get_tree().get_nodes_in_group("bird"):
+		if (node as Node3D).visible:
+			hidden = false
+			break
+	_check(hidden, "birds stay down in a storm")
+	game.weather.call("set_weather", "clear")
+	await _frames(6)
+	var shown := false
+	for node in get_tree().get_nodes_in_group("bird"):
+		if (node as Node3D).visible:
+			shown = true
+			break
+	_check(shown, "the birds come back with the sun")
 
 
 ## Phase 21a: the ferry loads, rows and draws a launch when it is hot.

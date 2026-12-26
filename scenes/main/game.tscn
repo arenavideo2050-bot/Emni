@@ -1,4 +1,4 @@
-[gd_scene load_steps=39 format=3]
+[gd_scene load_steps=42 format=3]
 
 [ext_resource type="Script" path="res://scripts/main/game.gd" id="1_game"]
 [ext_resource type="Script" path="res://scripts/systems/world_builder.gd" id="2_world"]
@@ -33,6 +33,9 @@
 [ext_resource type="Script" path="res://scripts/vehicles/owned_garage.gd" id="31_owned"]
 [ext_resource type="Script" path="res://scripts/systems/radio_station.gd" id="32_radio"]
 [ext_resource type="Script" path="res://scripts/systems/photo_mode.gd" id="33_photo"]
+[ext_resource type="Script" path="res://scripts/systems/weather_system.gd" id="34_weather"]
+[ext_resource type="Script" path="res://scripts/systems/ambient_life.gd" id="35_life"]
+[ext_resource type="PackedScene" path="res://scenes/ui/phone.tscn" id="36_phone"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.28, 0.5, 0.82, 1)
@@ -68,7 +71,12 @@ fog_light_color = Color(0.93, 0.83, 0.68, 1)
 fog_density = 0.0025
 fog_sky_affect = 0.2
 tonemap_mode = 2
-tonemap_white = 1.1
+tonemap_white = 1.12
+glow_enabled = true
+glow_intensity = 0.55
+glow_strength = 1.05
+glow_bloom = 0.12
+glow_hdr_threshold = 1.0
 adjustment_enabled = true
 adjustment_saturation = 1.25
 adjustment_contrast = 1.12
@@ -175,6 +183,14 @@ script = ExtResource("32_radio")
 
 [node name="PhotoMode" type="Node" parent="."]
 script = ExtResource("33_photo")
+
+[node name="Weather" type="Node" parent="."]
+script = ExtResource("34_weather")
+
+[node name="AmbientLife" type="Node3D" parent="."]
+script = ExtResource("35_life")
+
+[node name="PhoneUI" parent="." instance=ExtResource("36_phone")]
 
 [node name="DialogueUI" parent="." instance=ExtResource("8_dialogue")]
 

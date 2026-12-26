@@ -16,6 +16,10 @@ const COMBO_DAMAGE := [16.0, 19.0, 28.0]
 const BLOCK_MULTIPLIER := 0.3
 const LUNGE_SPEED := 1.6
 const AIM_ASSIST_DOT := 0.965  ## about 15 degrees either side of the aim
+## Phase 22: right mouse is the guard with fists and the sights with a gun.
+const ADS_ASSIST_DOT := 0.995  ## ~5 degrees: aimed shots go where you look
+const ADS_DAMAGE_BONUS := 1.35  ## aimed shots hit harder
+const RECOIL_SHAKE := 0.22
 
 ## Phase 8: firearms. Mission enemies with rifles drop these.
 const WEAPONS := {
@@ -35,6 +39,7 @@ var _combo_window: float = 0.0
 var _swing: float = 0.0
 var _blocking: bool = false
 var _was_blocking: bool = false
+var _aiming: bool = false
 var weapon_kind: String = "fists"
 var ammo: int = 0
 ## Phase 9: while driving, shots go where the car points.
@@ -58,7 +63,9 @@ func _process(delta: float) -> void:
 	if _combo_window <= 0.0:
 		_combo = 0
 	_swing = maxf(_swing - delta * 3.4, 0.0)
-	_blocking = _is_block_held() and can_act()
+	# With a gun the same button aims instead of guarding.
+	_aiming = _is_block_held() and is_armed() and can_act()
+	_blocking = _is_block_held() and can_act() and not is_armed()
 	_animate_arms()
 	if _is_attack_pressed() and can_act():
 		attack()
@@ -78,6 +85,11 @@ func can_act() -> bool:
 
 func is_blocking() -> bool:
 	return _blocking
+
+
+## Sights up? The camera and the HUD both ask.
+func is_aiming() -> bool:
+	return _aiming
 
 
 func is_armed() -> bool:
@@ -143,11 +155,13 @@ func _fire() -> bool:
 	var origin: Vector3 = _player.global_position + Vector3(0.0, 1.25, 0.0)
 	var hit_point: Vector3 = origin + forward * minf(reach, 24.0)
 	var damage := float(stats.get("damage", 20.0))
+	var bonus := ADS_DAMAGE_BONUS if _aiming else 1.0
 	var target := _best_target(reach, forward)
 	if target != null:
 		hit_point = target.global_position + Vector3(0.0, 1.2, 0.0)
-		target.take_damage(damage, forward)
+		target.take_damage(damage * bonus, forward)
 		AudioManager.play_impact(0.8)
+		_report_hit(_aiming)
 	else:
 		# No fighter in the cone? Try the patrol car / any other vehicle.
 		var ride := _best_vehicle_target(reach, forward)
@@ -158,11 +172,30 @@ func _fire() -> bool:
 			AudioManager.play_impact(0.8)
 	_spawn_tracer(origin, hit_point)
 	AudioManager.play_shot()
+	_kick_camera(RECOIL_SHAKE * (0.4 if _aiming else 1.0))
 	shot_fired.emit(weapon_kind)
 	weapon_changed.emit(weapon_kind, ammo)
 	if ammo <= 0:
 		switch_to_fists()
 	return true
+
+
+## The HUD flashes a hit marker; the camera takes a small kick.
+func _report_hit(aimed: bool) -> void:
+	if is_inside_tree():
+		get_tree().call_group("hud", "show_hitmarker", aimed)
+
+
+func _kick_camera(amount: float) -> void:
+	if not is_inside_tree():
+		return
+	for node in get_tree().get_nodes_in_group("camera"):
+		if node.has_method("add_shake"):
+			node.call("add_shake", amount)
+
+
+func _assist_dot() -> float:
+	return ADS_ASSIST_DOT if _aiming else AIM_ASSIST_DOT
 
 
 func _best_target(reach: float, forward: Vector3) -> EnemyFighter:
@@ -178,7 +211,7 @@ func _best_target(reach: float, forward: Vector3) -> EnemyFighter:
 		if distance < 0.2 or distance > reach:
 			continue
 		var dot := forward.dot(offset.normalized())
-		if dot < AIM_ASSIST_DOT:
+		if dot < _assist_dot():
 			continue
 		if not _line_clear(enemy):
 			continue
@@ -205,7 +238,7 @@ func _best_vehicle_target(reach: float, forward: Vector3) -> Node3D:
 		if distance < 1.0 or distance > reach:
 			continue
 		var dot := forward.dot(offset.normalized())
-		if dot < AIM_ASSIST_DOT:
+		if dot < _assist_dot():
 			continue
 		var score := 1.0 - dot
 		if score < best_score:

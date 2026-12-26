@@ -23,6 +23,14 @@ const HEAT_SECONDS := 26.0
 const SPAWN_DELAY := 2.0
 const CHASE_RESPAWN := 7.0
 const SPAWN_DISTANCE := 17.0
+## Phase 22: police work in states. They pursue while they can see you, search
+## your last known position when the trail goes cold, and give up after that.
+const SIGHT_RANGE := 58.0
+const SIGHT_LOST_TIME := 4.0
+const SEARCH_TIME := 20.0
+## Standing this close to where they last saw you keeps you spotted.
+const SEEN_STAY_RANGE := 18.0
+const NIGHT_SIGHT_FACTOR := 0.68
 const ESCAPE_RANGE := 42.0
 const ESCAPE_SECONDS := 6.0
 const MAX_FOOT := 3
@@ -58,6 +66,10 @@ var _roadblocks: int = 0
 var _waves_called: int = 0
 var _water_patrol: Array = []
 var _water_cooldown: float = 0.0
+var _search_state: String = "clear"
+var _last_known: Vector3 = Vector3.ZERO
+var _sight_lost: float = 0.0
+var _search_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -83,6 +95,9 @@ func clear() -> void:
 	_escape_timer = 0.0
 	var had := wanted_level
 	wanted_level = 0
+	_set_search_state("clear")
+	_sight_lost = 0.0
+	_search_timer = 0.0
 	_clear_pursuers()
 	_despawn_helicopter()
 	_despawn_water_patrol()
@@ -119,6 +134,7 @@ func _process(delta: float) -> void:
 	if wanted_level <= 0 or player == null:
 		return
 	_heat_timer = maxf(_heat_timer - delta, 0.0)
+	_update_search(player, delta)
 	var driving := _driving_vehicle(player) != null
 	var near := _nearest_distance(player)
 	_spawn_timer = maxf(_spawn_timer - delta, 0.0)
@@ -155,6 +171,8 @@ func _set_wanted(level: int) -> void:
 	if wanted_level == 0:
 		_clear_pursuers()
 		_despawn_helicopter()
+		_despawn_water_patrol()
+		_set_search_state("clear")
 	wanted_changed.emit(wanted_level)
 
 
@@ -317,6 +335,84 @@ func _despawn_water_patrol() -> void:
 ## How many launches are on the water — exposed for the tests.
 func water_patrol_count() -> int:
 	return _water_patrol.size()
+
+
+## "pursuing" while a unit has eyes on you, "searching" while they sweep
+## where you were last seen, "clear" when nobody is looking.
+func _update_search(player: Node3D, delta: float) -> void:
+	# Right after a crime dispatch knows where you are, even before a unit
+	# has rounded the corner: that window is what "pursuing" means.
+	if _pursuers.is_empty() and _heat_timer > HEAT_SECONDS * 0.5:
+		_last_known = player.global_position
+		_sight_lost = 0.0
+		_search_timer = 0.0
+		_set_search_state("pursuing")
+		return
+	if _can_see(player):
+		_last_known = player.global_position
+		_sight_lost = 0.0
+		_search_timer = 0.0
+		_set_search_state("pursuing")
+		return
+	_sight_lost += delta
+	if _sight_lost < SIGHT_LOST_TIME:
+		return
+	_search_timer += delta
+	if _search_timer < SEARCH_TIME:
+		_set_search_state("searching")
+		return
+	# The trail is cold: the patrol starts forgetting you a star at a time.
+	_set_search_state("clear")
+	_sight_lost = 0.0
+	_search_timer = 0.0
+	if wanted_level > 0:
+		_set_wanted(wanted_level - 1)
+
+
+func _can_see(player: Node3D) -> bool:
+	if player == null:
+		return false
+	var reach := SIGHT_RANGE
+	# At night a searchlight is worth more than eyes.
+	var clock := get_tree().get_first_node_in_group("time_of_day")
+	if clock != null and clock.has_method("night_factor"):
+		var night := clampf(float(clock.call("night_factor")), 0.0, 1.0)
+		reach *= lerpf(1.0, NIGHT_SIGHT_FACTOR, night)
+	# Any unit of ours inside sight range has eyes on the player.
+	for node in _pursuers:
+		var body := node as Node3D
+		if body == null or not is_instance_valid(body):
+			continue
+		if body.global_position.distance_to(player.global_position) < reach:
+			return true
+	# Or the player is still standing where they were last seen.
+	if _last_known != Vector3.ZERO \
+			and player.global_position.distance_to(_last_known) < SEEN_STAY_RANGE:
+		return true
+	return false
+
+
+func _set_search_state(state: String) -> void:
+	if state == _search_state:
+		return
+	_search_state = state
+	if not is_inside_tree():
+		return
+	var text := ""
+	match state:
+		"searching":
+			text = tr("hud_search_state_searching")
+		"pursuing":
+			text = tr("hud_search_state_pursuing")
+	get_tree().call_group("hud", "set_search_state", text)
+
+
+func search_state() -> String:
+	return _search_state
+
+
+func last_known_position() -> Vector3:
+	return _last_known
 
 
 func _despawn_helicopter() -> void:

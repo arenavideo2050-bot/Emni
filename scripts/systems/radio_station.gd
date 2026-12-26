@@ -35,7 +35,16 @@ const STATIONS := {
 	],
 }
 
+## Phase 22: a DJ between the records. Shared lines, station name dropped in.
+const DJ_LINES: Array[String] = [
+	"hud_dj_01", "hud_dj_02", "hud_dj_03", "hud_dj_04",
+	"hud_dj_05", "hud_dj_06", "hud_dj_07", "hud_dj_08",
+]
+const DJ_PERIOD := 24.0
+
 var _chapter: String = "chapter_1952"
+var _dj_timer: float = DJ_PERIOD
+var _dj_index: int = 0
 var _index: int = 0
 var _manual: float = 0.0
 
@@ -48,6 +57,29 @@ func set_chapter(chapter_id: String) -> void:
 
 func _process(delta: float) -> void:
 	_manual = maxf(_manual - delta, 0.0)
+	_dj_timer -= delta
+	if _dj_timer <= 0.0:
+		_dj_timer = DJ_PERIOD
+		_dj_index = (_dj_index + 1) % DJ_LINES.size()
+		if _player_driving():
+			_say(tr(DJ_LINES[_dj_index]) % str(current_station().get("name", "")))
+
+
+func dj_line() -> String:
+	if DJ_LINES.is_empty():
+		return ""
+	var station := current_station()
+	if station.is_empty():
+		return ""
+	return (tr(DJ_LINES[_dj_index]) % str(station.get("name", ""))) + "\n" \
+		+ (tr("hud_radio_station") % str(station.get("name", "")))
+
+
+func _say(text: String) -> void:
+	if not is_inside_tree():
+		return
+	get_tree().call_group("hud", "show_subtitle", text)
+	AudioManager.play_radio()
 
 
 ## The dial for the chapter the player is in.
@@ -98,6 +130,8 @@ func tune_next() -> String:
 	var path := current_track_path()
 	if ResourceLoader.exists(path):
 		AudioManager.play_music(path)
+	_dj_timer = DJ_PERIOD
+	_say(tr("hud_radio_station") % str(station.get("name", "")))
 	if is_inside_tree():
 		get_tree().call_group("hud", "show_toast",
 			tr("hud_radio_station") % str(station.get("name", "")))

@@ -56,6 +56,11 @@ func _ready() -> void:
 	_test_radio_stations()
 	_test_audio_volumes()
 	_test_photo_mode()
+	_test_weather_states()
+	_test_search_states()
+	_test_drift_and_sights()
+	_test_phone_tabs()
+	_test_ambient_life()
 	_test_voice_files()
 	_test_localization_files()
 
@@ -835,6 +840,111 @@ func _test_photo_mode() -> void:
 		_check(int(photo.call("photo_count")) >= 0, "a shot is counted or refused, never fatal")
 		_check(not bool(photo.call("toggle")), "F2 closes photo mode")
 		photo.free()
+
+
+## Phase 22: four skies, and every chapter can roll them.
+func _test_weather_states() -> void:
+	var script: GDScript = load("res://scripts/systems/weather_system.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "weather_system.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	var skies: Dictionary = consts.get("WEATHERS", {})
+	_check(skies.size() == 4, "the sky has four moods")
+	for id in ["clear", "overcast", "rain", "storm"]:
+		_check(skies.has(id), "%s is a sky" % id)
+	var storm: Dictionary = skies.get("storm", {})
+	var clear: Dictionary = skies.get("clear", {})
+	_check(float(storm.get("rain", 0.0)) > float(clear.get("rain", 1.0)),
+		"a storm rains more than a clear sky")
+	_check(float(storm.get("scale", 1.0)) < float(clear.get("scale", 0.0)),
+		"a storm is darker than a clear sky")
+	var table: Dictionary = consts.get("CHAPTER_TABLE", {})
+	_check(table.size() >= 5, "every chapter has a weather table")
+	for chapter_id in table:
+		var options: Array = table[chapter_id]
+		_check(options.size() >= 2, "%s can change its sky" % chapter_id)
+		for entry in options:
+			_check(skies.has(str(entry)), "%s rolls a real sky" % chapter_id)
+	var weather: Node = script.new()
+	if weather != null:
+		_check(str(weather.call("current_weather")) == "clear", "the sky starts clear")
+		weather.call("set_weather", "storm")
+		_check(str(weather.call("current_weather")) == "storm", "the sky can turn")
+		_check(bool(weather.call("is_raining")), "a storm rains")
+		_check(bool(weather.call("is_storm")), "a storm is a storm")
+		weather.call("set_weather", "banana")
+		_check(str(weather.call("current_weather")) == "storm", "an unknown sky is ignored")
+		_check(int((weather.call("weather_ids") as Array).size()) == 4, "four skies are listed")
+		weather.free()
+	# The clock must take the weather as a multiplier, not a rewrite.
+	var clock_script: GDScript = load("res://scripts/systems/time_of_day.gd")
+	var clock_consts: Dictionary = clock_script.get_script_constant_map()
+	_check(clock_consts.has("SECONDS_PER_HOUR"), "the clock still owns the day")
+
+
+## Phase 22: police pursue, then search, then forget.
+func _test_search_states() -> void:
+	var script: GDScript = load("res://scripts/combat/pursuit_director.gd")
+	if script == null:
+		_check(false, "pursuit_director.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(float(consts.get("SIGHT_RANGE", 0.0)) > float(consts.get("ESCAPE_RANGE", 999.0)),
+		"police can see further than they give up")
+	_check(float(consts.get("SEARCH_TIME", 0.0)) > float(consts.get("SIGHT_LOST_TIME", 999.0)),
+		"they search for longer than it takes to lose them")
+	_check(float(consts.get("NIGHT_SIGHT_FACTOR", 1.0)) < 1.0, "night shortens their sight")
+	var pursuit: Node = script.new()
+	if pursuit != null:
+		_check(str(pursuit.call("search_state")) == "clear", "nobody is looking at the start")
+		_check(pursuit.call("last_known_position") is Vector3, "the last known position is a point")
+		pursuit.free()
+
+
+## Phase 22: the handbrake turns, the sights tighten.
+func _test_drift_and_sights() -> void:
+	var vehicle_script: GDScript = load("res://scripts/vehicles/vehicle.gd")
+	var vehicle_consts: Dictionary = vehicle_script.get_script_constant_map()
+	_check(float(vehicle_consts.get("DRIFT_STEER_BOOST", 1.0)) > 1.5,
+		"a handbrake turns faster than a steering wheel")
+	_check(float(vehicle_consts.get("DRIFT_SPEED_FLOOR", 1.0)) < 1.0,
+		"a drift scrubs speed")
+	var combat_script: GDScript = load("res://scripts/player/player_combat.gd")
+	var combat_consts: Dictionary = combat_script.get_script_constant_map()
+	_check(float(combat_consts.get("ADS_ASSIST_DOT", 0.0)) > float(combat_consts.get("AIM_ASSIST_DOT", 1.0)),
+		"aimed shots are tighter than hip fire")
+	_check(float(combat_consts.get("ADS_DAMAGE_BONUS", 1.0)) > 1.0, "aimed shots hit harder")
+
+
+## Phase 22: the phone has four screens and says something on each.
+func _test_phone_tabs() -> void:
+	var script: GDScript = load("res://scripts/ui/phone_ui.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "phone_ui.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	var tabs: Array = consts.get("TABS", [])
+	_check(tabs.size() == 4, "the phone has four screens")
+	for name in ["map", "radio", "gallery", "info"]:
+		_check(tabs.has(name), "%s is a phone screen" % name)
+	var phone: Node = script.new()
+	if phone != null:
+		_check(str(phone.call("tab_name")) == "map", "the phone opens on the map")
+		_check(not bool(phone.call("is_open")), "the phone starts in the pocket")
+		phone.free()
+
+
+## Phase 22: the sky has birds in it.
+func _test_ambient_life() -> void:
+	var script: GDScript = load("res://scripts/systems/ambient_life.gd")
+	if script == null:
+		_check(false, "ambient_life.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(int(consts.get("BIRD_COUNT", 0)) >= 8, "there are birds in the sky")
+	_check(float(consts.get("MAX_HEIGHT", 0.0)) > float(consts.get("MIN_HEIGHT", 999.0)),
+		"birds fly at different heights")
 
 
 ## Phase 17a: the blackout drill dims the sky and schedules itself.

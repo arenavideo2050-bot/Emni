@@ -399,3 +399,38 @@ pause_sound,শব্দ
 pause_volume_master,সব শব্দ
 pause_volume_music,সংগীত
 pause_volume_sfx,প্রভাব
+weather_clear,পরিষ্কার আকাশ
+weather_overcast,মেঘলা
+weather_rain,বৃষ্টি
+weather_storm,ঝড়
+hud_search_state_pursuing,দেখে ফেলেছে
+hud_search_state_searching,খুঁজছে
+phone_title,ফোন — %s
+phone_tab_map,মানচিত্র
+phone_tab_radio,রেডিও
+phone_tab_gallery,ছবি
+phone_tab_info,তথ্য
+phone_footer,Tab বন্ধ · ← → বদল · E ব্যবহার
+phone_map_you,তুমি আছ %s-এ।
+phone_map_objective,লক্ষ্য: %d মিটার দূরে।
+phone_map_none,কিছু চিহ্নিত নেই।
+phone_map_police,পুলিশ: %s
+phone_police_clear,কেউ খোঁজে না
+phone_police_pursuing,তারা তোমাকে দেখছে
+phone_police_searching,শেষ জায়গাটা খুঁজছে
+phone_radio_now,এখন বাজছে: %s
+phone_radio_stations,এই ডায়ালে %dটি স্টেশন।
+phone_gallery_count,%dটি ছবি সংরক্ষিত।
+phone_gallery_dir,ফোল্ডার: %s
+phone_info_clock,সময়: %s
+phone_info_weather,আবহাওয়া: %s
+phone_info_money,টাকা: %d
+phone_info_heat,আজকের কিল: %d
+hud_dj_01,"%s — সারারাত, তোমারই।"
+hud_dj_02,তুমি শুনছ %s।
+hud_dj_03,"%s, বৃষ্টি ভেদ করে তোমার কাছে।"
+hud_dj_04,আজ রাতে মূল রাস্তা এড়াও। এটা %s।
+hud_dj_05,রাস্তার ড্রাইভারদের জন্য আরেকটা — %s।
+hud_dj_06,%s। মাথা নিচু আর ট্যাংক ভরা রাখো।
+hud_dj_07,"শহর ঘুমায় না, আমরাও না। %s।"
+hud_dj_08,খবর শেষ। এটা %s।

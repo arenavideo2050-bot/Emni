@@ -30,6 +30,8 @@ var _siren_stream: AudioStreamWAV
 var _radio_stream: AudioStreamWAV
 var _spray_stream: AudioStreamWAV
 var _rotor_stream: AudioStreamWAV
+var _thunder_stream: AudioStreamWAV = null
+var _skid_stream: AudioStreamWAV = null
 
 
 func _ready() -> void:
@@ -180,6 +182,47 @@ func play_rotor() -> void:
 	if _rotor_stream == null:
 		_rotor_stream = _make_rotor_stream()
 	_play_stream(_rotor_stream, -13.0, randf_range(0.94, 1.04))
+
+
+## Phase 22: thunder rolls in behind a flash of lightning.
+func play_thunder() -> void:
+	if _thunder_stream == null:
+		_thunder_stream = _make_thunder_stream()
+	_play_stream(_thunder_stream, -7.0, randf_range(0.9, 1.1))
+
+
+## Tyres letting go on the handbrake.
+func play_skid() -> void:
+	if _skid_stream == null:
+		_skid_stream = _make_skid_stream()
+	_play_stream(_skid_stream, -15.0, randf_range(0.92, 1.08))
+
+
+func _make_thunder_stream() -> AudioStreamWAV:
+	var frames := int(SAMPLE_RATE * 1.8)
+	var data := PackedByteArray()
+	data.resize(frames)
+	var low := 0.0
+	for i in frames:
+		var t := float(i) / SAMPLE_RATE
+		var env: float = minf(t / 0.08, 1.0) * exp(-t / 0.7)
+		low = lerpf(low, randf_range(-1.0, 1.0), 0.04)
+		var value := (low * 1.5 + sin(TAU * (44.0 - 12.0 * t) * t) * 0.45) * env
+		data[i] = int(clampf(128.0 + value * 120.0, 0.0, 255.0))
+	return _make_wav(data)
+
+
+func _make_skid_stream() -> AudioStreamWAV:
+	var frames := int(SAMPLE_RATE * 0.45)
+	var data := PackedByteArray()
+	data.resize(frames)
+	for i in frames:
+		var t := float(i) / SAMPLE_RATE
+		var env: float = minf(t / 0.05, 1.0) * (1.0 - minf(t / 0.45, 1.0))
+		var squeal := sin(TAU * (620.0 + 90.0 * sin(t * 40.0)) * t) * 0.35
+		var value := (squeal + randf_range(-1.0, 1.0) * 0.5) * env
+		data[i] = int(clampf(128.0 + value * 110.0, 0.0, 255.0))
+	return _make_wav(data)
 
 
 func _make_rotor_stream() -> AudioStreamWAV:
