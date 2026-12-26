@@ -96,3 +96,9 @@ New actions: `handbrake` (Shift, vehicle only) and `phone` (Tab).
   (pursuing → searching when the trail goes cold → clear), `_check_ambient_life`
   (birds leave in a storm, return after).
 * `tests/check_structure.py` requires the new scripts and the phone scene.
+
+## Verified
+
+Green on `414ab24` (`test` and `web`): **93 scripts, 0 failures**, **744 unit
+checks**, **PLAYTHROUGH: 0 failures** with all 31 missions, **PACK CHECK: 0
+missing**, 436 localization keys per locale, 25 archive records.
