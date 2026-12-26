@@ -391,10 +391,8 @@ func _can_see(player: Node3D) -> bool:
 			continue
 		if body.global_position.distance_to(player.global_position) < reach:
 			return true
-	# Or the player is still standing where they were last seen.
-	if _last_known != Vector3.ZERO \
-			and player.global_position.distance_to(_last_known) < SEEN_STAY_RANGE:
-		return true
+	# No unit in range means no eyes: the trail goes cold and the state
+	# machine starts its search clock.
 	return false
 
 

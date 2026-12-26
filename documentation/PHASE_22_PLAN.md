@@ -52,8 +52,7 @@ Four states, each a tuple of fog, a light multiplier and a rain amount:
 * For `DISPATCH_TIME 3 s` after a crime dispatch knows exactly where you are,
   so "pursuing" is honest even before a unit rounds the corner.
 * Otherwise a unit within `SIGHT_RANGE 58 m` (× `NIGHT_SIGHT_FACTOR 0.68` at
-  night) keeps the trail alive; standing within `SEEN_STAY_RANGE 18 m` of where
-  they last saw you also counts.
+  night) keeps the trail alive. No unit in range means no eyes.
 * Lose them for `SIGHT_LOST_TIME 4 s` and they start sweeping your last known
   position for `SEARCH_TIME 20 s`; after that they give up a star and the state
   returns to `clear`. The HUD shows SPOTTED / SEARCHING.
