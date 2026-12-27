@@ -80,7 +80,7 @@ func toggle_cover() -> bool:
 
 func try_take_cover() -> bool:
 	var wall := _probe()
-	if wall == null:
+	if wall.length() < 0.01:
 		return false
 	_in_cover = true
 	_cover_normal = wall
@@ -125,15 +125,15 @@ func _process(_delta: float) -> void:
 			tr("hud_cover_exposed") if is_peeking() else tr("hud_cover_in"))
 
 
-## The normal of the wall we are standing against, or null when there is none.
-func _probe() -> Variant:
+## The normal of the wall we are standing against, or ZERO when there is none.
+func _probe() -> Vector3:
 	if _player == null or not is_instance_valid(_player):
-		return null
+		return Vector3.ZERO
 	var space: PhysicsDirectSpaceState3D = _player.get_world_3d().direct_space_state
 	if space == null:
-		return null
+		return Vector3.ZERO
 	var origin: Vector3 = _player.global_position + Vector3(0.0, PROBE_HEIGHT, 0.0)
-	var best: Variant = null
+	var best := Vector3.ZERO
 	var best_distance := COVER_RANGE
 	for i in DIRECTIONS:
 		var angle := TAU * float(i) / float(DIRECTIONS)
@@ -147,7 +147,8 @@ func _probe() -> Variant:
 		var distance := origin.distance_to(hit["position"])
 		if distance < best_distance:
 			best_distance = distance
-			best = hit.get("normal", direction)
+			var normal: Variant = hit.get("normal", direction)
+			best = normal if normal is Vector3 else direction
 	return best
 
 
