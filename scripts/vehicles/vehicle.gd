@@ -382,7 +382,8 @@ func _drive_autopilot(delta: float) -> void:
 	# Dhaka drivers brake for pedestrians (and it keeps traffic from
 	# shoving the player around during a mission).
 	if _player_close():
-		_honk()
+		if _player_within(HONK_RANGE):
+			_honk()
 		speed = move_toward(speed, 0.0, brake * 1.5 * delta)
 		return
 	# Phase 24: a red light means a red light.
@@ -422,13 +423,32 @@ func _drive_chase(delta: float) -> void:
 func _waiting_for_signal() -> bool:
 	if not is_inside_tree():
 		return false
-	var signal := get_tree().get_first_node_in_group("traffic_signal")
-	if signal == null or not signal.has_method("is_red"):
+	var lamp: Node = get_tree().get_first_node_in_group("traffic_signal")
+	if lamp == null:
 		return false
-	if not bool(signal.call("is_red")):
+	if not lamp.has_method("is_red"):
 		return false
-	var distance := global_position.distance_to((signal as Node3D).global_position)
-	return distance < SIGNAL_STOP_RANGE
+	if not bool(lamp.call("is_red")):
+		return false
+	var post := lamp as Node3D
+	if post == null:
+		return false
+	return global_position.distance_to(post.global_position) < SIGNAL_STOP_RANGE
+
+
+## True when the player is within `range` of this car on the flat.
+func _player_within(reach: float) -> bool:
+	if not is_inside_tree():
+		return false
+	for node in get_tree().get_nodes_in_group("player"):
+		var body := node as Node3D
+		if body == null:
+			continue
+		var flat := body.global_position - global_position
+		flat.y = 0.0
+		if flat.length() < reach:
+			return true
+	return false
 
 
 ## An impatient honk at the player, on a cooldown so it stays funny.
@@ -451,7 +471,7 @@ func _player_close() -> bool:
 			continue
 		var to := body.global_position - global_position
 		to.y = 0.0
-		if to.length() < HONK_RANGE:
+		if to.length() < 3.4:
 			return true
 	return false
 

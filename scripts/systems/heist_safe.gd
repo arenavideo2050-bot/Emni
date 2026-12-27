@@ -86,8 +86,8 @@ func _build_model() -> void:
 	_body(Vector3(1.4, 0.12, 1.2), Vector3(0.0, 1.55, 0.0), Color(0.18, 0.26, 0.2))
 	_body(Vector3(0.2, 0.2, 0.1), Vector3(0.0, 1.0, 0.58), Color(0.86, 0.82, 0.5))
 	_body(Vector3(0.7, 0.1, 0.1), Vector3(0.0, 0.9, 0.56), Color(0.86, 0.82, 0.5))
-	for x in [-0.5, 0.5]:
-		for z in [-0.4, 0.4]:
+	for x: float in [-0.5, 0.5]:
+		for z: float in [-0.4, 0.4]:
 			_body(Vector3(0.12, 0.2, 0.12), Vector3(x, 0.1, z), Color(0.16, 0.17, 0.18))
 
 
