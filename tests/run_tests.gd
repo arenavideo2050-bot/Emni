@@ -140,7 +140,8 @@ func _test_mission_json() -> void:
 		"mission_1971_00", "mission_1971_01", "mission_1971_02", "mission_1971_02b",
 		"mission_1971_03", "mission_1971_04", "mission_1971_05",
 		"mission_1971_06", "mission_1971_07", "mission_1971_08", "mission_1971_09",
-		"mission_2024_01", "mission_2024_02", "mission_2024_03", "mission_2024_04", "mission_2024_05"]
+		"mission_2024_01", "mission_2024_02", "mission_2024_03", "mission_2024_04", "mission_2024_05",
+		"mission_2024_06"]
 	for mission_id in mission_ids:
 		var path := "res://data/missions/%s.json" % mission_id
 		_check(FileAccess.file_exists(path), "%s exists" % path)
@@ -1171,8 +1172,10 @@ func _test_2024_side_work() -> void:
 		ride.free()
 	else:
 		_check(false, "rickshaw_ride.gd loads")
-	_check(ChapterManager.load_chapter_data("chapter_2024").get("missions", []).size() == 5,
-		"2024 keeps its five missions alongside the side work")
+	_check(ChapterManager.load_chapter_data("chapter_2024").get("missions", []).size() == 6,
+		"2024 now runs six missions, the clock-tower heist last")
+	_check(str(ChapterManager.load_chapter_data("chapter_2024").get("missions", [])[-1]) == "mission_2024_06",
+		"the heist closes the 2024 chapter")
 
 
 ## Phase 16c: the 2024 chapter is complete data.

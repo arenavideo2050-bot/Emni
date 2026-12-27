@@ -13,7 +13,7 @@ covering Bangladesh's history from **1952 to 2024**.
 
 Chapters 1952, 1969, 1970, 1971 and 2024 are playable with placeholder (primitive-shape)
 graphics and original synthesized music. CI (`.github/workflows/tests.yml`, Godot 4.3) checks that
-every script loads, runs the unit tests, has a bot finish all 31
+every script loads, runs the unit tests, has a bot finish all 32
 missions across five chapters, and checks the exported pack, and plays the Web build in Chromium (PC and phone).
 
 **Phase 7 — action update (GTA-style loop).** Health, armour and taka;
