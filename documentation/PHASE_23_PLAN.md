@@ -81,3 +81,9 @@ EXPOSED, and the five role lines).
   grip and roughness 1.0; a storm takes grip below 0.7 and shines the ground;
   it dries again).
 * `tests/check_structure.py` requires the two new scripts.
+
+## Verified
+
+Green on `c13cb1e` (`test` and `web`): **95 scripts, 0 failures**, **817 unit
+checks**, **PLAYTHROUGH: 0 failures** with all 31 missions, **PACK CHECK: 0
+missing**, 443 localization keys per locale, 25 archive records.
