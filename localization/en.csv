@@ -434,3 +434,10 @@ hud_dj_05,One more for the drivers out there — %s.
 hud_dj_06,%s. Keep your head down and your tank full.
 hud_dj_07,"The city never sleeps, and neither do we. %s."
 hud_dj_08,That was the news. This is %s.
+hud_cover_in,IN COVER
+hud_cover_exposed,EXPOSED
+profile_student,"Student — quick on his feet, empty-handed."
+profile_runner,"Runner — carries a pistol, listens to City FM."
+profile_fighter,"Fighter — rifle, and no patience left."
+profile_refugee,"Refugee — knows every back lane, carries nothing."
+profile_driver,"Driver — owns the road, not the fight."

@@ -51,6 +51,12 @@ const FLASH_STRENGTH := 2.2
 const RAIN_AREA := 26.0
 const RAIN_HEIGHT := 16.0
 const RAIN_AMOUNT := 900
+## Phase 23: wet tarmac. Grip drops, the ground darkens and shines.
+const GRIP := {"clear": 1.0, "overcast": 0.96, "rain": 0.74, "storm": 0.62}
+const WET_ROUGHNESS := 0.22
+const DRY_ROUGHNESS := 1.0
+const WET_METALLIC := 0.28
+const WET_TINT := Color(0.72, 0.76, 0.82)
 
 ## Which skies a chapter can roll. Weighted by repeating an entry.
 const CHAPTER_TABLE := {
@@ -137,6 +143,13 @@ func rain_amount() -> float:
 	return float(_config().get("rain", 0.0))
 
 
+## How much of the car's grip survives the road. 1.0 is dry.
+func grip_factor() -> float:
+	if GRIP.has(_weather):
+		return float(GRIP[_weather])
+	return 1.0
+
+
 func rain_node() -> CPUParticles3D:
 	return _rain
 
@@ -189,10 +202,28 @@ func _apply() -> void:
 		_env.fog_light_color = config.get("fog_color", Color(0.93, 0.88, 0.76))
 	if _clock != null:
 		_clock.set_weather_scale(float(config.get("scale", 1.0)))
+	_wet_ground()
 	_ensure_rain()
 	if _rain != null:
 		_rain.emitting = is_raining()
 		_rain.amount = maxi(int(RAIN_AMOUNT * rain_amount()), 1)
+
+
+## The ground plane is the only surface big enough to read as "wet".
+func _wet_ground() -> void:
+	if not is_inside_tree():
+		return
+	var wet := is_raining()
+	for node in get_tree().get_nodes_in_group("ground_plane"):
+		var mesh := node as MeshInstance3D
+		if mesh == null:
+			continue
+		var material := mesh.material_override as StandardMaterial3D
+		if material == null:
+			continue
+		material.roughness = WET_ROUGHNESS if wet else DRY_ROUGHNESS
+		material.metallic = WET_METALLIC if wet else 0.0
+		material.albedo_color = WET_TINT if wet else Color(1, 1, 1, 1)
 
 
 func _ensure_rain() -> void:

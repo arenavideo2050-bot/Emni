@@ -73,6 +73,10 @@ func _play_chapter(chapter_id: String) -> void:
 		await _check_upgrades(game)
 		await _check_weapon_pickup(game)
 		await _check_drive_by(game)
+		await _check_characters(game)
+		await _check_cover(game)
+		await _check_showroom(game)
+		await _check_wet_roads(game)
 	elif chapter_id == "chapter_1969":
 		_check(get_tree().get_nodes_in_group("placard_1969").size() >= 2,
 			"the eleven-point placards stand in 1969")
@@ -617,6 +621,112 @@ func _check_ambient_life(game: Node) -> void:
 			shown = true
 			break
 	_check(shown, "the birds come back with the sun")
+
+
+## Phase 23: switching protagonist changes what is in their hands and on the dial.
+func _check_characters(game: Node) -> void:
+	var original := CharacterSystem.current_character_id
+	CharacterSystem.apply_character("fighter_01")
+	await _frames(6)
+	var combat: PlayerCombat = game.player.combat
+	_check(str(combat.weapon_kind) == "rifle", "the fighter carries a rifle")
+	_check(int(combat.ammo) > 0, "and it is loaded")
+	var fighter_station := int((CharacterSystem.PROFILES["fighter_01"] as Dictionary).get("station", 0))
+	var expected := mini(fighter_station, int(game.radio.call("station_count")) - 1)
+	_check(int(game.radio.call("current_index")) == expected,
+		"the fighter's radio opens on his station")
+	CharacterSystem.apply_character(original)
+	await _frames(6)
+	var profile := CharacterSystem.profile_for(original)
+	var expected_weapon := str(profile.get("weapon", ""))
+	if expected_weapon == "":
+		expected_weapon = "fists"
+	_check(str(combat.weapon_kind) == expected_weapon, "the original kit comes back")
+
+
+## Phase 23: a wall in front of the player soaks most of a hit.
+func _check_cover(game: Node) -> void:
+	if game.player.is_driving():
+		InputManager.interact_pressed = true
+		await _frames(6)
+	game.player.global_position = ChapterManager.get_spawn_position()
+	await _frames(4)
+	# A test wall, one metre in front of the player.
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(3.0, 3.0, 0.4)
+	shape.shape = box
+	wall.add_child(shape)
+	game.add_child(wall)
+	wall.global_position = game.player.global_position + Vector3(0.0, 1.5, 1.2)
+	await _frames(4)
+	_check(bool(game.cover.call("try_take_cover")), "C finds the wall")
+	_check(bool(game.cover.call("is_in_cover")), "the player is in cover")
+	var before := CombatSystem.health
+	CombatSystem.damage_player(20.0)
+	await _frames(2)
+	var taken: float = before - CombatSystem.health
+	_check(taken > 0.0 and taken < 20.0, "cover soaks most of the hit")
+	game.cover.call("expose")
+	_check(absf(float(game.cover.call("damage_multiplier")) - 1.0) < 0.01,
+		"stepping out puts you back in the open")
+	game.cover.call("leave_cover")
+	_check(not bool(game.cover.call("is_in_cover")), "C leaves cover")
+	wall.queue_free()
+	CombatSystem.heal_player(100.0)
+	await _frames(2)
+
+
+## Phase 23: bike, CNG and truck are parked and drive differently.
+func _check_showroom(game: Node) -> void:
+	_check(int(game.showroom.call("vehicle_count")) >= 3, "three machines on the pads")
+	var bike: DriveableVehicle = game.showroom.call("vehicle_of_kind", "bike")
+	var truck: DriveableVehicle = game.showroom.call("vehicle_of_kind", "truck")
+	var cng: DriveableVehicle = game.showroom.call("vehicle_of_kind", "cng")
+	_check(bike != null and truck != null and cng != null, "the bike, the CNG and the truck exist")
+	if bike == null or truck == null:
+		return
+	_check(bike.max_speed > truck.max_speed, "the bike is faster than the truck")
+	_check(truck.max_health > bike.max_health, "the truck is tougher than the bike")
+	# Drive the CNG a couple of metres.
+	game.player.global_position = cng.global_position + Vector3(1.2, 0.6, 0.0)
+	await _frames(6)
+	cng.call("interact", game.player)
+	await _frames(6)
+	_check(game.player.is_driving(), "the CNG can be driven")
+	cng.throttle_override = 1.0
+	await _frames(60)
+	cng.throttle_override = 0.0
+	_check(absf(cng.speed) > 0.2, "the CNG moves")
+	cng.call("exit")
+	await _frames(6)
+	if game.player.is_driving():
+		InputManager.interact_pressed = true
+		await _frames(6)
+	game.player.global_position = ChapterManager.get_spawn_position()
+	await _frames(4)
+
+
+## Phase 23: rain takes grip and the ground turns wet.
+func _check_wet_roads(game: Node) -> void:
+	game.weather.call("set_weather", "clear")
+	await _frames(6)
+	_check(absf(float(game.weather.call("grip_factor")) - 1.0) < 0.01, "a dry road has grip")
+	var plane: MeshInstance3D = get_tree().get_first_node_in_group("ground_plane")
+	_check(plane != null, "there is a ground plane to wet")
+	var material: StandardMaterial3D = plane.material_override as StandardMaterial3D if plane != null else null
+	if material != null:
+		_check(material.roughness > 0.8, "a dry road is rough")
+	game.weather.call("set_weather", "storm")
+	await _frames(8)
+	_check(float(game.weather.call("grip_factor")) < 0.7, "a storm takes the grip away")
+	if material != null:
+		_check(material.roughness < 0.5, "a wet road shines")
+	game.weather.call("set_weather", "clear")
+	await _frames(8)
+	if material != null:
+		_check(material.roughness > 0.8, "the road dries again")
 
 
 ## Phase 21a: the ferry loads, rows and draws a launch when it is hot.

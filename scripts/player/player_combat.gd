@@ -171,6 +171,7 @@ func _fire() -> bool:
 				ride.call("take_damage", damage, forward)
 			AudioManager.play_impact(0.8)
 	_spawn_tracer(origin, hit_point)
+	_expose_from_cover()
 	AudioManager.play_shot()
 	_kick_camera(RECOIL_SHAKE * (0.4 if _aiming else 1.0))
 	shot_fired.emit(weapon_kind)
@@ -178,6 +179,19 @@ func _fire() -> bool:
 	if ammo <= 0:
 		switch_to_fists()
 	return true
+
+
+func _cover_system() -> Node:
+	if not is_inside_tree():
+		return null
+	return get_tree().get_first_node_in_group("cover_system")
+
+
+## Firing from cover exposes the player for a moment.
+func _expose_from_cover() -> void:
+	var cover := _cover_system()
+	if cover != null and cover.has_method("expose"):
+		cover.call("expose")
 
 
 ## The HUD flashes a hit marker; the camera takes a small kick.
@@ -301,6 +315,12 @@ func _strike(damage: float, forward: Vector3) -> int:
 ## CombatSystem asks this before applying damage: a raised guard facing
 ## the attacker makes the hit cost 30%.
 func damage_multiplier(attacker_position: Vector3) -> float:
+	# Phase 23: a wall beats a guard.
+	var cover := _cover_system()
+	if cover != null:
+		var cover_multiplier := float(cover.call("damage_multiplier"))
+		if cover_multiplier < 1.0:
+			return cover_multiplier
 	if not _blocking:
 		return 1.0
 	var to: Vector3 = attacker_position - _player.global_position

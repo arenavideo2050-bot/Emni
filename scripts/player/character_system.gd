@@ -7,6 +7,22 @@ signal character_changed(character_name: String)
 
 const CHARACTERS_DIR := "res://data/characters/"
 
+## Phase 23: every protagonist is a different way to play, not a different
+## shirt. The data files own walking speed and colour; the profile owns what
+## they carry and what they listen to. Unknown ids get the fallback.
+##   weapon  — what is in their hand on a switch ("" = fists)
+##   rounds  — how much ammunition that weapon starts with
+##   station — the dial index their radio opens on
+##   role    — a localisation key for the switch toast
+const PROFILES := {
+	"student_01": {"weapon": "", "rounds": 0, "station": 0, "role": "profile_student"},
+	"student_2024": {"weapon": "pistol", "rounds": 14, "station": 1, "role": "profile_runner"},
+	"fighter_01": {"weapon": "rifle", "rounds": 20, "station": 1, "role": "profile_fighter"},
+	"refugee_01": {"weapon": "", "rounds": 0, "station": 0, "role": "profile_refugee"},
+	"rickshaw_01": {"weapon": "", "rounds": 0, "station": 0, "role": "profile_driver"},
+}
+const DEFAULT_PROFILE := {"weapon": "", "rounds": 0, "station": 0, "role": "profile_student"}
+
 var characters: Dictionary = {}
 var character_order: Array = []
 var current_character_id: String = "student_01"
@@ -64,7 +80,34 @@ func apply_character(character_id: String) -> void:
 	SaveSystem.set_current_character(character_id)
 	var data: Dictionary = characters[character_id]
 	get_tree().call_group("player", "apply_character", data)
+	_apply_profile(character_id)
 	character_changed.emit(get_display_name(data))
+
+
+## The part of a character the data files do not carry.
+func profile_for(character_id: String) -> Dictionary:
+	if PROFILES.has(character_id):
+		return PROFILES[character_id]
+	return DEFAULT_PROFILE
+
+
+## Hand them their weapon and their station.
+func _apply_profile(character_id: String) -> void:
+	if not is_inside_tree():
+		return
+	var profile := profile_for(character_id)
+	var combat := get_tree().get_first_node_in_group("player_combat")
+	if combat != null and combat.has_method("equip"):
+		var weapon := str(profile.get("weapon", ""))
+		if weapon == "" or weapon == "fists":
+			if combat.has_method("switch_to_fists"):
+				combat.call("switch_to_fists")
+		else:
+			combat.call("equip", weapon, int(profile.get("rounds", 8)))
+	var radio := get_tree().get_first_node_in_group("radio")
+	if radio != null and radio.has_method("select_station"):
+		radio.call("select_station", int(profile.get("station", 0)))
+	get_tree().call_group("hud", "set_character_role", tr(str(profile.get("role", "profile_student"))))
 
 
 func cycle_character() -> void:

@@ -369,9 +369,11 @@ func _build_ground_body_texture(dark: Color, light: Color, size: Vector2, height
 	var plane := PlaneMesh.new()
 	plane.size = size
 	var mesh := MeshInstance3D.new()
+	mesh.name = "GroundPlane"
 	mesh.mesh = plane
 	mesh.material_override = mat
 	mesh.position.y = height
+	mesh.add_to_group("ground_plane")
 	add_child(mesh)
 
 

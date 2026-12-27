@@ -81,6 +81,8 @@ REQUIRED_FILES = [
     "scripts/systems/ambient_life.gd",
     "scripts/ui/phone_ui.gd",
     "scenes/ui/phone.tscn",
+    "scripts/player/cover_system.gd",
+    "scripts/vehicles/showroom.gd",
     "scenes/vehicles/patrol_helicopter.tscn",
     "scripts/combat/pursuit_director.gd",
     "scripts/player/player_combat.gd",

@@ -49,6 +49,22 @@ var _index: int = 0
 var _manual: float = 0.0
 
 
+func _ready() -> void:
+	add_to_group("radio")
+
+
+## Jump straight to a station (used by the character profiles).
+func select_station(index: int) -> void:
+	var count := station_count()
+	if count <= 0:
+		return
+	_index = clampi(index, 0, count - 1)
+	_manual = MANUAL_TIME
+	var path := current_track_path()
+	if ResourceLoader.exists(path):
+		AudioManager.play_music(path)
+
+
 func set_chapter(chapter_id: String) -> void:
 	_chapter = chapter_id
 	_index = 0

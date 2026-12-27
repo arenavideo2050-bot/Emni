@@ -55,6 +55,23 @@ var _smoke: CPUParticles3D = null
 var _wreck_hint_shown: bool = false
 var _driveby_hint_shown: bool = false
 
+## Phase 23: more than one kind of machine. Each entry is the whole
+## personality of a vehicle: how fast, how heavy, how well it turns.
+const KIND_STATS := {
+	"car": {"max_speed": 13.0, "acceleration": 8.0, "steer_rate": 1.7, "max_health": 120.0,
+		"reverse_speed": 5.0, "brake": 14.0},
+	"rickshaw": {"max_speed": 7.0, "acceleration": 5.0, "steer_rate": 2.2, "max_health": 70.0,
+		"reverse_speed": 3.0, "brake": 9.0},
+	"jeep": {"max_speed": 15.0, "acceleration": 7.5, "steer_rate": 1.4, "max_health": 220.0,
+		"reverse_speed": 5.0, "brake": 13.0},
+	"bike": {"max_speed": 20.0, "acceleration": 11.0, "steer_rate": 2.6, "max_health": 55.0,
+		"reverse_speed": 2.5, "brake": 16.0},
+	"cng": {"max_speed": 9.5, "acceleration": 4.5, "steer_rate": 2.0, "max_health": 95.0,
+		"reverse_speed": 3.0, "brake": 10.0},
+	"truck": {"max_speed": 11.0, "acceleration": 4.0, "steer_rate": 1.05, "max_health": 420.0,
+		"reverse_speed": 4.0, "brake": 8.0},
+}
+
 var _wheels: Array = []
 var _waypoint_index: int = 0
 var _model: Node3D = null
@@ -96,6 +113,12 @@ func _build_shape() -> void:
 			box.size = Vector3(1.5, 1.1, 2.6)
 		"jeep":
 			box.size = Vector3(1.9, 1.4, 3.8)
+		"bike":
+			box.size = Vector3(0.7, 1.2, 2.2)
+		"cng":
+			box.size = Vector3(1.5, 1.6, 2.6)
+		"truck":
+			box.size = Vector3(2.4, 2.2, 6.2)
 		_:
 			box.size = Vector3(1.9, 1.3, 4.1)
 	shape_node.shape = box
@@ -329,7 +352,7 @@ func _drive_by_player(delta: float) -> void:
 	# A handbrake turn: the wheels lock, the tail steps out, the car keeps
 	# most of its speed — the thing every arcade chase is built on.
 	var was_drifting := drifting
-	drifting = handbrake and absf(speed) > 3.0 and absf(steer) > 0.15
+	drifting = handbrake and absf(speed) > 3.0 * road_grip() and absf(steer) > 0.15
 	if drifting and not was_drifting:
 		AudioManager.play_skid()
 	if drifting:
@@ -395,10 +418,21 @@ func _player_close() -> bool:
 	return false
 
 
+## Phase 23: rain takes grip off the road, so the same steering input turns
+## less and the handbrake bites sooner.
+func road_grip() -> float:
+	if not is_inside_tree():
+		return 1.0
+	var weather := get_tree().get_first_node_in_group("weather")
+	if weather != null and weather.has_method("grip_factor"):
+		return clampf(float(weather.call("grip_factor")), 0.3, 1.0)
+	return 1.0
+
+
 func _steer(steer: float, delta: float) -> void:
 	if absf(steer) < 0.05:
 		return
-	var grip: float = clampf(absf(speed) / maxf(max_speed, 0.1), 0.12, 1.0)
+	var grip: float = clampf(absf(speed) / maxf(max_speed, 0.1), 0.12, 1.0) * road_grip()
 	rotation.y += steer * steer_rate * grip * delta * signf(speed if absf(speed) > 0.1 else 1.0)
 
 
@@ -439,6 +473,28 @@ func _spin_wheels(delta: float) -> void:
 
 # --- Models (primitives, like the rest of the project) ------------------------
 
+## Give this body a kind and the numbers that go with it. Cheap enough to
+## call before the node enters the tree (which is what the showroom does).
+func apply_kind(kind: String) -> void:
+	if not KIND_STATS.has(kind):
+		kind = "car"
+	vehicle_kind = kind
+	var stats: Dictionary = KIND_STATS[kind]
+	max_speed = float(stats["max_speed"])
+	acceleration = float(stats["acceleration"])
+	steer_rate = float(stats["steer_rate"])
+	max_health = float(stats["max_health"])
+	reverse_speed = float(stats["reverse_speed"])
+	brake = float(stats["brake"])
+	health = max_health
+
+
+static func stats_for(kind: String) -> Dictionary:
+	if KIND_STATS.has(kind):
+		return KIND_STATS[kind]
+	return KIND_STATS["car"]
+
+
 func _build_model() -> void:
 	if _model == null:
 		return
@@ -451,8 +507,58 @@ func _build_model() -> void:
 			_build_rickshaw()
 		"jeep":
 			_build_jeep()
+		"bike":
+			_build_bike()
+		"cng":
+			_build_cng()
+		"truck":
+			_build_truck()
 		_:
 			_build_car()
+
+
+## A motorbike: two wheels, a thin frame and a rider-shaped seat.
+func _build_bike() -> void:
+	var paint: Color = body_color
+	_box(_model, Vector3(0.28, 0.34, 1.5), Vector3(0, 0.72, 0), paint)
+	_box(_model, Vector3(0.34, 0.14, 0.62), Vector3(0, 0.94, -0.28), Color(0.16, 0.16, 0.18))
+	_box(_model, Vector3(0.62, 0.08, 0.12), Vector3(0, 1.06, 0.62), Color(0.22, 0.22, 0.24))
+	for x in [-0.16, 0.16]:
+		_box(_model, Vector3(0.06, 0.5, 0.06), Vector3(x, 0.98, 0.58), Color(0.3, 0.3, 0.32))
+	_box(_model, Vector3(0.2, 0.16, 0.1), Vector3(0, 0.94, 0.78), Color(1.0, 0.95, 0.7))
+	_box(_model, Vector3(0.22, 0.12, 0.08), Vector3(0, 0.86, -0.86), Color(0.75, 0.14, 0.12))
+	_wheel(_model, Vector3(0, 0.36, 0.78), 0.36, 0.14)
+	_wheel(_model, Vector3(0, 0.36, -0.78), 0.36, 0.14)
+
+
+## A CNG three-wheeler: green canopy, one front wheel, mesh doors.
+func _build_cng() -> void:
+	var paint := Color(0.18, 0.45, 0.3) if body_color == Color(0.32, 0.45, 0.62) else body_color
+	_box(_model, Vector3(1.3, 0.7, 2.2), Vector3(0, 0.62, 0), paint)
+	_box(_model, Vector3(1.34, 0.9, 1.7), Vector3(0, 1.35, -0.2), paint.lightened(0.12))
+	_box(_model, Vector3(1.1, 0.5, 0.06), Vector3(0, 1.35, 0.68), Color(0.16, 0.2, 0.22))
+	_box(_model, Vector3(1.24, 0.08, 2.1), Vector3(0, 1.88, -0.1), Color(0.12, 0.14, 0.16))
+	for x in [-0.67, 0.67]:
+		_box(_model, Vector3(0.05, 0.9, 1.6), Vector3(x, 1.35, -0.2), paint.darkened(0.12))
+	_box(_model, Vector3(0.3, 0.16, 0.1), Vector3(0, 0.8, 1.12), Color(1.0, 0.95, 0.7))
+	_wheel(_model, Vector3(0, 0.34, 1.0), 0.34, 0.16)
+	for x in [-0.6, 0.6]:
+		_wheel(_model, Vector3(x, 0.34, -1.0), 0.34, 0.18)
+
+
+## A truck: tall cab, long flatbed, six wheels.
+func _build_truck() -> void:
+	var paint: Color = body_color
+	_box(_model, Vector3(2.3, 0.7, 6.0), Vector3(0, 0.75, 0), paint.darkened(0.15))
+	_box(_model, Vector3(2.2, 1.5, 1.9), Vector3(0, 1.85, 2.0), paint)
+	_box(_model, Vector3(1.9, 0.7, 0.08), Vector3(0, 2.05, 2.94), Color(0.16, 0.2, 0.24))
+	_box(_model, Vector3(2.3, 0.7, 3.6), Vector3(0, 1.4, -1.1), paint.lightened(0.1))
+	for z in [0.7, -2.1]:
+		_box(_model, Vector3(2.36, 0.14, 0.16), Vector3(0, 1.8, z), Color(0.5, 0.42, 0.3))
+	for x in [-1.05, 1.05]:
+		for z in [2.0, -2.6, -1.2]:
+			_wheel(_model, Vector3(x, 0.48, z), 0.48, 0.3)
+	_box(_model, Vector3(2.2, 0.18, 0.3), Vector3(0, 0.5, 3.05), Color(0.22, 0.22, 0.24))
 
 
 func _box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:

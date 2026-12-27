@@ -57,6 +57,8 @@ Gameplay systems (non-autoload):
 | `WeatherSystem` | Four skies, fog, rain that follows the player, lightning; scales `TimeOfDay` (Phase 22) |
 | `AmbientLife` | Twelve birds circling the city, grounded by rain and night (Phase 22) |
 | `PhoneUI` | Tab phone: map, radio, gallery, info (Phase 22) |
+| `CoverSystem` | C snaps to a wall, 30 % damage while tucked in (Phase 23) |
+| `Showroom` | Bike, CNG and truck parked on pads in every chapter (Phase 23) |
 | `PoliceCheckpost` / `SprayGarage` / `CarDealer` | Road-side systems (Phases 10, 11, 15) |
 
 ## 1b. Combat and mission completion (Phase 7)

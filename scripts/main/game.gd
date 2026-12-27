@@ -41,6 +41,8 @@ const SAVE_INTERVAL: float = 15.0
 @onready var weather: WeatherSystem = $Weather
 @onready var ambient_life: AmbientLife = $AmbientLife
 @onready var phone: PhoneUI = $PhoneUI
+@onready var cover: CoverSystem = $CoverSystem
+@onready var showroom: Showroom = $Showroom
 
 var _save_timer: float = 0.0
 var _respawning: bool = false
@@ -93,6 +95,7 @@ func _ready() -> void:
 	radio.set_chapter(ChapterManager.current_chapter_id)
 	weather.set_chapter(ChapterManager.current_chapter_id)
 	ambient_life.set_chapter(ChapterManager.current_chapter_id)
+	showroom.set_chapter(ChapterManager.current_chapter_id)
 
 	player.position = SaveSystem.get_player_position()
 	player.interact_prompt_changed.connect(hud.set_interact_prompt)
@@ -124,6 +127,8 @@ func _ready() -> void:
 	weather.set_player(player)
 	ambient_life.configure(weather)
 	phone.bind(radio, photo_mode, time_of_day, weather, pursuit)
+	# Phase 23: walls to hide behind and three machines on the pads.
+	cover.bind(player)
 	time_of_day.set_chapter(ChapterManager.current_chapter_id)
 	blackout.configure(time_of_day)
 	_apply_quality()

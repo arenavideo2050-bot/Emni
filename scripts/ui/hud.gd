@@ -33,6 +33,8 @@ var _speed_label: Label
 var _wanted_label: Label
 var _hitmarker: Label
 var _search_label: Label
+var _cover_label: Label
+var _role_label: Label
 var _hit_timer: float = 0.0
 var _damage_rect: ColorRect
 var _radar: GameRadar
@@ -164,6 +166,22 @@ func _build_feedback_ui() -> void:
 	_search_label.offset_right = -16.0
 	_search_label.offset_top = 118.0
 	_search_label.offset_bottom = 142.0
+	_cover_label = _make_label(16, Color(0.75, 0.92, 1.0))
+	_cover_label.text = ""
+	_cover_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_cover_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_cover_label.offset_left = 18.0
+	_cover_label.offset_top = -208.0
+	_cover_label.offset_right = 320.0
+	_cover_label.offset_bottom = -184.0
+	_role_label = _make_label(15, Color(0.82, 0.86, 0.95))
+	_role_label.text = ""
+	_role_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_role_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_role_label.offset_left = 18.0
+	_role_label.offset_top = 98.0
+	_role_label.offset_right = 340.0
+	_role_label.offset_bottom = 120.0
 
 
 ## A hit landed. `aimed` shots flash hot.
@@ -176,6 +194,20 @@ func show_hitmarker(aimed: bool = false) -> void:
 	_hitmarker.visible = true
 	_hitmarker.modulate.a = 1.0
 	_hit_timer = 0.45
+
+
+## The role line that goes with the current protagonist.
+func set_character_role(text: String) -> void:
+	if _role_label == null:
+		return
+	_role_label.text = text
+
+
+## "IN COVER" / "EXPOSED" under the health bars.
+func set_cover_state(text: String) -> void:
+	if _cover_label == null:
+		return
+	_cover_label.text = text
 
 
 ## "SEARCHING" while the patrol sweeps your last known position.

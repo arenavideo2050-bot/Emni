@@ -61,6 +61,10 @@ func _ready() -> void:
 	_test_drift_and_sights()
 	_test_phone_tabs()
 	_test_ambient_life()
+	_test_cover_system()
+	_test_vehicle_kinds()
+	_test_wet_roads()
+	_test_character_profiles()
 	_test_voice_files()
 	_test_localization_files()
 
@@ -945,6 +949,93 @@ func _test_ambient_life() -> void:
 	_check(int(consts.get("BIRD_COUNT", 0)) >= 8, "there are birds in the sky")
 	_check(float(consts.get("MAX_HEIGHT", 0.0)) > float(consts.get("MIN_HEIGHT", 999.0)),
 		"birds fly at different heights")
+
+
+## Phase 23: a wall in front of you is worth more than a guard.
+func _test_cover_system() -> void:
+	var script: GDScript = load("res://scripts/player/cover_system.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "cover_system.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(float(consts.get("COVER_MULTIPLIER", 1.0)) < 0.5, "cover soaks most of a hit")
+	_check(float(consts.get("COVER_RANGE", 0.0)) > 1.0, "cover reaches past the player")
+	_check(int(consts.get("DIRECTIONS", 0)) >= 4, "cover is probed in every direction")
+	var cover: Node = script.new()
+	if cover != null:
+		_check(not bool(cover.call("is_in_cover")), "cover starts off")
+		_check(absf(float(cover.call("damage_multiplier")) - 1.0) < 0.001,
+			"no cover, full damage")
+		cover.free()
+
+
+## Phase 23: six kinds of machine, each with its own numbers.
+func _test_vehicle_kinds() -> void:
+	var script: GDScript = load("res://scripts/vehicles/vehicle.gd")
+	if script == null:
+		_check(false, "vehicle.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	var kinds: Dictionary = consts.get("KIND_STATS", {})
+	_check(kinds.size() >= 6, "the street has six kinds of machine")
+	for kind in ["car", "rickshaw", "jeep", "bike", "cng", "truck"]:
+		_check(kinds.has(kind), "%s is a machine" % kind)
+		var stats: Dictionary = kinds.get(kind, {})
+		_check(float(stats.get("max_speed", 0.0)) > 0.0, "%s can move" % kind)
+		_check(float(stats.get("max_health", 0.0)) > 0.0, "%s can take a hit" % kind)
+	var bike: Dictionary = kinds.get("bike", {})
+	var truck: Dictionary = kinds.get("truck", {})
+	_check(float(bike.get("max_speed", 0.0)) > float(truck.get("max_speed", 99.0)),
+		"the bike is the quickest thing on the road")
+	_check(float(truck.get("max_health", 0.0)) > float(bike.get("max_health", 999.0)),
+		"the truck is the heaviest")
+	var showroom_script: GDScript = load("res://scripts/vehicles/showroom.gd")
+	var showroom_consts: Dictionary = showroom_script.get_script_constant_map()
+	var pads: Array = showroom_consts.get("KINDS", [])
+	_check(pads.size() == 3, "three machines are on the pads")
+	for kind in pads:
+		_check(kinds.has(str(kind)), "the showroom only spawns real machines")
+
+
+## Phase 23: rain takes grip off the road.
+func _test_wet_roads() -> void:
+	var script: GDScript = load("res://scripts/systems/weather_system.gd")
+	var consts: Dictionary = script.get_script_constant_map()
+	var grip: Dictionary = consts.get("GRIP", {})
+	_check(grip.size() >= 4, "every sky has a grip")
+	_check(float(grip.get("storm", 1.0)) < float(grip.get("rain", 0.0)),
+		"a storm is slippier than rain")
+	_check(float(grip.get("rain", 1.0)) < float(grip.get("clear", 0.0)),
+		"rain is slippier than a dry road")
+	var weather: Node = script.new()
+	if weather != null:
+		_check(absf(float(weather.call("grip_factor")) - 1.0) < 0.001, "a clear road has grip")
+		weather.call("set_weather", "storm")
+		_check(float(weather.call("grip_factor")) < 0.7, "a storm takes grip away")
+		weather.call("set_weather", "clear")
+		_check(absf(float(weather.call("grip_factor")) - 1.0) < 0.001, "the road dries")
+		weather.free()
+
+
+## Phase 23: each protagonist arrives with their own kit and station.
+func _test_character_profiles() -> void:
+	var script: GDScript = load("res://scripts/player/character_system.gd")
+	if script == null:
+		_check(false, "character_system.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	var profiles: Dictionary = consts.get("PROFILES", {})
+	_check(profiles.size() >= 5, "every protagonist has a profile")
+	var weapons: Dictionary = (load("res://scripts/player/player_combat.gd") as GDScript).get_script_constant_map().get("WEAPONS", {})
+	for character_id in profiles:
+		var profile: Dictionary = profiles[character_id]
+		for key in ["weapon", "rounds", "station", "role"]:
+			_check(profile.has(key), "%s has a %s" % [character_id, key])
+		var weapon := str(profile.get("weapon", ""))
+		_check(weapon == "" or weapons.has(weapon), "%s carries a real weapon" % character_id)
+		_check(int(profile.get("rounds", -1)) >= 0, "%s starts with real rounds" % character_id)
+		_check(str(profile.get("role", "")) != "", "%s has a role" % character_id)
+	_check(consts.has("DEFAULT_PROFILE"), "an unknown character still gets a profile")
 
 
 ## Phase 17a: the blackout drill dims the sky and schedules itself.

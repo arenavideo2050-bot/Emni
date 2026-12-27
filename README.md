@@ -98,6 +98,17 @@ Tab with map, radio, gallery and info screens, a DJ between records on every
 station, and birds in the sky that land when it storms. See
 `documentation/PHASE_22_PLAN.md`.
 
+**Phase 23 — cover, machines, wet roads, five protagonists.** **C** puts your
+back to a wall: incoming fire drops to 30 % until you shoot or step out (the HUD
+says IN COVER, then EXPOSED). The street has six kinds of machine now — a **bike**
+(20 m/s, 55 health), a green **CNG** three-wheeler and a **truck** (420 health,
+turns like a barge) parked on three pads in every chapter, each with its own
+model and collision. Rain takes grip off the road (`GRIP` 0.74 / 0.62) and turns
+the ground from roughness 1.0 to 0.22 with a metallic shine. And the five
+playable characters are five ways to play: each arrives with their own weapon
+and radio station, and a role line under the HUD name. See
+`documentation/PHASE_23_PLAN.md`.
+
 **Not yet verified:** real Windows and Android devices, touch controls
 by hand, performance, and an independent check of the historical text.
 **Not yet made:** Blender models, chapters after 1971.
