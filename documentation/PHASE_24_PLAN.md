@@ -73,3 +73,21 @@ has been asking for since 1952: a door that opens.
   `_test_heist_safe`, `_test_traffic_rules`, plus `_test_pad_and_touch`),
   three playthrough checks (`_check_interiors`, `_check_traffic_rules`,
   `_check_heist`), and Phase 24 gates in `tests/check_structure.py`.
+
+## Verified (CI)
+
+Green on `b698391` (`test` + `web`):
+
+| what | result |
+|---|---|
+| scripts loaded | **98 files, 0 failures** |
+| unit checks | **871 passed** (5 new Phase 24 suites) |
+| playthrough | **0 failures**, all **32 missions** across five chapters |
+| pack check | **0 missing** |
+| locale keys | **462** per locale (en + bn) |
+| archive records | **26** (the heist report is the new one) |
+| web smoke | PC + phone (tall and wide) in Chromium, 0 console errors |
+
+Two fixes went in on the way: `vehicle.gd` could not use `signal` as a variable
+name (reserved word) and the playthrough had to ask the door group again after
+a room was built, plus an already-open safe now still answers the mission.
