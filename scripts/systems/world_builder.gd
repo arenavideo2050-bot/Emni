@@ -23,6 +23,8 @@ const TRUNK := Color(0.4, 0.3, 0.2)
 
 
 func _ready() -> void:
+	# Phase 23: the weather wets the ground through this handle.
+	add_to_group("world")
 	# Autoloads are ready before the scene tree, so the chapter is
 	# already known from the save.
 	var chapter := SaveSystem.get_current_chapter()
@@ -343,6 +345,10 @@ func _add_sphere(parent: Node, radius: float, pos: Vector3, color: Color, squash
 
 # --- World sections ------------------------------------------------------------
 
+## The ground plane's material — shared with the baked mesh (Phase 23).
+var ground_material: StandardMaterial3D = null
+
+
 func _build_ground() -> void:
 	_add_box(self, Vector3(64, 1, 64), Vector3(0, -0.5, 0), GRASS)
 	_build_ground_body_texture(Color(0.30, 0.45, 0.20), Color(0.46, 0.56, 0.27), Vector2(64, 64), 0.004)
@@ -373,8 +379,10 @@ func _build_ground_body_texture(dark: Color, light: Color, size: Vector2, height
 	mesh.mesh = plane
 	mesh.material_override = mat
 	mesh.position.y = height
-	mesh.add_to_group("ground_plane")
 	add_child(mesh)
+	# _bake_static() merges the plane away but keeps this material object,
+	# so the weather can still wet the ground through it.
+	ground_material = mat
 
 
 func _build_paths() -> void:

@@ -214,16 +214,14 @@ func _wet_ground() -> void:
 	if not is_inside_tree():
 		return
 	var wet := is_raining()
-	for node in get_tree().get_nodes_in_group("ground_plane"):
-		var mesh := node as MeshInstance3D
-		if mesh == null:
+	for node in get_tree().get_nodes_in_group("world"):
+		var material: Variant = node.get("ground_material")
+		if not (material is StandardMaterial3D):
 			continue
-		var material := mesh.material_override as StandardMaterial3D
-		if material == null:
-			continue
-		material.roughness = WET_ROUGHNESS if wet else DRY_ROUGHNESS
-		material.metallic = WET_METALLIC if wet else 0.0
-		material.albedo_color = WET_TINT if wet else Color(1, 1, 1, 1)
+		var ground := material as StandardMaterial3D
+		ground.roughness = WET_ROUGHNESS if wet else DRY_ROUGHNESS
+		ground.metallic = WET_METALLIC if wet else 0.0
+		ground.albedo_color = WET_TINT if wet else Color(1, 1, 1, 1)
 
 
 func _ensure_rain() -> void:

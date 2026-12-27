@@ -713,9 +713,8 @@ func _check_wet_roads(game: Node) -> void:
 	game.weather.call("set_weather", "clear")
 	await _frames(6)
 	_check(absf(float(game.weather.call("grip_factor")) - 1.0) < 0.01, "a dry road has grip")
-	var plane: MeshInstance3D = get_tree().get_first_node_in_group("ground_plane")
-	_check(plane != null, "there is a ground plane to wet")
-	var material: StandardMaterial3D = plane.material_override as StandardMaterial3D if plane != null else null
+	var material: StandardMaterial3D = game.world.ground_material
+	_check(material != null, "there is a ground plane to wet")
 	if material != null:
 		_check(material.roughness > 0.8, "a dry road is rough")
 	game.weather.call("set_weather", "storm")
