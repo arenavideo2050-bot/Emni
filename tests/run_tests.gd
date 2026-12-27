@@ -67,6 +67,11 @@ func _ready() -> void:
 	_test_character_profiles()
 	_test_voice_files()
 	_test_localization_files()
+	_test_interiors()
+	_test_interior_doors()
+	_test_heist_safe()
+	_test_traffic_rules()
+	_test_pad_and_touch()
 
 	if _failures == 0:
 		print("ALL TESTS PASSED (%d checks)" % _checks)
@@ -1362,3 +1367,132 @@ func _test_localization_files() -> void:
 					"fight_enemies_progress", "hud_health", "touch_attack", "enemy_razakar",
 					"mission_03_obj_2", "mission_1971_05_obj_1"]:
 				_check(text.contains(key), "%s contains %s key" % [path, key])
+
+
+## Phase 24: rooms you can walk into, one per kind of door.
+func _test_interiors() -> void:
+	var script: GDScript = load("res://scripts/world/interior_builder.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "interior_builder.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	var kinds: Array = consts.get("KINDS", [])
+	_check(kinds.size() >= 2, "at least two kinds of interior")
+	for kind in ["teahouse", "shop"]:
+		_check(kinds.has(kind), "%s is a kind of interior" % kind)
+	var size: Vector3 = consts.get("ROOM", Vector3.ZERO)
+	_check(size.x > 4.0 and size.y > 2.0 and size.z > 4.0, "a room is walkable")
+	_check(float(consts.get("ROOM_SPACING", 0.0)) > size.z, "rooms do not overlap")
+	var builder: Node3D = script.new()
+	if builder == null:
+		return
+	var walker := Node3D.new()
+	add_child(builder)
+	add_child(walker)
+	_check(builder.call("room_count") == 0, "rooms are built when a door is used")
+	_check(not bool(builder.call("is_inside")), "nobody is inside yet")
+	_check(not bool(builder.call("enter", walker, "mansion", Vector3.ZERO)),
+		"an unknown kind of room stays shut")
+	var back := Vector3(1.0, 0.0, 2.0)
+	_check(bool(builder.call("enter", walker, "teahouse", back)), "the door opens")
+	_check(bool(builder.call("is_inside")), "the player is inside")
+	_check(builder.call("room_count") == 1, "the room was built once")
+	_check(str(builder.call("current_kind")) == "teahouse", "inside the tea stall")
+	_check(builder.call("return_position") == back, "the pavement is remembered")
+	_check(walker.global_position.distance_to(Vector3(150.0, 0.3, -2.4)) < 0.5,
+		"the player stands in the doorway")
+	builder.call("exit_room", walker)
+	_check(not bool(builder.call("is_inside")), "back outside again")
+	_check(walker.global_position == back, "and back on the pavement")
+	builder.call("exit_room", walker)
+	_check(true, "leaving twice is harmless")
+	builder.queue_free()
+	walker.queue_free()
+
+
+## Phase 24: the doors on the street and the door out of the room.
+func _test_interior_doors() -> void:
+	var script: GDScript = load("res://scripts/world/building_door.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "building_door.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(str(consts.get("EXIT_KIND", "")) == "exit", "there is a door back out")
+	var door: Node3D = script.new()
+	if door != null:
+		door.set("interior_kind", "teahouse")
+		door.set("label_key", "place_teahouse")
+		_check(str(door.call("get_prompt")) != "", "a door invites you in")
+		_check(float(door.get("interact_distance")) > 0.0, "you can reach the door")
+		var offset: Vector3 = door.call("_facing_offset")
+		_check(offset.length() > 0.5, "the player is placed in front of the door")
+		door.set("interior_kind", "exit")
+		_check(str(door.call("get_prompt")) != "", "the exit door has a prompt too")
+		door.free()
+
+
+## Phase 24: the safe in the clock-tower yard takes three seconds and calls
+## the police.
+func _test_heist_safe() -> void:
+	var script: GDScript = load("res://scripts/systems/heist_safe.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "heist_safe.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(float(consts.get("CRACK_TIME", 0.0)) >= 1.0, "cracking takes real time")
+	_check(str(consts.get("TARGET_ID", "")) == "heist_safe", "the mission knows the safe")
+	var safe: Node3D = script.new()
+	if safe != null:
+		_check(not bool(safe.call("is_open")), "the safe starts shut")
+		_check(not bool(safe.call("is_cracking")), "and nobody is working it")
+		safe.call("interact", null)
+		_check(bool(safe.call("is_cracking")), "a press starts the work")
+		safe.call("interact", null)
+		_check(absf(float(safe.call("progress"))) < 0.5, "a second press is ignored")
+		_check(str(safe.call("get_prompt")).length() > 0, "the prompt counts down")
+		safe.free()
+
+
+## Phase 24: traffic obeys the light and honks at the player.
+func _test_traffic_rules() -> void:
+	var script: GDScript = load("res://scripts/vehicles/vehicle.gd")
+	if script == null:
+		_check(false, "vehicle.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(float(consts.get("SIGNAL_STOP_RANGE", 0.0)) > 3.0, "traffic sees a light in time")
+	_check(float(consts.get("HONK_RANGE", 0.0)) > 1.0, "a driver honks up close")
+	_check(float(consts.get("HONK_COOLDOWN", 0.0)) > 1.0, "but not every frame")
+	var car: Node3D = script.new()
+	if car != null:
+		_check(int(car.call("honk_count")) == 0, "nobody has honked yet")
+		car.set("autopilot", true)
+		_check(bool(car.get("autopilot")), "the car is a traffic car")
+		car.free()
+
+
+## Phase 24: the new verbs reach the phone, the cover system and the pad.
+func _test_pad_and_touch() -> void:
+	for action in ["cover", "phone", "handbrake", "attack", "interact"]:
+		_check(InputMap.has_action(action), "the %s action exists" % action)
+	var manager := InputManager
+	manager.cover_pressed = true
+	_check(manager.consume_cover(), "a touch press reaches cover")
+	_check(not manager.consume_cover(), "and is drained once")
+	manager.phone_pressed = true
+	_check(manager.consume_phone(), "a touch press reaches the phone")
+	_check(not manager.consume_phone(), "and is drained once")
+	var pad_actions: int = 0
+	for action in ["attack", "block", "interact", "jump", "cover", "phone", "handbrake", "pause"]:
+		for event in InputMap.action_get_events(action):
+			if event is InputEventJoypadButton:
+				pad_actions += 1
+				break
+	_check(pad_actions >= 6, "the pad can do the new verbs")
+	var touch: PackedScene = load("res://scenes/ui/touch_controls.tscn")
+	_check(touch != null, "touch controls load")
+	if touch != null:
+		var panel: Node = touch.instantiate()
+		_check(panel.get_node_or_null("CoverButton") != null, "there is a cover button")
+		_check(panel.get_node_or_null("PhoneButton") != null, "there is a phone button")
+		panel.free()

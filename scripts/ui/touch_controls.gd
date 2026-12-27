@@ -13,6 +13,8 @@ extends CanvasLayer
 @onready var sprint_button: Button = $SprintButton
 @onready var pause_button: Button = $PauseButton
 @onready var archive_button: Button = $ArchiveButton
+@onready var cover_button: Button = $CoverButton
+@onready var phone_button: Button = $PhoneButton
 
 
 func _ready() -> void:
@@ -23,7 +25,9 @@ func _ready() -> void:
 	block_button.text = tr("touch_block")
 	sprint_button.text = tr("touch_run")
 	archive_button.text = tr("touch_archive")
-	for button: Button in [jump_button, attack_button, block_button, interact_button, sprint_button, pause_button, archive_button]:
+	cover_button.text = tr("touch_cover")
+	phone_button.text = tr("touch_phone")
+	for button: Button in [jump_button, attack_button, block_button, interact_button, sprint_button, pause_button, archive_button, cover_button, phone_button]:
 		_round(button, 0.4)
 	_round(attack_button, 0.75, Color(0.55, 0.12, 0.08))
 	set_action("")
@@ -35,6 +39,8 @@ func _ready() -> void:
 	sprint_button.toggled.connect(func(pressed: bool) -> void: InputManager.sprint_held = pressed)
 	pause_button.pressed.connect(func() -> void: UIManager.toggle_pause())
 	archive_button.pressed.connect(func() -> void: get_tree().call_group("archive_ui", "toggle_archive"))
+	cover_button.pressed.connect(func() -> void: InputManager.cover_pressed = true)
+	phone_button.pressed.connect(func() -> void: InputManager.phone_pressed = true)
 
 
 func set_action(text: String) -> void:
@@ -60,7 +66,7 @@ func _round(button: Button, alpha: float, color: Color = Color(0.05, 0.08, 0.07)
 func _second_finger(event: InputEventScreenTouch) -> void:
 	if not visible or not event.pressed or event.index == 0:
 		return
-	for button: Button in [jump_button, attack_button, block_button, interact_button, sprint_button, pause_button, archive_button]:
+	for button: Button in [jump_button, attack_button, block_button, interact_button, sprint_button, pause_button, archive_button, cover_button, phone_button]:
 		if button.visible and button.get_global_rect().has_point(event.position):
 			if button.toggle_mode:
 				button.button_pressed = not button.button_pressed

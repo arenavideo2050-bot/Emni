@@ -43,6 +43,7 @@ const SAVE_INTERVAL: float = 15.0
 @onready var phone: PhoneUI = $PhoneUI
 @onready var cover: CoverSystem = $CoverSystem
 @onready var showroom: Showroom = $Showroom
+@onready var interiors: InteriorBuilder = $Interiors
 
 var _save_timer: float = 0.0
 var _respawning: bool = false
@@ -129,6 +130,7 @@ func _ready() -> void:
 	phone.bind(radio, photo_mode, time_of_day, weather, pursuit)
 	# Phase 23: walls to hide behind and three machines on the pads.
 	cover.bind(player)
+	interiors.bind(player)
 	time_of_day.set_chapter(ChapterManager.current_chapter_id)
 	blackout.configure(time_of_day)
 	_apply_quality()

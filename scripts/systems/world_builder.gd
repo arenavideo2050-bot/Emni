@@ -985,6 +985,9 @@ func _post_build(chapter: String) -> void:
 		_spawn_1971_boat()
 		_spawn_1971_signal_fire()
 		_spawn_1971_ferry()
+	_spawn_building_doors()
+	if SaveSystem.get_current_chapter() == "chapter_2024":
+		_spawn_heist_safe()
 
 
 ## The boat the camp's last mission is played at — a real, rowable vehicle.
@@ -995,6 +998,37 @@ func _spawn_1971_boat() -> void:
 	boat.global_position = Vector3(0.0, 0.16, -26.2)
 	# Bow up the river: a boat at the dock waits pointing at the far bank.
 	boat.rotation.y = PI
+
+
+## The clock-tower yard safe the heist is about.
+func _spawn_heist_safe() -> void:
+	var safe := HeistSafe.new()
+	safe.position = Vector3(-11.6, 0.0, 10.2)
+	safe.rotation.y = deg_to_rad(-20.0)
+	add_child(safe)
+
+
+## Phase 24: the two doors on the street that actually open.
+func _spawn_building_doors() -> void:
+	var places: Array = []
+	if SaveSystem.get_current_chapter() == "chapter_1971":
+		# The camp's tea stall and supply hut.
+		places = [
+			[Vector3(-8.0, 0.0, 6.5), "teahouse", "place_teahouse"],
+			[Vector3(9.0, 0.0, 5.5), "shop", "place_shop"],
+		]
+	else:
+		places = [
+			[Vector3(13.0, 0.0, 13.4), "teahouse", "place_teahouse"],
+			[Vector3(-17.0, 0.0, -0.8), "shop", "place_shop"],
+		]
+	for entry in places:
+		var door := BuildingDoor.new()
+		door.position = entry[0]
+		door.rotation.y = PI
+		door.interior_kind = str(entry[1])
+		door.label_key = str(entry[2])
+		add_child(door)
 
 
 ## The working ferry, tied up at the far-bank landing.

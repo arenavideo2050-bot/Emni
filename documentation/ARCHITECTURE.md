@@ -59,6 +59,9 @@ Gameplay systems (non-autoload):
 | `PhoneUI` | Tab phone: map, radio, gallery, info (Phase 22) |
 | `CoverSystem` | C snaps to a wall, 30 % damage while tucked in (Phase 23) |
 | `Showroom` | Bike, CNG and truck parked on pads in every chapter (Phase 23) |
+| `InteriorBuilder` | Two baked rooms far off the map; `enter()` / `exit_room()` put the player in and back on the pavement (Phase 24) |
+| `BuildingDoor` | Street and exit doors, interactable, remembers the door you came through (Phase 24) |
+| `HeistSafe` | The clock-tower yard safe: three seconds of work, then the police (Phase 24) |
 | `PoliceCheckpost` / `SprayGarage` / `CarDealer` | Road-side systems (Phases 10, 11, 15) |
 
 ## 1b. Combat and mission completion (Phase 7)

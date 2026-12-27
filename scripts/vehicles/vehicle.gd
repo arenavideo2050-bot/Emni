@@ -37,8 +37,14 @@ var throttle_override: float = 0.0
 ## Phase 22: handbrake. Space in a vehicle locks the rear and lets the back
 ## step out; the HUD and the camera both read `drifting`.
 const DRIFT_STEER_BOOST := 2.1
+## Phase 24: traffic waits at a red light and honks at the player.
+const SIGNAL_STOP_RANGE := 9.0
+const HONK_RANGE := 4.5
+const HONK_COOLDOWN := 7.0
 const DRIFT_SPEED_FLOOR := 0.55
 var drifting: bool = false
+var _honk_cooldown: float = 0.0
+var _honks: int = 0
 var steer_override: float = 0.0
 ## Phase 9: chasers steer straight at this node instead of waypoints.
 var chase_target: Node3D = null
@@ -369,13 +375,19 @@ func _drive_by_player(delta: float) -> void:
 
 
 func _drive_autopilot(delta: float) -> void:
+	_honk_cooldown = maxf(_honk_cooldown - delta, 0.0)
 	if waypoints.is_empty():
 		speed = move_toward(speed, 0.0, brake * delta)
 		return
 	# Dhaka drivers brake for pedestrians (and it keeps traffic from
 	# shoving the player around during a mission).
 	if _player_close():
+		_honk()
 		speed = move_toward(speed, 0.0, brake * 1.5 * delta)
+		return
+	# Phase 24: a red light means a red light.
+	if _waiting_for_signal():
+		speed = move_toward(speed, 0.0, brake * 1.8 * delta)
 		return
 	var point: Variant = waypoints[_waypoint_index % waypoints.size()]
 	if not (point is Array) or (point as Array).size() < 3:
@@ -406,6 +418,32 @@ func _drive_chase(delta: float) -> void:
 	speed = move_toward(speed, wanted, acceleration * delta)
 
 
+## True when a red light is close enough to stop for.
+func _waiting_for_signal() -> bool:
+	if not is_inside_tree():
+		return false
+	var signal := get_tree().get_first_node_in_group("traffic_signal")
+	if signal == null or not signal.has_method("is_red"):
+		return false
+	if not bool(signal.call("is_red")):
+		return false
+	var distance := global_position.distance_to((signal as Node3D).global_position)
+	return distance < SIGNAL_STOP_RANGE
+
+
+## An impatient honk at the player, on a cooldown so it stays funny.
+func _honk() -> void:
+	if _honk_cooldown > 0.0:
+		return
+	_honk_cooldown = HONK_COOLDOWN
+	_honks += 1
+	AudioManager.play_horn()
+
+
+func honk_count() -> int:
+	return _honks
+
+
 func _player_close() -> bool:
 	for node in get_tree().get_nodes_in_group("player"):
 		var body := node as Node3D
@@ -413,7 +451,7 @@ func _player_close() -> bool:
 			continue
 		var to := body.global_position - global_position
 		to.y = 0.0
-		if to.length() < 3.4:
+		if to.length() < HONK_RANGE:
 			return true
 	return false
 
@@ -445,8 +483,8 @@ func _read_throttle() -> float:
 
 
 func _is_handbrake_held() -> bool:
-	if InputManager.touch_mode:
-		return InputManager.block_held
+	if InputManager.handbrake_held:
+		return true
 	return Input.is_action_pressed("handbrake")
 
 

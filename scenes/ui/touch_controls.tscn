@@ -55,6 +55,28 @@ offset_right = -24.0
 offset_bottom = -154.0
 text = "BLOCK"
 
+[node name="CoverButton" type="Button" parent="."]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -264.0
+offset_top = -264.0
+offset_right = -154.0
+offset_bottom = -154.0
+text = "COVER"
+
+[node name="PhoneButton" type="Button" parent="."]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -394.0
+offset_top = -134.0
+offset_right = -284.0
+offset_bottom = -24.0
+text = "PHONE"
+
 [node name="InteractButton" type="Button" parent="."]
 anchor_left = 1.0
 anchor_top = 1.0

@@ -77,6 +77,7 @@ func _play_chapter(chapter_id: String) -> void:
 		await _check_cover(game)
 		await _check_showroom(game)
 		await _check_wet_roads(game)
+		await _check_interiors(game)
 	elif chapter_id == "chapter_1969":
 		_check(get_tree().get_nodes_in_group("placard_1969").size() >= 2,
 			"the eleven-point placards stand in 1969")
@@ -123,6 +124,8 @@ func _play_chapter(chapter_id: String) -> void:
 		await _check_delivery(game)
 		await _check_city_police(game)
 		await _check_city_extras(game)
+		await _check_traffic_rules(game)
+		await _check_heist(game)
 
 	_check(not game.hud.get_node("Control/LetterboxTop").visible, "letterbox hidden in gameplay")
 	_check(game.hud.chapter_label.visible and game.hud.mission_title_label.visible, "HUD shows chapter and mission")
@@ -186,6 +189,17 @@ func _do_stage(game: Node, stage: Dictionary) -> void:
 		else:
 			DialogueSystem.advance()
 		await _frames(2)
+	# Phase 24: a target that takes real time (cracking a safe) needs the bot
+	# to stand there while the work finishes.
+	var stage_target := str(stage.get("target", ""))
+	var hold := 0.0
+	while hold < 5.0:
+		var now: Dictionary = MissionSystem.get_active_stage()
+		if now.is_empty() or str(now.get("type", "")) != "interact" \
+				or str(now.get("target", "")) != stage_target:
+			break
+		await get_tree().create_timer(0.25).timeout
+		hold += 0.25
 	var waited := 0.0
 	while CutscenePlayer.is_playing and waited < 60.0:
 		await get_tree().create_timer(0.5).timeout
@@ -1286,3 +1300,120 @@ func _check(condition: bool, label: String) -> void:
 	if not condition:
 		_failures += 1
 		printerr("FAIL: " + label)
+
+
+## Phase 24: the tea stall and the shop-house open into real rooms.
+func _check_interiors(game: Node) -> void:
+	var doors: Array = get_tree().get_nodes_in_group("building_door")
+	_check(doors.size() >= 4, "the street has doors and the rooms have exits")
+	var street_doors: Array = []
+	for node in doors:
+		if str(node.get("interior_kind")) != "exit":
+			street_doors.append(node)
+	_check(street_doors.size() >= 2, "two street doors wait for the player")
+	_check(not bool(game.interiors.call("is_inside")), "the player starts outside")
+	var kinds: Array = []
+	for node in street_doors:
+		kinds.append(str(node.get("interior_kind")))
+	_check(kinds.has("teahouse"), "the tea stall can be entered")
+	_check(kinds.has("shop"), "the shop-house can be entered")
+	if street_doors.is_empty():
+		return
+	var door: Node3D = street_doors[0] as Node3D
+	game.player.global_position = door.global_position + door.call("_facing_offset")
+	await _frames(6)
+	InputManager.interact_pressed = true
+	await _frames(8)
+	if not bool(game.interiors.call("is_inside")):
+		door.call("interact", game.player)
+		await _frames(4)
+	_check(bool(game.interiors.call("is_inside")), "E walks the player inside")
+	_check(str(game.interiors.call("current_kind")) == str(door.get("interior_kind")),
+		"the room matches the door")
+	_check(int(game.interiors.call("room_count")) >= 1, "the room was built")
+	var inside: Vector3 = game.player.global_position
+	_check(inside.y > 0.0 and inside.y < 3.0, "the player stands on the room floor")
+	_check(inside.distance_to(door.global_position) > 5.0, "the player is no longer on the street")
+	# The exit door inside the room takes the player back out.
+	var exits: Array = []
+	for node in doors:
+		if str(node.get("interior_kind")) == "exit":
+			exits.append(node)
+	_check(exits.size() >= 1, "there is a way out")
+	if not exits.is_empty():
+		var exit_door: Node3D = exits[0] as Node3D
+		game.player.global_position = exit_door.global_position + Vector3(0.0, 0.0, 1.0)
+		await _frames(4)
+		InputManager.interact_pressed = true
+		await _frames(8)
+		if bool(game.interiors.call("is_inside")):
+			exit_door.call("interact", game.player)
+			await _frames(4)
+	_check(not bool(game.interiors.call("is_inside")), "the exit door puts the player back out")
+	await _frames(4)
+	_check(game.player.global_position.distance_to(door.global_position) < 4.0,
+		"the player is back by the door on the pavement")
+	game.player.global_position = ChapterManager.get_spawn_position()
+	await _frames(4)
+
+
+## Phase 24: traffic waits at a red light and honks at the player.
+func _check_traffic_rules(game: Node) -> void:
+	if game.traffic_signal == null:
+		return
+	game.traffic_signal.call("force_phase", "red")
+	await _frames(4)
+	_check(bool(game.traffic_signal.call("is_red")), "the junction is red")
+	var cars: Array = []
+	for node in game.traffic.get_children():
+		var car := node as DriveableVehicle
+		if car != null and car.autopilot:
+			cars.append(car)
+	_check(cars.size() >= 1, "traffic cars are on autopilot")
+	if cars.is_empty():
+		return
+	var car: DriveableVehicle = cars[0]
+	car.set("_honk_cooldown", 0.0)
+	car.global_position = game.traffic_signal.global_position + Vector3(0.0, 0.3, -3.0)
+	car.set("speed", 6.0)
+	await _frames(30)
+	_check(absf(car.speed) < 3.0, "the car has stopped for the red light")
+	# The impatient honk: park the player in the way.
+	var horn_before: int = car.call("honk_count")
+	game.player.global_position = car.global_position + Vector3(1.5, 0.4, 0.0)
+	await _frames(40)
+	_check(int(car.call("honk_count")) > horn_before, "the driver honks at the player")
+	game.traffic_signal.call("force_phase", "green")
+	await _frames(4)
+	_check(not bool(game.traffic_signal.call("is_red")), "the junction clears")
+	await _frames(10)
+	_check(car.speed > 0.5, "the car pulls away on green")
+	game.player.global_position = ChapterManager.get_spawn_position()
+	await _frames(4)
+
+
+## Phase 24: the clock-tower safe, the last 2024 job.
+func _check_heist(game: Node) -> void:
+	var safes: Array = get_tree().get_nodes_in_group("heist_safe")
+	_check(safes.size() == 1, "the yard safe waits in 2024")
+	if safes.is_empty():
+		return
+	var safe: Node3D = safes[0] as Node3D
+	_check(not bool(safe.call("is_open")), "the safe starts shut")
+	game.player.global_position = safe.global_position + Vector3(0.0, 0.0, 1.8)
+	await _frames(6)
+	InputManager.interact_pressed = true
+	await _frames(8)
+	if not bool(safe.call("is_cracking")) and not bool(safe.call("is_open")):
+		safe.call("interact", game.player)
+		await _frames(4)
+	_check(bool(safe.call("is_cracking")) or bool(safe.call("is_open")),
+		"E starts working the lock")
+	await get_tree().create_timer(3.4).timeout
+	_check(bool(safe.call("is_open")), "the safe opens after the work")
+	_check(not bool(safe.call("is_cracking")), "and the work is finished")
+	await _frames(6)
+	_check(int(game.pursuit.wanted_level) >= 1, "opening it brings the police")
+	game.pursuit.call("clear")
+	game.player.global_position = ChapterManager.get_spawn_position()
+	await _frames(4)

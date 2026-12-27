@@ -122,6 +122,13 @@ func use_current_tab() -> String:
 	return ""
 
 
+func _process(_delta: float) -> void:
+	# Touch / gamepad: the button sets the flag, this drains it.
+	if InputManager.phone_pressed:
+		InputManager.phone_pressed = false
+		toggle()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not _open:
 		if event.is_action_pressed("phone"):

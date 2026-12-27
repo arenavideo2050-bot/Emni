@@ -109,6 +109,18 @@ playable characters are five ways to play: each arrives with their own weapon
 and radio station, and a role line under the HUD name. See
 `documentation/PHASE_23_PLAN.md`.
 
+**Phase 24 — walk-in interiors, the heist, traffic rules, pad support.** Two
+doors in every chapter now open: the **tea stall** and the **shop-house** put
+you inside a real room (floor, walls, ceiling, light, counter and shelves) with
+an exit door back to the pavement you came from. 2024 gains its sixth mission,
+**The Clock-Tower Yard**: crack the safe in the yard (three seconds of work,
+the prompt counting down), and the police come — the job is the getaway.
+Traffic finally obeys the junction it has been ignoring since Phase 19: cars
+brake to a stop inside 9 m of a red light and pull away on green, and drivers
+honk at you up close on a seven-second cooldown. And the newer verbs are now on
+a pad (X attack, LB block, B cover, Back phone, RB handbrake) and on the phone
+screen (COVER, PHONE buttons). See `documentation/PHASE_24_PLAN.md`.
+
 **Not yet verified:** real Windows and Android devices, touch controls
 by hand, performance, and an independent check of the historical text.
 **Not yet made:** Blender models, chapters after 1971.

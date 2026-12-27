@@ -18,6 +18,10 @@ var jump_pressed: bool = false
 var interact_pressed: bool = false
 var attack_pressed: bool = false
 var block_held: bool = false
+## Phase 24: the newer verbs, on screen and on a pad.
+var cover_pressed: bool = false
+var phone_pressed: bool = false
+var handbrake_held: bool = false
 var touch_mode: bool = false
 
 
@@ -27,6 +31,48 @@ func _ready() -> void:
 	# works when project.godot was not re-imported by the editor.
 	_add_action("attack", [KEY_F], [MOUSE_BUTTON_LEFT])
 	_add_action("block", [KEY_Q], [MOUSE_BUTTON_RIGHT])
+	# Phase 24: gamepad bindings, added at runtime so a missing joypad or an
+	# old project file can never break a keyboard run.
+	_add_joy_button("attack", JOY_BUTTON_X)
+	_add_joy_button("block", JOY_BUTTON_LEFT_SHOULDER)
+	_add_joy_button("interact", JOY_BUTTON_A)
+	_add_joy_button("jump", JOY_BUTTON_Y)
+	_add_joy_button("cover", JOY_BUTTON_B)
+	_add_joy_button("phone", JOY_BUTTON_BACK)
+	_add_joy_button("handbrake", JOY_BUTTON_RIGHT_SHOULDER)
+	_add_joy_button("pause", JOY_BUTTON_START)
+	_add_joy_button("sprint", JOY_BUTTON_LEFT_STICK)
+	_add_joy_axis("move_forward", JOY_AXIS_LEFT_Y, -1.0)
+	_add_joy_axis("move_back", JOY_AXIS_LEFT_Y, 1.0)
+	_add_joy_axis("move_left", JOY_AXIS_LEFT_X, -1.0)
+	_add_joy_axis("move_right", JOY_AXIS_LEFT_X, 1.0)
+
+
+## A gamepad button, only when the action exists and does not already have it.
+func _add_joy_button(action: StringName, button: int) -> void:
+	if not InputMap.has_action(action):
+		return
+	for event in InputMap.action_get_events(action):
+		if event is InputEventJoypadButton and (event as InputEventJoypadButton).button_index == button:
+			return
+	var joy := InputEventJoypadButton.new()
+	joy.button_index = button
+	InputMap.action_add_event(action, joy)
+
+
+## A gamepad axis direction, e.g. left stick up = move forward.
+func _add_joy_axis(action: StringName, axis: int, value: float) -> void:
+	if not InputMap.has_action(action):
+		return
+	for event in InputMap.action_get_events(action):
+		if event is InputEventJoypadMotion \
+				and (event as InputEventJoypadMotion).axis == axis \
+				and signf((event as InputEventJoypadMotion).axis_value) == signf(value):
+			return
+	var motion := InputEventJoypadMotion.new()
+	motion.axis = axis
+	motion.axis_value = value
+	InputMap.action_add_event(action, motion)
 
 
 ## Add an InputMap action only when it is missing (never overrides the
@@ -52,6 +98,19 @@ func enable_touch_mode() -> void:
 
 
 ## Drain the accumulated camera-drag delta (called once per frame).
+## One-shot touch/pad presses, drained by whoever owns the verb.
+func consume_cover() -> bool:
+	var pressed := cover_pressed
+	cover_pressed = false
+	return pressed
+
+
+func consume_phone() -> bool:
+	var pressed := phone_pressed
+	phone_pressed = false
+	return pressed
+
+
 func consume_look() -> Vector2:
 	var v := look_vector
 	look_vector = Vector2.ZERO

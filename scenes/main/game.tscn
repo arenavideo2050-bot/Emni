@@ -1,4 +1,4 @@
-[gd_scene load_steps=44 format=3]
+[gd_scene load_steps=45 format=3]
 
 [ext_resource type="Script" path="res://scripts/main/game.gd" id="1_game"]
 [ext_resource type="Script" path="res://scripts/systems/world_builder.gd" id="2_world"]
@@ -38,6 +38,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/phone.tscn" id="36_phone"]
 [ext_resource type="Script" path="res://scripts/player/cover_system.gd" id="37_cover"]
 [ext_resource type="Script" path="res://scripts/vehicles/showroom.gd" id="38_showroom"]
+[ext_resource type="Script" path="res://scripts/world/interior_builder.gd" id="39_interior"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.28, 0.5, 0.82, 1)
@@ -199,6 +200,9 @@ script = ExtResource("37_cover")
 
 [node name="Showroom" type="Node3D" parent="."]
 script = ExtResource("38_showroom")
+
+[node name="Interiors" type="Node3D" parent="."]
+script = ExtResource("39_interior")
 
 [node name="DialogueUI" parent="." instance=ExtResource("8_dialogue")]
 

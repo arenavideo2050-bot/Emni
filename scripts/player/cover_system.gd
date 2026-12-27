@@ -111,6 +111,11 @@ func expose() -> void:
 
 
 func _process(_delta: float) -> void:
+	# Touch / gamepad: the button sets the flag, this drains it.
+	if InputManager.cover_pressed:
+		InputManager.cover_pressed = false
+		if _player != null and not (_player.get("input_locked") == true):
+			toggle_cover()
 	if not _in_cover:
 		return
 	if _player == null or not is_instance_valid(_player):

@@ -1,0 +1,46 @@
+{
+	"mission_id": "mission_2024_06",
+	"chapter_id": "chapter_2024",
+	"title_key": "mission_2024_06_title",
+	"stages": [
+		{
+			"objective_key": "mission_2024_06_obj_1",
+			"type": "reach",
+			"radius": 4.0,
+			"marker_position": [
+				-11.0,
+				0.0,
+				8.0
+			]
+		},
+		{
+			"objective_key": "mission_2024_06_obj_2",
+			"type": "interact",
+			"target": "heist_safe",
+			"marker_position": [
+				-11.6,
+				0.0,
+				10.2
+			]
+		},
+		{
+			"objective_key": "mission_2024_06_obj_3",
+			"type": "escape",
+			"duration": 12.0,
+			"wanted": 3
+		},
+		{
+			"objective_key": "mission_2024_06_obj",
+			"type": "reach",
+			"radius": 3.0,
+			"marker_position": [
+				-6.0,
+				0.0,
+				14.0
+			]
+		}
+	],
+	"reward_money": 900,
+	"reward_document": "document_2024_heist",
+	"next_mission": null
+}

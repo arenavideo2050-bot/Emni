@@ -441,3 +441,23 @@ profile_runner,"রানার — পিস্তল হাতে, সিট�
 profile_fighter,"যোদ্ধা — রাইফেল, আর ধৈর্য নেই।"
 profile_refugee,"উদ্বাস্তু — প্রতিটা গলি চেনে, কিছু বহন করে না।"
 profile_driver,"চালক — রাস্তা তার, লড়াই নয়।"
+hud_interior_enter,%s-এ ঢুকে পড়লে।
+hud_interior_leave,আবার রাস্তায় বেরিয়ে এলে।
+hud_prompt_enter,%s-এ ঢুকুন
+hud_prompt_leave,বেরিয়ে যান
+place_teahouse,চায়ের দোকান
+place_shop,দোকান-বাড়ি
+hud_prompt_safe,সিন্দুক ভাঙুন (%d সে.)
+hud_prompt_safe_cracking,ভাঙা হচ্ছে… %d সে.
+hud_prompt_safe_open,সিন্দুক খোলা
+hud_safe_started,তালা ঘোরানো শুরু করলে।
+hud_safe_open,সিন্দুক খুলে গেছে। পুলিশ আসছে।
+mission_2024_06_title,ঘণ্টাঘরের উঠান
+mission_2024_06_obj_1,বাজারের পিছনে ঘণ্টাঘরের উঠানে যান।
+mission_2024_06_obj_2,উঠানের সিন্দুকটি ভাঙুন।
+mission_2024_06_obj_3,পুলিশ ঘিরে ফেলার আগেই রাস্তা ছাড়ুন।
+mission_2024_06_obj,চায়ের দোকানের পাশে গাড়িতে পৌঁছান।
+doc_2024_heist_title,ঘণ্টাঘরের উঠানের ডাকাতি
+doc_2024_heist_body,২০২৪ সালের ঘণ্টাঘরের উঠানের ডাকাতির পুনর্নির্মাণ — সিন্দুক আর তিন মিনিটের পলায়ন। বিস্তারিত কল্পিত; উঠান আর ঘণ্টাটি বাস্তব।
+touch_cover,কভার
+touch_phone,ফোন

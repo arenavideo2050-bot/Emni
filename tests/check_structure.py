@@ -83,6 +83,12 @@ REQUIRED_FILES = [
     "scenes/ui/phone.tscn",
     "scripts/player/cover_system.gd",
     "scripts/vehicles/showroom.gd",
+    "scripts/world/interior_builder.gd",
+    "scripts/world/building_door.gd",
+    "scripts/systems/heist_safe.gd",
+    "data/missions/mission_2024_06.json",
+    "data/documents/document_2024_heist.json",
+    "documentation/PHASE_24_PLAN.md",
     "scenes/vehicles/patrol_helicopter.tscn",
     "scripts/combat/pursuit_director.gd",
     "scripts/player/player_combat.gd",
@@ -371,6 +377,56 @@ for scene in ROOT.rglob("*.tscn"):
         if 'path="res://' in line:
             target = line.split('path="res://', 1)[1].split('"', 1)[0]
             check((ROOT / target).is_file(), f"{scene.relative_to(ROOT)} references missing {target}")
+
+# 7. Phase 24: interiors, the heist and the new input verbs.
+interior = ROOT / "scripts/world/interior_builder.gd"
+if interior.is_file():
+    text = interior.read_text(encoding="utf-8")
+    for needle in ['"teahouse"', '"shop"', "func enter(", "func exit_room(", "hud_interior_enter"]:
+        check(needle in text, f"interior_builder.gd is missing {needle}")
+    check('add_to_group("interior_builder")' in text,
+          "interior_builder.gd does not join the interior_builder group")
+
+door = ROOT / "scripts/world/building_door.gd"
+if door.is_file():
+    text = door.read_text(encoding="utf-8")
+    check('add_to_group("interactable")' in text, "building_door.gd is not interactable")
+    check("func get_prompt()" in text and "func interact(" in text,
+          "building_door.gd does not honour the interactable contract")
+
+world = (ROOT / "scripts/systems/world_builder.gd").read_text(encoding="utf-8")
+check("_spawn_building_doors()" in world, "world_builder.gd does not place the doors")
+check("_spawn_heist_safe()" in world, "world_builder.gd does not place the safe")
+
+game_scene = (ROOT / "scenes/main/game.tscn").read_text(encoding="utf-8")
+check('name="Interiors"' in game_scene, "game.tscn has no Interiors node")
+check("interior_builder.gd" in game_scene, "game.tscn does not point at interior_builder.gd")
+check('name="CoverButton"' in (ROOT / "scenes/ui/touch_controls.tscn").read_text(encoding="utf-8"),
+      "touch controls have no cover button")
+check('name="PhoneButton"' in (ROOT / "scenes/ui/touch_controls.tscn").read_text(encoding="utf-8"),
+      "touch controls have no phone button")
+
+project = (ROOT / "project.godot").read_text(encoding="utf-8")
+for action in ["cover=", "phone=", "handbrake="]:
+    check(action in project, f"project.godot has no {action.rstrip('=')} action")
+
+heist = ROOT / "data/missions/mission_2024_06.json"
+if heist.is_file():
+    mission = json.loads(heist.read_text(encoding="utf-8"))
+    types = [stage.get("type") for stage in mission.get("stages", [])]
+    check("interact" in types, "the heist has no safe to crack")
+    check("escape" in types, "the heist has no getaway")
+    check(any(stage.get("target") == "heist_safe" for stage in mission.get("stages", [])),
+          "the heist interact stage does not target the safe")
+
+for lang in ["en", "bn"]:
+    rows = list(csv.reader(open(ROOT / f"localization/{lang}.csv", encoding="utf-8")))
+    keys = {row[0] for row in rows[1:] if row}
+    for key in ["hud_prompt_enter", "hud_prompt_leave", "hud_interior_enter",
+                "hud_interior_leave", "place_teahouse", "place_shop",
+                "hud_prompt_safe", "hud_safe_open", "mission_2024_06_title",
+                "mission_2024_06_obj_2", "doc_2024_heist_body", "touch_cover", "touch_phone"]:
+        check(key in keys, f"{lang}.csv is missing {key}")
 
 if failures:
     print(f"\n{len(failures)} failure(s)")

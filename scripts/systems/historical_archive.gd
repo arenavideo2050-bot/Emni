@@ -37,6 +37,7 @@ const DOCUMENT_IDS := [
 	"document_2024_archive",
 	"document_2024_fare",
 	"document_2024_memorial",
+	"document_2024_heist",
 ]
 
 const CHAPTER_ORDER := ["chapter_1952", "chapter_1969", "chapter_1970",
