@@ -1341,8 +1341,8 @@ func _check_interiors(game: Node) -> void:
 		if str(node.get("interior_kind")) == "exit":
 			exits.append(node)
 	_check(exits.size() >= 1, "there is a way out")
-	_check(get_tree().get_nodes_in_group("building_door").size() >= 4,
-		"the rooms have doors of their own")
+	_check(get_tree().get_nodes_in_group("building_door").size() > doors.size(),
+		"the room has a door of its own")
 	if not exits.is_empty():
 		var exit_door: Node3D = exits[0] as Node3D
 		game.player.global_position = exit_door.global_position + Vector3(0.0, 0.0, 1.0)
