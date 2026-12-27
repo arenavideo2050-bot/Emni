@@ -48,6 +48,9 @@ func get_prompt() -> String:
 
 func interact(player: Node3D) -> void:
 	if _open:
+		# Already cracked (a reload, or a mission that asks again): the yard
+		# is still the answer, so tell the mission and say nothing new.
+		MissionSystem.notify_interact(TARGET_ID)
 		return
 	if is_cracking():
 		return

@@ -1423,6 +1423,7 @@ func _test_interior_doors() -> void:
 	_check(str(consts.get("EXIT_KIND", "")) == "exit", "there is a door back out")
 	var door: Node3D = script.new()
 	if door != null:
+		add_child(door)  # global_transform needs a tree to live in
 		door.set("interior_kind", "teahouse")
 		door.set("label_key", "place_teahouse")
 		_check(str(door.call("get_prompt")) != "", "a door invites you in")
@@ -1431,7 +1432,7 @@ func _test_interior_doors() -> void:
 		_check(offset.length() > 0.5, "the player is placed in front of the door")
 		door.set("interior_kind", "exit")
 		_check(str(door.call("get_prompt")) != "", "the exit door has a prompt too")
-		door.free()
+		door.queue_free()
 
 
 ## Phase 24: the safe in the clock-tower yard takes three seconds and calls

@@ -1305,7 +1305,7 @@ func _check(condition: bool, label: String) -> void:
 ## Phase 24: the tea stall and the shop-house open into real rooms.
 func _check_interiors(game: Node) -> void:
 	var doors: Array = get_tree().get_nodes_in_group("building_door")
-	_check(doors.size() >= 4, "the street has doors and the rooms have exits")
+	_check(doors.size() >= 2, "the street has doors")
 	var street_doors: Array = []
 	for node in doors:
 		if str(node.get("interior_kind")) != "exit":
@@ -1334,12 +1334,15 @@ func _check_interiors(game: Node) -> void:
 	var inside: Vector3 = game.player.global_position
 	_check(inside.y > 0.0 and inside.y < 3.0, "the player stands on the room floor")
 	_check(inside.distance_to(door.global_position) > 5.0, "the player is no longer on the street")
-	# The exit door inside the room takes the player back out.
+	# The exit door inside the room takes the player back out. The rooms are
+	# built lazily, so the group has to be asked again once we are inside.
 	var exits: Array = []
-	for node in doors:
+	for node in get_tree().get_nodes_in_group("building_door"):
 		if str(node.get("interior_kind")) == "exit":
 			exits.append(node)
 	_check(exits.size() >= 1, "there is a way out")
+	_check(get_tree().get_nodes_in_group("building_door").size() >= 4,
+		"the rooms have doors of their own")
 	if not exits.is_empty():
 		var exit_door: Node3D = exits[0] as Node3D
 		game.player.global_position = exit_door.global_position + Vector3(0.0, 0.0, 1.0)
@@ -1383,6 +1386,9 @@ func _check_traffic_rules(game: Node) -> void:
 	game.player.global_position = car.global_position + Vector3(1.5, 0.4, 0.0)
 	await _frames(40)
 	_check(int(car.call("honk_count")) > horn_before, "the driver honks at the player")
+	# Step out of the road, or the driver would keep braking for us.
+	game.player.global_position = car.global_position + Vector3(9.0, 0.4, 0.0)
+	await _frames(4)
 	game.traffic_signal.call("force_phase", "green")
 	await _frames(4)
 	_check(not bool(game.traffic_signal.call("is_red")), "the junction clears")
