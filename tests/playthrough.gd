@@ -1503,12 +1503,16 @@ func _check_guns(game: Node) -> void:
 			await _frames(4)
 	_check(combat.weapon_kind == "auto_rifle", "the automatic rifle is in hand")
 	CombatSystem.heal_player(9999.0)
+	# Let the shotgun's long cooldown clear before judging the cadence.
+	await get_tree().create_timer(1.0).timeout
+	CombatSystem.heal_player(9999.0)
 	var held_before: int = combat.shots
 	Input.action_press("attack")
-	await _frames(40)
+	await _frames(70)
 	Input.action_release("attack")
 	await _frames(3)
 	_check(combat.shots - held_before >= 3, "holding the button keeps firing")
+	_check(combat.ammo < 60, "and it spends the belt")
 	combat.switch_to_fists()
 	await _frames(2)
 	game.player.global_position = ChapterManager.get_spawn_position()
