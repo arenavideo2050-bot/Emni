@@ -20,12 +20,22 @@ const AIM_ASSIST_DOT := 0.965  ## about 15 degrees either side of the aim
 const ADS_ASSIST_DOT := 0.995  ## ~5 degrees: aimed shots go where you look
 const ADS_DAMAGE_BONUS := 1.35  ## aimed shots hit harder
 const RECOIL_SHAKE := 0.22
+## Phase 25: how a burst leaves the barrel. The pattern is fixed (not random),
+## so the same shot always lands the same way and the bot can test it.
+const PELLET_YAW := [-1.0, 1.0, -0.55, 0.55, -0.85, 0.85, -0.25, 0.25]
+const FULL_DAMAGE_RANGE := 6.0
+const FLASH_SECONDS := 0.07
 
 ## Phase 8: firearms. Mission enemies with rifles drop these.
 const WEAPONS := {
 	"fists": {"damage": 16.0, "cooldown": 0.42, "range": 2.35},
 	"pistol": {"damage": 18.0, "cooldown": 0.38, "range": 30.0},
 	"rifle": {"damage": 26.0, "cooldown": 0.55, "range": 42.0},
+	# Phase 25: the two new guns.
+	"auto_rifle": {"damage": 15.0, "cooldown": 0.11, "range": 40.0,
+		"auto": true, "spread": 1.4, "recoil": 0.12},
+	"shotgun": {"damage": 8.5, "cooldown": 0.9, "range": 16.0,
+		"pellets": 8, "spread": 7.0, "falloff": 0.45, "recoil": 0.5},
 }
 
 signal weapon_changed(kind: String, ammo: int)
@@ -44,6 +54,10 @@ var weapon_kind: String = "fists"
 var ammo: int = 0
 ## Phase 9: while driving, shots go where the car points.
 var aim_source: Node3D = null
+## Phase 25: tests and the HUD read these.
+var last_hits: int = 0
+var shots: int = 0
+var flashes: int = 0
 
 
 func _ready() -> void:
@@ -67,8 +81,13 @@ func _process(delta: float) -> void:
 	_aiming = _is_block_held() and is_armed() and can_act()
 	_blocking = _is_block_held() and can_act() and not is_armed()
 	_animate_arms()
-	if _is_attack_pressed() and can_act():
-		attack()
+	if can_act():
+		if _is_attack_pressed():
+			attack()
+		elif _is_attack_held() and _weapon_is_auto():
+			# An automatic weapon keeps firing while the button is down; the
+			# weapon's own cooldown is the rate of fire.
+			attack()
 
 
 func can_act() -> bool:
@@ -141,44 +160,153 @@ func attack() -> bool:
 
 
 ## One shot: aim-assist picks a hostile in a narrow cone with a clear
-## line, so mouse players do not need a pixel-perfect reticle.
+## line, so mouse players do not need a pixel-perfect reticle. Weapons with
+## pellets or spread (the shotgun, the automatic rifle) go through
+## `_fire_spread`, which fires the whole pattern in one press.
 func _fire() -> bool:
 	var stats := weapon_stats(weapon_kind)
 	if ammo <= 0:
 		switch_to_fists()
 		return false
 	ammo -= 1
+	shots += 1
+	last_hits = 0
 	_cooldown = float(stats.get("cooldown", 0.5))
 	_swing = 0.7
 	var forward := _forward()
 	var reach := float(stats.get("range", 30.0))
 	var origin: Vector3 = _player.global_position + Vector3(0.0, 1.25, 0.0)
-	var hit_point: Vector3 = origin + forward * minf(reach, 24.0)
 	var damage := float(stats.get("damage", 20.0))
 	var bonus := ADS_DAMAGE_BONUS if _aiming else 1.0
-	var target := _best_target(reach, forward)
-	if target != null:
-		hit_point = target.global_position + Vector3(0.0, 1.2, 0.0)
-		target.take_damage(damage * bonus, forward)
-		AudioManager.play_impact(0.8)
-		_report_hit(_aiming)
+	if int(stats.get("pellets", 0)) > 1 or float(stats.get("spread", 0.0)) > 0.0:
+		_fire_spread(stats, forward, origin, bonus)
 	else:
-		# No fighter in the cone? Try the patrol car / any other vehicle.
-		var ride := _best_vehicle_target(reach, forward)
-		if ride != null:
-			hit_point = ride.global_position + Vector3(0.0, 1.1, 0.0)
-			if ride.has_method("take_damage"):
-				ride.call("take_damage", damage, forward)
+		var hit_point: Vector3 = origin + forward * minf(reach, 24.0)
+		var target := _best_target(reach, forward)
+		if target != null:
+			hit_point = target.global_position + Vector3(0.0, 1.2, 0.0)
+			target.take_damage(damage * bonus, forward)
+			last_hits = 1
 			AudioManager.play_impact(0.8)
-	_spawn_tracer(origin, hit_point)
+			_report_hit(_aiming)
+		else:
+			# No fighter in the cone? Try the patrol car / any other vehicle.
+			var ride := _best_vehicle_target(reach, forward)
+			if ride != null:
+				hit_point = ride.global_position + Vector3(0.0, 1.1, 0.0)
+				if ride.has_method("take_damage"):
+					ride.call("take_damage", damage * bonus, forward)
+				AudioManager.play_impact(0.8)
+		_spawn_tracer(origin, hit_point)
+	_muzzle_flash(origin, forward)
 	_expose_from_cover()
 	AudioManager.play_shot()
-	_kick_camera(RECOIL_SHAKE * (0.4 if _aiming else 1.0))
+	_kick_camera(float(stats.get("recoil", RECOIL_SHAKE)) * (0.4 if _aiming else 1.0))
 	shot_fired.emit(weapon_kind)
 	weapon_changed.emit(weapon_kind, ammo)
 	if ammo <= 0:
 		switch_to_fists()
 	return true
+
+
+## The whole pattern in one press: `pellets` rays over `spread` degrees, each
+## one looking for its own hostile, with damage falling off past
+## `FULL_DAMAGE_RANGE`. One shell, one cooldown, one sound.
+func _fire_spread(stats: Dictionary, forward: Vector3, origin: Vector3, bonus: float) -> void:
+	var pellets := maxi(int(stats.get("pellets", 1)), 1)
+	var spread := deg_to_rad(float(stats.get("spread", 0.0)))
+	var reach := float(stats.get("range", 20.0))
+	var base_damage := float(stats.get("damage", 8.0))
+	var falloff := float(stats.get("falloff", 1.0))
+	var hits := 0
+	var last_point: Vector3 = origin + forward * minf(reach, 18.0)
+	for index in pellets:
+		var direction := forward
+		if spread > 0.0:
+			var offset: float = PELLET_YAW[index % PELLET_YAW.size()]
+			direction = forward.rotated(Vector3.UP, spread * offset)
+		var target := _pellet_target(reach, direction)
+		if target == null:
+			if index < 3:
+				_spawn_tracer(origin, origin + direction * minf(reach, 16.0))
+			continue
+		var distance: float = _player.global_position.distance_to(target.global_position)
+		var factor: float = 1.0
+		if distance > FULL_DAMAGE_RANGE:
+			factor = lerpf(1.0, falloff,
+				clampf((distance - FULL_DAMAGE_RANGE) / 7.0, 0.0, 1.0))
+		target.take_damage(base_damage * bonus * factor, direction)
+		hits += 1
+		last_point = target.global_position + Vector3(0.0, 1.2, 0.0)
+	last_hits = hits
+	if hits > 0:
+		AudioManager.play_impact(1.0)
+		_report_hit(_aiming)
+	_spawn_tracer(origin, last_point)
+
+
+## The best hostile inside a narrow cone around one pellet, with a clear line.
+func _pellet_target(reach: float, direction: Vector3) -> EnemyFighter:
+	var best: EnemyFighter = null
+	var best_score: float = 2.0
+	for node in get_tree().get_nodes_in_group("enemy"):
+		var enemy := node as EnemyFighter
+		if enemy == null or enemy.is_dead or not is_instance_valid(enemy):
+			continue
+		var offset: Vector3 = enemy.global_position - _player.global_position
+		offset.y = 0.0
+		var distance := offset.length()
+		if distance < 0.2 or distance > reach:
+			continue
+		var dot := direction.dot(offset.normalized())
+		if dot < 0.94:
+			continue
+		if not _line_clear(enemy):
+			continue
+		var score := 1.0 - dot
+		if score < best_score:
+			best_score = score
+			best = enemy
+	return best
+
+
+## A short-lived flash and light at the muzzle. Counted, so a test can tell
+## a shot from a misfire.
+func _muzzle_flash(origin: Vector3, forward: Vector3) -> void:
+	if not is_inside_tree():
+		return
+	var host: Node = _player.get_parent()
+	if host == null:
+		return
+	var flash := Node3D.new()
+	host.add_child(flash)
+	flash.global_position = origin + forward * 0.75
+	var core := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.16
+	mesh.height = 0.32
+	mesh.radial_segments = 8
+	mesh.rings = 4
+	core.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(1.0, 0.93, 0.58)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.85, 0.4)
+	mat.emission_energy_multiplier = 3.0
+	core.material_override = mat
+	flash.add_child(core)
+	var lamp := OmniLight3D.new()
+	lamp.light_color = Color(1.0, 0.86, 0.55)
+	lamp.light_energy = 2.4
+	lamp.omni_range = 5.0
+	flash.add_child(lamp)
+	flashes += 1
+	get_tree().create_timer(FLASH_SECONDS).timeout.connect(flash.queue_free)
+
+
+func _weapon_is_auto() -> bool:
+	return bool(weapon_stats(weapon_kind).get("auto", false))
 
 
 func _cover_system() -> Node:
@@ -371,6 +499,14 @@ func _animate_arms() -> void:
 
 func _is_attack_pressed() -> bool:
 	return Input.is_action_just_pressed("attack") or InputManager.consume_attack()
+
+
+func _is_attack_held() -> bool:
+	if Input.is_action_pressed("attack"):
+		return true
+	# The touch button is a tap, so it stays a tap: only keyboard and pad
+	# can hold an automatic weapon down.
+	return false
 
 
 func _is_block_held() -> bool:

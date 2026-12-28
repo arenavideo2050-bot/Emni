@@ -72,6 +72,8 @@ func _ready() -> void:
 	_test_heist_safe()
 	_test_traffic_rules()
 	_test_pad_and_touch()
+	_test_new_guns()
+	_test_car_feedback()
 
 	if _failures == 0:
 		print("ALL TESTS PASSED (%d checks)" % _checks)
@@ -1500,3 +1502,73 @@ func _test_pad_and_touch() -> void:
 		_check(panel.get_node_or_null("CoverButton") != null, "there is a cover button")
 		_check(panel.get_node_or_null("PhoneButton") != null, "there is a phone button")
 		panel.free()
+
+
+## Phase 25: the automatic rifle and the shotgun.
+func _test_new_guns() -> void:
+	var script: GDScript = load("res://scripts/player/player_combat.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "player_combat.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	var weapons: Dictionary = consts.get("WEAPONS", {})
+	_check(weapons.size() >= 5, "the armoury has five kinds of weapon")
+	var shotgun: Dictionary = weapons.get("shotgun", {})
+	_check(int(shotgun.get("pellets", 0)) >= 6, "the shotgun throws a pattern")
+	_check(float(shotgun.get("spread", 0.0)) > 1.0, "and the pattern spreads")
+	_check(float(shotgun.get("cooldown", 0.0)) > 0.5, "but it is slow to cycle")
+	_check(float(shotgun.get("falloff", 1.0)) < 1.0, "pellets lose bite with distance")
+	var rifle: Dictionary = weapons.get("auto_rifle", {})
+	_check(bool(rifle.get("auto", false)), "the automatic rifle holds down")
+	_check(float(rifle.get("cooldown", 1.0)) < 0.2, "and cycles fast")
+	_check(float(rifle.get("damage", 0.0)) < float(weapons.get("rifle", {}).get("damage", 0.0)),
+		"each round is weaker than the rifle's")
+	var pattern: Array = consts.get("PELLET_YAW", [])
+	_check(pattern.size() >= 8, "the pattern has eight pellets")
+	var sane := true
+	for value in pattern:
+		if absf(float(value)) > 1.0:
+			sane = false
+	_check(sane, "the pattern stays inside the spread")
+	_check(float(consts.get("FULL_DAMAGE_RANGE", 0.0)) > 0.0, "close range is full damage")
+	var combat: Node = script.new()
+	if combat != null:
+		var stats: Dictionary = combat.call("weapon_stats", "shotgun")
+		_check(int(stats.get("pellets", 0)) == int(shotgun.get("pellets", 0)),
+			"weapon_stats answers for the shotgun")
+		_check(int(combat.get("last_hits")) == 0, "nothing has been hit yet")
+		_check(int(combat.get("shots")) == 0, "and nothing has been fired")
+		combat.free()
+
+
+## Phase 25: brake lights, weight transfer and tyre smoke.
+func _test_car_feedback() -> void:
+	var script: GDScript = load("res://scripts/vehicles/vehicle.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "vehicle.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(float(consts.get("SMOKE_INTERVAL", 0.0)) > 0.0, "smoke has a cadence")
+	_check(float(consts.get("TILT_MAX", 0.0)) > 0.0, "the body leans a little")
+	var car: Node3D = script.new()
+	if car == null:
+		return
+	_check(not bool(car.call("brake_lights_on")), "the lights start out")
+	_check(absf(float(car.call("model_tilt"))) < 0.001, "and the car sits level")
+	car.set("speed", 9.0)
+	car.call("update_feedback", 0.05)
+	_check(not bool(car.call("brake_lights_on")), "power means no brake lights")
+	car.set("speed", 2.0)
+	car.call("update_feedback", 0.05)
+	_check(bool(car.call("brake_lights_on")), "slowing lights them up")
+	car.set("speed", 2.0)
+	car.call("update_feedback", 0.05)
+	# The tilt lives on the model, which only exists once the body is built.
+	var body := Node3D.new()
+	car.set("_model", body)
+	car.set("speed", 8.0)
+	car.call("update_feedback", 0.05)
+	_check(absf(float(car.call("model_tilt"))) > 0.0, "the body takes the weight")
+	body.free()
+	_check(int(car.call("smoke_puff_count")) == 0, "no smoke until the rear slides")
+	car.free()

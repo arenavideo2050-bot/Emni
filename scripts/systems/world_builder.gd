@@ -988,6 +988,7 @@ func _post_build(chapter: String) -> void:
 	_spawn_building_doors()
 	if SaveSystem.get_current_chapter() == "chapter_2024":
 		_spawn_heist_safe()
+		_spawn_field_weapons()
 
 
 ## The boat the camp's last mission is played at — a real, rowable vehicle.
@@ -998,6 +999,22 @@ func _spawn_1971_boat() -> void:
 	boat.global_position = Vector3(0.0, 0.16, -26.2)
 	# Bow up the river: a boat at the dock waits pointing at the far bank.
 	boat.rotation.y = PI
+
+
+## Phase 25: two guns left in the 2024 market — the automatic rifle and the
+## shotgun. They are placed, not dropped, so they stay where they are put.
+func _spawn_field_weapons() -> void:
+	var spots: Array = [
+		[Vector3(-19.0, 0.2, 7.0), "auto_rifle", 60],
+		[Vector3(-14.0, 0.2, 16.0), "shotgun", 16],
+	]
+	for entry in spots:
+		var pickup := WeaponPickup.new()
+		pickup.weapon_kind = str(entry[1])
+		pickup.rounds = int(entry[2])
+		pickup.despawn = false
+		add_child(pickup)
+		pickup.global_position = entry[0]
 
 
 ## The clock-tower yard safe the heist is about.

@@ -121,6 +121,16 @@ honk at you up close on a seven-second cooldown. And the newer verbs are now on
 a pad (X attack, LB block, B cover, Back phone, RB handbrake) and on the phone
 screen (COVER, PHONE buttons). See `documentation/PHASE_24_PLAN.md`.
 
+**Phase 25 — two new guns, a flash, and a car with body language.** The
+armoury grows by an **automatic rifle** (15 damage a round, 0.11 s cadence, hold
+the button down) and a **shotgun** (eight pellets over a 7° pattern in one
+shell, full damage inside six metres and 45 % at the edge of range) — both left
+in the 2024 market with rounds, using the same **E** pickup. Every shot now
+flashes at the muzzle with its own light, and the recoil is per weapon. Cars
+finally talk: tail lamps light up under the brakes and while drifting, the body
+leans under power and dips on the brakes, and a sliding rear end lays tyre smoke
+that grows and fades. See `documentation/PHASE_25_PLAN.md`.
+
 **Not yet verified:** real Windows and Android devices, touch controls
 by hand, performance, and an independent check of the historical text.
 **Not yet made:** Blender models, chapters after 1971.

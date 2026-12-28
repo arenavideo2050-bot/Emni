@@ -37,6 +37,11 @@ var throttle_override: float = 0.0
 ## Phase 22: handbrake. Space in a vehicle locks the rear and lets the back
 ## step out; the HUD and the camera both read `drifting`.
 const DRIFT_STEER_BOOST := 2.1
+## Phase 25: brake lights, weight transfer and tyre smoke.
+const SMOKE_INTERVAL := 0.07
+const TILT_MAX := 0.055
+const TAIL_OFF_COLOR := Color(0.42, 0.1, 0.09)
+const TAIL_ON_COLOR := Color(1.0, 0.25, 0.18)
 ## Phase 24: traffic waits at a red light and honks at the player.
 const SIGNAL_STOP_RANGE := 9.0
 const HONK_RANGE := 4.5
@@ -45,6 +50,14 @@ const DRIFT_SPEED_FLOOR := 0.55
 var drifting: bool = false
 var _honk_cooldown: float = 0.0
 var _honks: int = 0
+## Phase 25 feedback state.
+var _brake_lights: Array = []
+var _brake_on: bool = false
+var _prev_speed: float = 0.0
+var _smoke_timer: float = 0.0
+var _smoke_puffs: int = 0
+var _tail_off: StandardMaterial3D
+var _tail_on: StandardMaterial3D
 var steer_override: float = 0.0
 ## Phase 9: chasers steer straight at this node instead of waypoints.
 var chase_target: Node3D = null
@@ -338,6 +351,7 @@ func _physics_process(delta: float) -> void:
 	velocity.z = forward.z * speed
 	move_and_slide()
 	_spin_wheels(delta)
+	update_feedback(delta)
 	if driver != null:
 		_carry_driver()
 
@@ -417,6 +431,88 @@ func _drive_chase(delta: float) -> void:
 		rotation.y = lerp_angle(rotation.y, atan2(to.x, to.z), 3.0 * delta)
 	var wanted := max_speed * clampf(distance / 20.0, 0.5, 1.0)
 	speed = move_toward(speed, wanted, acceleration * delta)
+
+
+## Phase 25: brake lights, weight transfer and tyre smoke. Called every
+## physics frame, and by the tests with a fixed speed change.
+func update_feedback(delta: float) -> void:
+	var slowing := absf(speed) < absf(_prev_speed) - 0.01
+	_set_brake_lights(drifting or slowing or is_wrecked)
+	var step := maxf(delta, 0.001)
+	var accel := (speed - _prev_speed) / step
+	var target := clampf(-accel * 0.006, -TILT_MAX, TILT_MAX)
+	if _model != null:
+		_model.rotation.x = lerpf(_model.rotation.x, target, minf(1.0, 6.0 * step))
+	if drifting:
+		_smoke_timer -= step
+		if _smoke_timer <= 0.0:
+			_smoke_timer = SMOKE_INTERVAL
+			spawn_smoke_puff()
+	_prev_speed = speed
+
+
+## A puff of tyre smoke behind the rear axle, growing and fading away.
+func spawn_smoke_puff() -> void:
+	if not is_inside_tree():
+		return
+	var host := get_parent()
+	if host == null:
+		return
+	var puff := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.32
+	mesh.height = 0.64
+	mesh.radial_segments = 8
+	mesh.rings = 4
+	puff.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.86, 0.86, 0.88, 0.4)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	puff.material_override = mat
+	host.add_child(puff)
+	var behind := global_transform.basis.z * -1.5
+	puff.global_position = global_position + behind \
+		+ Vector3(randf_range(-0.35, 0.35), 0.18, randf_range(-0.35, 0.35))
+	_smoke_puffs += 1
+	var tween := puff.create_tween()
+	tween.tween_property(puff, "scale", Vector3(2.4, 2.4, 2.4), 0.55)
+	tween.parallel().tween_property(puff, "position:y", puff.position.y + 0.7, 0.55)
+	tween.tween_callback(puff.queue_free)
+
+
+func _make_tail_materials() -> void:
+	_tail_off = CharacterRig.material(TAIL_OFF_COLOR)
+	_tail_on = StandardMaterial3D.new()
+	_tail_on.albedo_color = TAIL_ON_COLOR
+	_tail_on.emission_enabled = true
+	_tail_on.emission = TAIL_ON_COLOR
+	_tail_on.emission_energy_multiplier = 2.2
+
+
+func _set_brake_lights(on: bool) -> void:
+	if on == _brake_on:
+		return
+	_brake_on = on
+	var mat: Material = _tail_on if on else _tail_off
+	for node in _brake_lights:
+		var lamp := node as MeshInstance3D
+		if lamp != null and is_instance_valid(lamp):
+			lamp.material_override = mat
+
+
+## The streak the chase camera reads: on under braking, off under power.
+func brake_lights_on() -> bool:
+	return _brake_on
+
+
+func smoke_puff_count() -> int:
+	return _smoke_puffs
+
+
+## Nose-up under power, nose-down under the brakes.
+func model_tilt() -> float:
+	return _model.rotation.x if _model != null else 0.0
 
 
 ## True when a red light is close enough to stop for.
@@ -556,6 +652,8 @@ static func stats_for(kind: String) -> Dictionary:
 func _build_model() -> void:
 	if _model == null:
 		return
+	_make_tail_materials()
+	_brake_lights.clear()
 	for child in _model.get_children():
 		_model.remove_child(child)
 		child.queue_free()
@@ -584,7 +682,8 @@ func _build_bike() -> void:
 	for x in [-0.16, 0.16]:
 		_box(_model, Vector3(0.06, 0.5, 0.06), Vector3(x, 0.98, 0.58), Color(0.3, 0.3, 0.32))
 	_box(_model, Vector3(0.2, 0.16, 0.1), Vector3(0, 0.94, 0.78), Color(1.0, 0.95, 0.7))
-	_box(_model, Vector3(0.22, 0.12, 0.08), Vector3(0, 0.86, -0.86), Color(0.75, 0.14, 0.12))
+	_brake_lights.append(_box(_model, Vector3(0.22, 0.12, 0.08),
+		Vector3(0, 0.86, -0.86), TAIL_OFF_COLOR))
 	_wheel(_model, Vector3(0, 0.36, 0.78), 0.36, 0.14)
 	_wheel(_model, Vector3(0, 0.36, -0.78), 0.36, 0.14)
 
@@ -599,6 +698,9 @@ func _build_cng() -> void:
 	for x in [-0.67, 0.67]:
 		_box(_model, Vector3(0.05, 0.9, 1.6), Vector3(x, 1.35, -0.2), paint.darkened(0.12))
 	_box(_model, Vector3(0.3, 0.16, 0.1), Vector3(0, 0.8, 1.12), Color(1.0, 0.95, 0.7))
+	for x in [-0.5, 0.5]:
+		_brake_lights.append(_box(_model, Vector3(0.18, 0.12, 0.08),
+			Vector3(x, 0.72, -1.14), TAIL_OFF_COLOR))
 	_wheel(_model, Vector3(0, 0.34, 1.0), 0.34, 0.16)
 	for x in [-0.6, 0.6]:
 		_wheel(_model, Vector3(x, 0.34, -1.0), 0.34, 0.18)
@@ -617,6 +719,9 @@ func _build_truck() -> void:
 		for z in [2.0, -2.6, -1.2]:
 			_wheel(_model, Vector3(x, 0.48, z), 0.48, 0.3)
 	_box(_model, Vector3(2.2, 0.18, 0.3), Vector3(0, 0.5, 3.05), Color(0.22, 0.22, 0.24))
+	for x in [-0.9, 0.9]:
+		_brake_lights.append(_box(_model, Vector3(0.3, 0.2, 0.1),
+			Vector3(x, 1.0, -2.95), TAIL_OFF_COLOR))
 
 
 func _box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
@@ -654,7 +759,8 @@ func _build_car() -> void:
 	# Rear window and tail lights: the car has to read from the chase camera.
 	_box(_model, Vector3(1.34, 0.32, 0.06), Vector3(0, 1.2, -1.09), Color(0.12, 0.16, 0.2))
 	for x in [-0.66, 0.66]:
-		_box(_model, Vector3(0.3, 0.14, 0.08), Vector3(x, 0.82, -2.06), Color(0.72, 0.16, 0.12))
+		_brake_lights.append(_box(_model, Vector3(0.3, 0.14, 0.08),
+			Vector3(x, 0.82, -2.06), TAIL_OFF_COLOR))
 	_box(_model, Vector3(1.9, 0.16, 0.28), Vector3(0, 0.5, 2.05), Color(0.22, 0.22, 0.24))
 	_box(_model, Vector3(1.9, 0.16, 0.28), Vector3(0, 0.5, -2.05), Color(0.22, 0.22, 0.24))
 	for x in [-0.62, 0.62]:
@@ -685,6 +791,9 @@ func _build_jeep() -> void:
 	_box(_model, Vector3(1.7, 0.5, 1.3), Vector3(0, 1.25, -0.7), paint.darkened(0.08))
 	_box(_model, Vector3(1.72, 0.4, 0.1), Vector3(0, 1.35, 0.2), Color(0.16, 0.2, 0.18))
 	_box(_model, Vector3(1.9, 0.18, 0.3), Vector3(0, 0.55, 1.9), Color(0.2, 0.22, 0.19))
+	for x in [-0.6, 0.6]:
+		_brake_lights.append(_box(_model, Vector3(0.26, 0.16, 0.08),
+			Vector3(x, 0.9, -1.9), TAIL_OFF_COLOR))
 	# Spare wheel on the back.
 	var spare := _wheel(_model, Vector3(0, 0.95, -1.95), 0.34, 0.2)
 	_wheels.erase(spare)

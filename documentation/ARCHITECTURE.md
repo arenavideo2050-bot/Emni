@@ -62,6 +62,8 @@ Gameplay systems (non-autoload):
 | `InteriorBuilder` | Two baked rooms far off the map; `enter()` / `exit_room()` put the player in and back on the pavement (Phase 24) |
 | `BuildingDoor` | Street and exit doors, interactable, remembers the door you came through (Phase 24) |
 | `HeistSafe` | The clock-tower yard safe: three seconds of work, then the police (Phase 24) |
+| `PlayerCombat` | Fists, pistol, rifle, automatic rifle (holds down) and shotgun (eight pellets with falloff); muzzle flash and per-weapon recoil (Phase 25) |
+| `DriveableVehicle` | Brake lights, weight transfer and tyre smoke from `update_feedback()` (Phase 25) |
 | `PoliceCheckpost` / `SprayGarage` / `CarDealer` | Road-side systems (Phases 10, 11, 15) |
 
 ## 1b. Combat and mission completion (Phase 7)

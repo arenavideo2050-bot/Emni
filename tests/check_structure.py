@@ -89,6 +89,7 @@ REQUIRED_FILES = [
     "data/missions/mission_2024_06.json",
     "data/documents/document_2024_heist.json",
     "documentation/PHASE_24_PLAN.md",
+    "documentation/PHASE_25_PLAN.md",
     "scenes/vehicles/patrol_helicopter.tscn",
     "scripts/combat/pursuit_director.gd",
     "scripts/player/player_combat.gd",
@@ -426,6 +427,35 @@ for lang in ["en", "bn"]:
                 "hud_interior_leave", "place_teahouse", "place_shop",
                 "hud_prompt_safe", "hud_safe_open", "mission_2024_06_title",
                 "mission_2024_06_obj_2", "doc_2024_heist_body", "touch_cover", "touch_phone"]:
+        check(key in keys, f"{lang}.csv is missing {key}")
+
+# 8. Phase 25: two new guns, muzzle flash and the car telling you things.
+combat = ROOT / "scripts/player/player_combat.gd"
+if combat.is_file():
+    text = combat.read_text(encoding="utf-8")
+    for needle in ['"auto_rifle"', '"shotgun"', "func _fire_spread(", "func _pellet_target(",
+                   "func _muzzle_flash(", "PELLET_YAW", "FULL_DAMAGE_RANGE"]:
+        check(needle in text, f"player_combat.gd is missing {needle}")
+    check('"auto": true' in text, "the automatic rifle does not hold down")
+    check('"pellets": 8' in text, "the shotgun does not throw a pattern")
+
+vehicle = (ROOT / "scripts/vehicles/vehicle.gd").read_text(encoding="utf-8")
+for needle in ["func update_feedback(", "func spawn_smoke_puff(", "func brake_lights_on(",
+               "func model_tilt(", "_brake_lights.append("]:
+    check(needle in vehicle, f"vehicle.gd is missing {needle}")
+
+pickup = (ROOT / "scripts/combat/weapon_pickup.gd").read_text(encoding="utf-8")
+check("var despawn" in pickup, "weapon_pickup.gd cannot be placed permanently")
+check('"shotgun"' in pickup, "the pickup has no shotgun shape")
+check('"auto_rifle"' in pickup, "the pickup has no automatic rifle shape")
+
+world = (ROOT / "scripts/systems/world_builder.gd").read_text(encoding="utf-8")
+check("_spawn_field_weapons()" in world, "world_builder.gd does not place the new guns")
+
+for lang in ["en", "bn"]:
+    rows = list(csv.reader(open(ROOT / f"localization/{lang}.csv", encoding="utf-8")))
+    keys = {row[0] for row in rows[1:] if row}
+    for key in ["weapon_auto_rifle", "weapon_shotgun"]:
         check(key in keys, f"{lang}.csv is missing {key}")
 
 if failures:

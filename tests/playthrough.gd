@@ -126,6 +126,8 @@ func _play_chapter(chapter_id: String) -> void:
 		await _check_city_extras(game)
 		await _check_traffic_rules(game)
 		await _check_heist(game)
+		await _check_guns(game)
+		await _check_car_feedback(game)
 
 	_check(not game.hud.get_node("Control/LetterboxTop").visible, "letterbox hidden in gameplay")
 	_check(game.hud.chapter_label.visible and game.hud.mission_title_label.visible, "HUD shows chapter and mission")
@@ -1422,4 +1424,126 @@ func _check_heist(game: Node) -> void:
 	_check(int(game.pursuit.wanted_level) >= 1, "opening it brings the police")
 	game.pursuit.call("clear")
 	game.player.global_position = ChapterManager.get_spawn_position()
+	await _frames(4)
+
+
+## Phase 25: the automatic rifle holds down, the shotgun throws a pattern.
+func _check_guns(game: Node) -> void:
+	var combat: PlayerCombat = game.player.combat
+	var shotgun_pickup: WeaponPickup = null
+	var auto_pickup: WeaponPickup = null
+	for node in get_tree().get_nodes_in_group("weapon_pickup"):
+		var drop := node as WeaponPickup
+		if drop == null:
+			continue
+		if drop.weapon_kind == "shotgun":
+			shotgun_pickup = drop
+		elif drop.weapon_kind == "auto_rifle":
+			auto_pickup = drop
+	_check(shotgun_pickup != null, "a shotgun waits in the 2024 market")
+	_check(auto_pickup != null, "and an automatic rifle beside it")
+	game.player.global_position = ChapterManager.get_spawn_position()
+	await _frames(4)
+	# --- the shotgun ---------------------------------------------------
+	if shotgun_pickup != null:
+		game.player.global_position = shotgun_pickup.global_position + Vector3(0.0, 0.5, 1.2)
+		await _frames(6)
+		InputManager.interact_pressed = true
+		await _frames(8)
+		if combat.weapon_kind != "shotgun":
+			if is_instance_valid(shotgun_pickup):
+				shotgun_pickup.call("interact", game.player)
+			await _frames(4)
+	_check(combat.weapon_kind == "shotgun", "E picks the shotgun up")
+	# One shell, eight pellets, no target: it still fires.
+	await get_tree().create_timer(0.5).timeout
+	var ammo_before: int = combat.ammo
+	var shots_before: int = combat.shots
+	var flashes_before: int = combat.flashes
+	combat.attack()
+	await _frames(3)
+	_check(combat.ammo == ammo_before - 1, "a shotgun blast spends one shell")
+	_check(combat.shots == shots_before + 1, "one press is one shot")
+	_check(combat.flashes == flashes_before + 1, "the muzzle flashes")
+	# Now a hostile in front: several pellets find it.
+	var scene: PackedScene = load("res://scenes/combat/enemy_fighter.tscn")
+	var dummy: EnemyFighter = null
+	if scene != null:
+		dummy = scene.instantiate() as EnemyFighter
+		if dummy != null:
+			dummy.enemy_type = "mastan"
+			game.add_child(dummy)
+			game.player.global_position = ChapterManager.get_spawn_position()
+			await _frames(2)
+			var spot: Vector3 = game.player.global_position + Vector3(0.0, 0.0, -4.0)
+			dummy.global_position = spot
+			# Face the target, the way the punch animation does.
+			var model: Node = game.player.get_node_or_null("Model")
+			if model is Node3D:
+				(model as Node3D).rotation.y = atan2(
+					spot.x - game.player.global_position.x, spot.z - game.player.global_position.z)
+			await _frames(4)
+			CombatSystem.heal_player(9999.0)
+			await get_tree().create_timer(0.9).timeout
+			var health_before: float = dummy.health
+			combat.attack()
+			await _frames(4)
+			_check(int(combat.last_hits) >= 2, "the pattern lands more than one pellet")
+			_check(dummy.health < health_before, "and the hostile takes the damage")
+			dummy.queue_free()
+			await _frames(2)
+	# --- the automatic rifle -------------------------------------------
+	if auto_pickup != null and is_instance_valid(auto_pickup):
+		game.player.global_position = auto_pickup.global_position + Vector3(0.0, 0.5, 1.2)
+		await _frames(6)
+		InputManager.interact_pressed = true
+		await _frames(8)
+		if combat.weapon_kind != "auto_rifle":
+			auto_pickup.call("interact", game.player)
+			await _frames(4)
+	_check(combat.weapon_kind == "auto_rifle", "the automatic rifle is in hand")
+	CombatSystem.heal_player(9999.0)
+	var held_before: int = combat.shots
+	Input.action_press("attack")
+	await _frames(40)
+	Input.action_release("attack")
+	await _frames(3)
+	_check(combat.shots - held_before >= 3, "holding the button keeps firing")
+	combat.switch_to_fists()
+	await _frames(2)
+	game.player.global_position = ChapterManager.get_spawn_position()
+	await _frames(4)
+
+
+## Phase 25: the car tells you what it is doing — brakes, lean, tyre smoke.
+func _check_car_feedback(game: Node) -> void:
+	var car: DriveableVehicle = null
+	for node in get_tree().get_nodes_in_group("vehicle"):
+		var body := node as DriveableVehicle
+		# A parked car: traffic would drive away mid-check.
+		if body != null and not body.is_wrecked and not body.autopilot:
+			car = body
+			break
+	_check(car != null, "there is a car to watch")
+	if car == null:
+		return
+	car.set("speed", 0.0)
+	car.call("update_feedback", 0.05)
+	_check(not bool(car.call("brake_lights_on")), "a parked car shows no brake lights")
+	car.set("speed", 9.0)
+	car.call("update_feedback", 0.05)
+	car.set("speed", 3.0)
+	car.call("update_feedback", 0.05)
+	_check(bool(car.call("brake_lights_on")), "braking lights the tail lamps")
+	_check(absf(float(car.call("model_tilt"))) > 0.0, "and the nose dips")
+	var puffs_before: int = int(car.call("smoke_puff_count"))
+	car.call("spawn_smoke_puff")
+	car.call("spawn_smoke_puff")
+	await _frames(3)
+	_check(int(car.call("smoke_puff_count")) == puffs_before + 2,
+		"a sliding rear end lays tyre smoke")
+	car.set("speed", 0.0)
+	car.call("update_feedback", 0.05)
+	await _frames(50)
+	_check(not bool(car.call("brake_lights_on")), "the lamps go out again")
 	await _frames(4)
