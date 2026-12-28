@@ -75,3 +75,21 @@ say what it is doing with its body and its lamps.
   smoke puffs, lamps out again).
 * `tests/check_structure.py` gates the new functions, the pickup shapes, the
   field spawns and the locale keys.
+
+## Verified (CI)
+
+Green on `f85ba40` (`test` + `web`):
+
+| what | result |
+|---|---|
+| scripts loaded | **98 files, 0 failures** |
+| unit checks | **893 passed** (2 new Phase 25 suites) |
+| playthrough | **0 failures**, all **32 missions** |
+| pack check | **0 missing** |
+| locale keys | **464** per locale (en + bn) |
+| archive records | **26** |
+| web smoke | PC + phone in Chromium, 0 console errors |
+
+One fix on the way: the playthrough compared the automatic rifle's belt to a
+hard-coded 60 while `equip()` *adds* to the shared pool — it now compares the
+belt to itself.
