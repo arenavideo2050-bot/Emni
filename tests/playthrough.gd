@@ -1390,15 +1390,10 @@ func _check_traffic_rules(game: Node) -> void:
 	await _frames(40)
 	_check(int(car.call("honk_count")) > horn_before, "the driver honks at the player")
 	# Step out of the road, or the driver would keep braking for us. The rest
-	# of the traffic steps aside too: this check is about the light, and since
-	# Phase 26 a car queues behind anything stopped in its lane.
-	var moved: Array = []
-	for node in game.traffic.get_children():
-		var body := node as DriveableVehicle
-		if body == null or body == car:
-			continue
-		moved.append([body, body.global_position])
-		body.global_position += Vector3(0.0, 0.0, -90.0)
+	# of the traffic (police cars included) steps aside too: this check is about
+	# the light, and since Phase 26 a car queues behind anything stopped in its
+	# lane.
+	var moved: Array = _park_everyone_but([car])
 	game.player.global_position = car.global_position + Vector3(9.0, 0.4, 0.0)
 	await _frames(4)
 	game.traffic_signal.call("force_phase", "green")
@@ -1417,10 +1412,7 @@ func _check_traffic_rules(game: Node) -> void:
 		car.speed, str(car.call("yield_reason")), float(car.call("lane_offset")),
 		str(car.call("is_overtaking")), neighbours]
 	_check(car.speed > 0.5, "the car pulls away on green [" + probe + "]")
-	for entry in moved:
-		var body := entry[0] as DriveableVehicle
-		if body != null and is_instance_valid(body):
-			body.global_position = entry[1]
+	_restore_parked(moved)
 	game.player.global_position = ChapterManager.get_spawn_position()
 	await _frames(4)
 
@@ -1579,6 +1571,35 @@ func _check_car_feedback(game: Node) -> void:
 	await _frames(4)
 
 
+## Push every vehicle that is not in `keep` far down the map and remember
+## where it was. Traffic checks measure one car at a time, and since Phase 26
+## a car will queue behind anything stopped in its lane. Returns the notebook.
+func _park_everyone_but(keep: Array) -> Array:
+	var moved: Array = []
+	for node in get_tree().get_nodes_in_group("vehicle"):
+		var body := node as DriveableVehicle
+		if body == null or not is_instance_valid(body):
+			continue
+		if keep.has(body) or body.driver != null:
+			continue
+		moved.append([body, body.global_position, body.rotation.y, body.autopilot])
+		body.global_position += Vector3(0.0, 0.0, -120.0)
+		body.set("speed", 0.0)
+	return moved
+
+
+## Put every car of a notebook back, exactly where and how it was found.
+func _restore_parked(moved: Array) -> void:
+	for entry in moved:
+		var body := entry[0] as DriveableVehicle
+		if body == null or not is_instance_valid(body):
+			continue
+		body.global_position = entry[1]
+		body.rotation.y = float(entry[2])
+		body.set("speed", 0.0)
+		body.set("autopilot", bool(entry[3]))
+
+
 ## Phase 26: traffic keeps a lane, queues behind a stopped car, passes a slow
 ## one, and gives way on the zebra.
 func _check_traffic_lanes(game: Node) -> void:
@@ -1607,11 +1628,8 @@ func _check_traffic_lanes(game: Node) -> void:
 		break
 	if zebra != null:
 		game.player.global_position = zebra.global_position + Vector3(0.0, 0.6, 30.0)
-	# Park the rest of the traffic out of the way for these measurements.
-	for car in cars:
-		var body := car as DriveableVehicle
-		if body != lead and body != other:
-			body.global_position += Vector3(0.0, 0.0, -90.0)
+	# Park everything else out of the way for these measurements.
+	var parked: Array = _park_everyone_but([lead, other])
 	await _frames(4)
 	_check(absf(float(lead.call("lane_offset")) - DriveableVehicle.LANE_OFFSET) < 0.01,
 		"a traffic car keeps to its lane")
@@ -1650,6 +1668,9 @@ func _check_traffic_lanes(game: Node) -> void:
 	if crossing != null:
 		_check(not bool(crossing.call("is_occupied")), "nobody is on it yet")
 		lead.global_position = crossing.global_position + Vector3(0.0, 0.3, 5.0)
+		var to_zebra: Vector3 = crossing.global_position - lead.global_position
+		to_zebra.y = 0.0
+		lead.rotation.y = atan2(to_zebra.x, to_zebra.z)
 		game.player.global_position = crossing.global_position + Vector3(0.0, 0.6, 0.0)
 		await _frames(12)
 		_check(bool(crossing.call("is_occupied")), "the player is standing on the stripes")
@@ -1659,6 +1680,7 @@ func _check_traffic_lanes(game: Node) -> void:
 		await _frames(10)
 		_check(not bool(crossing.call("is_occupied")), "the crossing clears again")
 	# Put the street back the way it was.
+	_restore_parked(parked)
 	for entry in saved:
 		var body := entry[0] as DriveableVehicle
 		if body != null and is_instance_valid(body):
