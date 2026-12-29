@@ -1628,11 +1628,16 @@ func _check_traffic_lanes(game: Node) -> void:
 		break
 	if zebra != null:
 		game.player.global_position = zebra.global_position + Vector3(0.0, 0.6, 30.0)
-	# Park everything else out of the way for these measurements.
+	# Park everything else out of the way for these measurements, and put the
+	# lead car back in its own lane if it happened to be mid-pass.
 	var parked: Array = _park_everyone_but([lead, other])
+	lead.set("_lane_side", 1.0)
+	lead.set("_overtake_timer", 0.0)
+	lead.set("_overtake_cooldown", 99.0)
+	lead.set("speed", 0.0)
 	await _frames(4)
 	_check(absf(float(lead.call("lane_offset")) - DriveableVehicle.LANE_OFFSET) < 0.01,
-		"a traffic car keeps to its lane")
+		"a traffic car keeps to its lane [%.2f]" % float(lead.call("lane_offset")))
 	# --- queue ---------------------------------------------------------
 	var forward: Vector3 = lead.global_transform.basis.z
 	forward.y = 0.0
@@ -1646,7 +1651,10 @@ func _check_traffic_lanes(game: Node) -> void:
 	lead.set("speed", 0.0)
 	lead.set("_overtake_cooldown", 99.0)
 	await _frames(20)
-	_check(str(lead.call("yield_reason")) == "queue", "it queues behind a stopped car")
+	_check(str(lead.call("yield_reason")) == "queue",
+		"it queues behind a stopped car [reason '%s', lane %.2f, overtaking %s]" % [
+			str(lead.call("yield_reason")), float(lead.call("lane_offset")),
+			str(lead.call("is_overtaking"))])
 	# --- overtake ------------------------------------------------------
 	other.global_position = lead.global_position + forward * 6.0
 	other.set("speed", 1.5)
