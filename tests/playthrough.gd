@@ -1389,7 +1389,16 @@ func _check_traffic_rules(game: Node) -> void:
 	game.player.global_position = car.global_position + Vector3(1.5, 0.4, 0.0)
 	await _frames(40)
 	_check(int(car.call("honk_count")) > horn_before, "the driver honks at the player")
-	# Step out of the road, or the driver would keep braking for us.
+	# Step out of the road, or the driver would keep braking for us. The rest
+	# of the traffic steps aside too: this check is about the light, and since
+	# Phase 26 a car queues behind anything stopped in its lane.
+	var moved: Array = []
+	for node in game.traffic.get_children():
+		var body := node as DriveableVehicle
+		if body == null or body == car:
+			continue
+		moved.append([body, body.global_position])
+		body.global_position += Vector3(0.0, 0.0, -90.0)
 	game.player.global_position = car.global_position + Vector3(9.0, 0.4, 0.0)
 	await _frames(4)
 	game.traffic_signal.call("force_phase", "green")
@@ -1397,6 +1406,10 @@ func _check_traffic_rules(game: Node) -> void:
 	_check(not bool(game.traffic_signal.call("is_red")), "the junction clears")
 	await _frames(10)
 	_check(car.speed > 0.5, "the car pulls away on green")
+	for entry in moved:
+		var body := entry[0] as DriveableVehicle
+		if body != null and is_instance_valid(body):
+			body.global_position = entry[1]
 	game.player.global_position = ChapterManager.get_spawn_position()
 	await _frames(4)
 
