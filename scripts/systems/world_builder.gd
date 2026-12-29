@@ -986,6 +986,7 @@ func _post_build(chapter: String) -> void:
 		_spawn_1971_signal_fire()
 		_spawn_1971_ferry()
 	_spawn_building_doors()
+	_spawn_pedestrian_crossing()
 	if SaveSystem.get_current_chapter() == "chapter_2024":
 		_spawn_heist_safe()
 		_spawn_field_weapons()
@@ -999,6 +1000,14 @@ func _spawn_1971_boat() -> void:
 	boat.global_position = Vector3(0.0, 0.16, -26.2)
 	# Bow up the river: a boat at the dock waits pointing at the far bank.
 	boat.rotation.y = PI
+
+
+## Phase 26: the zebra the traffic actually stops for, on the rickshaw road.
+func _spawn_pedestrian_crossing() -> void:
+	var crossing := PedestrianCrossing.new()
+	crossing.position = Vector3(4.0, 0.02, 3.4)
+	crossing.rotation.y = PI * 0.5
+	add_child(crossing)
 
 
 ## Phase 25: two guns left in the 2024 market — the automatic rifle and the

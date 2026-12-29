@@ -74,6 +74,8 @@ func _ready() -> void:
 	_test_pad_and_touch()
 	_test_new_guns()
 	_test_car_feedback()
+	_test_traffic_lanes()
+	_test_crossing()
 
 	if _failures == 0:
 		print("ALL TESTS PASSED (%d checks)" % _checks)
@@ -1572,3 +1574,53 @@ func _test_car_feedback() -> void:
 	body.free()
 	_check(int(car.call("smoke_puff_count")) == 0, "no smoke until the rear slides")
 	car.free()
+
+
+## Phase 26: lanes, queues, overtaking and why a car is standing still.
+func _test_traffic_lanes() -> void:
+	var script: GDScript = load("res://scripts/vehicles/vehicle.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "vehicle.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(float(consts.get("LANE_OFFSET", 0.0)) > 0.5, "traffic keeps a lane")
+	_check(float(consts.get("QUEUE_GAP", 0.0)) > 2.0, "there is room to queue")
+	_check(float(consts.get("OVERTAKE_SECONDS", 0.0)) > 1.0, "a pass takes a moment")
+	_check(float(consts.get("CROSSING_RANGE", 0.0)) > 2.0, "cars see a crossing early")
+	var car: Node3D = script.new()
+	if car == null:
+		return
+	car.set("autopilot", true)
+	_check(absf(float(car.call("lane_offset")) - float(consts.get("LANE_OFFSET"))) < 0.001,
+		"an autopilot car sits in its lane")
+	_check(str(car.call("yield_reason")) == "", "and is not waiting for anything")
+	_check(not bool(car.call("is_overtaking")), "and is not passing anybody")
+	car.set("autopilot", false)
+	_check(absf(float(car.call("lane_offset"))) < 0.001, "a parked car has no lane")
+	car.free()
+
+
+## Phase 26: the zebra knows when somebody is on it.
+func _test_crossing() -> void:
+	var script: GDScript = load("res://scripts/world/pedestrian_crossing.gd")
+	if script == null or not script.can_instantiate():
+		_check(false, "pedestrian_crossing.gd loads")
+		return
+	var consts: Dictionary = script.get_script_constant_map()
+	_check(int(consts.get("STRIPE_COUNT", 0)) >= 4, "the zebra has stripes")
+	_check(float(consts.get("RADIUS", 0.0)) > 1.0, "the crossing has a width")
+	var crossing: Node3D = script.new()
+	if crossing == null:
+		return
+	add_child(crossing)
+	_check(not bool(crossing.call("is_occupied")), "an empty crossing is clear")
+	_check(int(crossing.call("occupant_count")) == 0, "with nobody on it")
+	var walker := Node3D.new()
+	walker.add_to_group("pedestrian")
+	add_child(walker)
+	walker.global_position = crossing.global_position + Vector3(0.0, 0.0, 1.0)
+	_check(bool(crossing.call("is_occupied")), "a pedestrian is seen")
+	walker.global_position = crossing.global_position + Vector3(0.0, 0.0, 20.0)
+	_check(not bool(crossing.call("is_occupied")), "and the crossing clears again")
+	walker.queue_free()
+	crossing.queue_free()

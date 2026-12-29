@@ -37,6 +37,16 @@ var throttle_override: float = 0.0
 ## Phase 22: handbrake. Space in a vehicle locks the rear and lets the back
 ## step out; the HUD and the camera both read `drifting`.
 const DRIFT_STEER_BOOST := 2.1
+## Phase 26: lane discipline, queues, overtaking and zebra crossings.
+const LANE_OFFSET := 1.7          ## metres to the left of the route line
+const OVERTAKE_OFFSET := 1.7      ## the swing into the other lane
+const OVERTAKE_SECONDS := 3.2
+const OVERTAKE_COOLDOWN := 4.0
+const OVERTAKE_LOOKAHEAD := 9.0
+const OVERTAKE_FASTER_BY := 1.0   ## only pass something meaningfully slower
+const QUEUE_GAP := 6.5
+const QUEUE_SLOW := 2.0           ## a car this much slower is a queue
+const CROSSING_RANGE := 7.0
 ## Phase 25: brake lights, weight transfer and tyre smoke.
 const SMOKE_INTERVAL := 0.07
 const TILT_MAX := 0.055
@@ -50,6 +60,11 @@ const DRIFT_SPEED_FLOOR := 0.55
 var drifting: bool = false
 var _honk_cooldown: float = 0.0
 var _honks: int = 0
+## Phase 26 traffic state.
+var _lane_side: float = 1.0
+var _overtake_timer: float = 0.0
+var _overtake_cooldown: float = 0.0
+var _yield: String = ""
 ## Phase 25 feedback state.
 var _brake_lights: Array = []
 var _brake_on: bool = false
@@ -390,25 +405,45 @@ func _drive_by_player(delta: float) -> void:
 
 func _drive_autopilot(delta: float) -> void:
 	_honk_cooldown = maxf(_honk_cooldown - delta, 0.0)
+	_overtake_timer = maxf(_overtake_timer - delta, 0.0)
+	_overtake_cooldown = maxf(_overtake_cooldown - delta, 0.0)
 	if waypoints.is_empty():
+		_yield = ""
 		speed = move_toward(speed, 0.0, brake * delta)
 		return
+	var forward := _travel_direction()
 	# Dhaka drivers brake for pedestrians (and it keeps traffic from
 	# shoving the player around during a mission).
 	if _player_close():
+		_yield = "player"
 		if _player_within(HONK_RANGE):
 			_honk()
 		speed = move_toward(speed, 0.0, brake * 1.5 * delta)
 		return
 	# Phase 24: a red light means a red light.
 	if _waiting_for_signal():
+		_yield = "signal"
 		speed = move_toward(speed, 0.0, brake * 1.8 * delta)
 		return
+	# Phase 26: somebody on the zebra has the right of way.
+	if _crossing_blocked():
+		_yield = "pedestrian"
+		speed = move_toward(speed, 0.0, brake * 1.4 * delta)
+		return
+	_update_overtake(forward, delta)
+	# A queue only forms when we are not already pulling out to pass.
+	if _overtake_timer <= 0.0 and _queued_behind(forward):
+		_yield = "queue"
+		speed = move_toward(speed, 0.0, brake * 1.6 * delta)
+		return
+	_yield = ""
 	var point: Variant = waypoints[_waypoint_index % waypoints.size()]
 	if not (point is Array) or (point as Array).size() < 3:
 		return
 	var raw := point as Array
 	var target := Vector3(float(raw[0]), 0.0, float(raw[2]))
+	# Keep to the lane: the route line is the middle of the road, not the car.
+	target += _lane_left(forward) * lane_offset()
 	var to := target - global_position
 	to.y = 0.0
 	if to.length() < 2.5:
@@ -417,6 +452,117 @@ func _drive_autopilot(delta: float) -> void:
 	var desired := atan2(to.x, to.z)
 	rotation.y = lerp_angle(rotation.y, desired, 2.0 * delta)
 	speed = move_toward(speed, max_speed * 0.55, acceleration * delta)
+
+
+## Which side of the route line this car sits on, in metres. Positive is the
+## car's own lane; negative means it is out passing somebody.
+func lane_offset() -> float:
+	if not autopilot:
+		return 0.0
+	return LANE_OFFSET * _lane_side
+
+
+func is_overtaking() -> bool:
+	return _overtake_timer > 0.0
+
+
+## Why this car is standing still: "", "player", "signal", "pedestrian",
+## "queue". The HUD, the tests and (one day) a traffic sergeant read this.
+func yield_reason() -> String:
+	return _yield
+
+
+## The direction the car is pointed, flattened onto the ground.
+func _travel_direction() -> Vector3:
+	var forward := global_transform.basis.z
+	forward.y = 0.0
+	if forward.length() < 0.01:
+		return Vector3(0.0, 0.0, 1.0)
+	return forward.normalized()
+
+
+## Left of a forward vector, on the ground plane.
+func _lane_left(forward: Vector3) -> Vector3:
+	return Vector3(forward.z, 0.0, -forward.x)
+
+
+## Start a pass when something meaningfully slower is up the road and the far
+## lane has room. Ends on its own after `OVERTAKE_SECONDS`.
+func _update_overtake(forward: Vector3, _delta: float) -> void:
+	if _overtake_timer > 0.0:
+		return
+	if _overtake_cooldown > 0.0:
+		_lane_side = 1.0
+		return
+	var ahead := _car_ahead(forward, OVERTAKE_LOOKAHEAD)
+	if ahead == null:
+		_lane_side = 1.0
+		return
+	if absf(speed) < absf(ahead.speed) + OVERTAKE_FASTER_BY:
+		_lane_side = 1.0
+		return
+	if _car_ahead(forward, OVERTAKE_LOOKAHEAD, -1.0) != null:
+		# Somebody is already out there; wait our turn.
+		_lane_side = 1.0
+		return
+	_overtake_timer = OVERTAKE_SECONDS
+	_overtake_cooldown = OVERTAKE_SECONDS + OVERTAKE_COOLDOWN
+	_lane_side = -1.0
+	AudioManager.play_horn()
+
+
+## Somebody stopped or crawling in front of us, nose to tail.
+func _queued_behind(forward: Vector3) -> bool:
+	var ahead := _car_ahead(forward, QUEUE_GAP)
+	if ahead == null:
+		return false
+	if absf(ahead.speed) < 1.0:
+		return true
+	return absf(speed) - absf(ahead.speed) > QUEUE_SLOW
+
+
+## The nearest other vehicle up the road in front of us, within `distance`.
+## `side` 1.0 looks down our own lane offset, -1.0 down the other one.
+func _car_ahead(forward: Vector3, distance: float, side: float = 1.0) -> DriveableVehicle:
+	if not is_inside_tree():
+		return null
+	var best: DriveableVehicle = null
+	var best_gap := distance
+	for node in get_tree().get_nodes_in_group("vehicle"):
+		var other := node as DriveableVehicle
+		if other == null or other == self or not is_instance_valid(other):
+			continue
+		var offset: Vector3 = other.global_position - global_position
+		offset.y = 0.0
+		var gap := offset.length()
+		if gap < 0.8 or gap > best_gap:
+			continue
+		if forward.dot(offset / gap) < 0.7:
+			continue
+		# Which lane is it in? Positive is our own, negative the far one.
+		var lateral := _lane_left(forward).dot(offset)
+		if side > 0.0 and lateral < -0.6:
+			continue
+		if side < 0.0 and lateral > -0.6:
+			continue
+		best = other
+		best_gap = gap
+	return best
+
+
+## A zebra crossing with somebody on it, close enough to matter.
+func _crossing_blocked() -> bool:
+	if not is_inside_tree():
+		return false
+	for node in get_tree().get_nodes_in_group("pedestrian_crossing"):
+		var crossing := node as Node3D
+		if crossing == null or not is_instance_valid(crossing):
+			continue
+		if global_position.distance_to(crossing.global_position) > CROSSING_RANGE:
+			continue
+		if crossing.has_method("is_occupied") and bool(crossing.call("is_occupied")):
+			return true
+	return false
 
 
 ## Chasers drive straight at the player, slowing when they get close.

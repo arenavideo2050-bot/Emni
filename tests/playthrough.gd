@@ -125,6 +125,7 @@ func _play_chapter(chapter_id: String) -> void:
 		await _check_city_police(game)
 		await _check_city_extras(game)
 		await _check_traffic_rules(game)
+		await _check_traffic_lanes(game)
 		await _check_heist(game)
 		await _check_guns(game)
 		await _check_car_feedback(game)
@@ -1552,3 +1553,95 @@ func _check_car_feedback(game: Node) -> void:
 	await _frames(50)
 	_check(not bool(car.call("brake_lights_on")), "the lamps go out again")
 	await _frames(4)
+
+
+## Phase 26: traffic keeps a lane, queues behind a stopped car, passes a slow
+## one, and gives way on the zebra.
+func _check_traffic_lanes(game: Node) -> void:
+	var cars: Array = []
+	for node in game.traffic.get_children():
+		var car := node as DriveableVehicle
+		if car != null and car.autopilot:
+			cars.append(car)
+	_check(cars.size() >= 2, "two traffic cars to watch")
+	if cars.size() < 2:
+		return
+	var lead: DriveableVehicle = cars[0]
+	var other: DriveableVehicle = cars[1]
+	# Remember the street so the rest of the run finds it where it left it.
+	var saved: Array = []
+	for car in cars:
+		var body := car as DriveableVehicle
+		saved.append([body, body.global_position, body.rotation.y])
+	game.player.global_position = ChapterManager.get_spawn_position()
+	game.traffic_signal.call("force_phase", "green")
+	await _frames(4)
+	# Keep the player clear of the zebra while the queue is measured.
+	var zebra: Node3D = null
+	for node in get_tree().get_nodes_in_group("pedestrian_crossing"):
+		zebra = node as Node3D
+		break
+	if zebra != null:
+		game.player.global_position = zebra.global_position + Vector3(0.0, 0.6, 30.0)
+	# Park the rest of the traffic out of the way for these measurements.
+	for car in cars:
+		var body := car as DriveableVehicle
+		if body != lead and body != other:
+			body.global_position += Vector3(0.0, 0.0, -90.0)
+	await _frames(4)
+	_check(absf(float(lead.call("lane_offset")) - DriveableVehicle.LANE_OFFSET) < 0.01,
+		"a traffic car keeps to its lane")
+	# --- queue ---------------------------------------------------------
+	var forward: Vector3 = lead.global_transform.basis.z
+	forward.y = 0.0
+	if forward.length() < 0.01:
+		forward = Vector3(0.0, 0.0, 1.0)
+	forward = forward.normalized()
+	# A stopped car: it is not on autopilot for the measurement, so it stays put.
+	other.set("autopilot", false)
+	other.global_position = lead.global_position + forward * 4.0
+	other.set("speed", 0.0)
+	lead.set("speed", 0.0)
+	lead.set("_overtake_cooldown", 99.0)
+	await _frames(20)
+	_check(str(lead.call("yield_reason")) == "queue", "it queues behind a stopped car")
+	# --- overtake ------------------------------------------------------
+	other.global_position = lead.global_position + forward * 6.0
+	other.set("speed", 1.5)
+	lead.set("speed", 6.0)
+	lead.set("_overtake_cooldown", 0.0)
+	await _frames(20)
+	_check(bool(lead.call("is_overtaking")), "a slow car ahead is worth passing")
+	_check(float(lead.call("lane_offset")) < 0.0, "and the pass swings into the far lane")
+	# --- zebra crossing ------------------------------------------------
+	lead.set("_overtake_cooldown", 99.0)
+	other.global_position = other.global_position + Vector3(0.0, 0.0, -90.0)
+	other.set("autopilot", true)
+	game.traffic_signal.call("force_phase", "green")
+	var crossing: Node3D = null
+	for node in get_tree().get_nodes_in_group("pedestrian_crossing"):
+		crossing = node as Node3D
+		break
+	_check(crossing != null, "the city has a zebra crossing")
+	if crossing != null:
+		_check(not bool(crossing.call("is_occupied")), "nobody is on it yet")
+		lead.global_position = crossing.global_position + Vector3(0.0, 0.3, 5.0)
+		game.player.global_position = crossing.global_position + Vector3(0.0, 0.6, 0.0)
+		await _frames(12)
+		_check(bool(crossing.call("is_occupied")), "the player is standing on the stripes")
+		_check(str(lead.call("yield_reason")) == "pedestrian",
+			"and the car coming up to it brakes")
+		game.player.global_position = ChapterManager.get_spawn_position()
+		await _frames(10)
+		_check(not bool(crossing.call("is_occupied")), "the crossing clears again")
+	# Put the street back the way it was.
+	for entry in saved:
+		var body := entry[0] as DriveableVehicle
+		if body != null and is_instance_valid(body):
+			body.global_position = entry[1]
+			body.rotation.y = float(entry[2])
+			body.set("speed", 0.0)
+			body.set("_overtake_cooldown", 0.0)
+			body.set("autopilot", true)
+	game.player.global_position = ChapterManager.get_spawn_position()
+	await _frames(6)

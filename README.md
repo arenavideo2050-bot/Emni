@@ -131,6 +131,14 @@ finally talk: tail lamps light up under the brakes and while drifting, the body
 leans under power and dips on the brakes, and a sliding rear end lays tyre smoke
 that grows and fades. See `documentation/PHASE_25_PLAN.md`.
 
+**Phase 26 — traffic that behaves.** Cars now keep to a lane (`LANE_OFFSET`
+1.7 m off the route line) instead of driving down the middle of the road, queue
+behind a stopped car at the light (`yield_reason()` says `"queue"`), swing into
+the far lane to pass something slower and honk once, and brake for a **zebra
+crossing** that really is one: six painted stripes on the rickshaw road, and any
+pedestrian standing on the paint stops the traffic (`"pedestrian"`). See
+`documentation/PHASE_26_PLAN.md`.
+
 **Not yet verified:** real Windows and Android devices, touch controls
 by hand, performance, and an independent check of the historical text.
 **Not yet made:** Blender models, chapters after 1971.

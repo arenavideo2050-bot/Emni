@@ -90,6 +90,8 @@ REQUIRED_FILES = [
     "data/documents/document_2024_heist.json",
     "documentation/PHASE_24_PLAN.md",
     "documentation/PHASE_25_PLAN.md",
+    "documentation/PHASE_26_PLAN.md",
+    "scripts/world/pedestrian_crossing.gd",
     "scenes/vehicles/patrol_helicopter.tscn",
     "scripts/combat/pursuit_director.gd",
     "scripts/player/player_combat.gd",
@@ -457,6 +459,24 @@ for lang in ["en", "bn"]:
     keys = {row[0] for row in rows[1:] if row}
     for key in ["weapon_auto_rifle", "weapon_shotgun"]:
         check(key in keys, f"{lang}.csv is missing {key}")
+
+# 9. Phase 26: lanes, queues, overtaking and the zebra crossing.
+traffic = (ROOT / "scripts/vehicles/vehicle.gd").read_text(encoding="utf-8")
+for needle in ["LANE_OFFSET", "QUEUE_GAP", "OVERTAKE_SECONDS", "CROSSING_RANGE",
+               "func lane_offset(", "func is_overtaking(", "func yield_reason(",
+               "func _car_ahead(", "func _crossing_blocked("]:
+    check(needle in traffic, f"vehicle.gd is missing {needle}")
+
+crossing = ROOT / "scripts/world/pedestrian_crossing.gd"
+if crossing.is_file():
+    text = crossing.read_text(encoding="utf-8")
+    check('add_to_group("pedestrian_crossing")' in text,
+          "the crossing does not join the pedestrian_crossing group")
+    check("func is_occupied(" in text, "the crossing cannot be asked if it is busy")
+    check("STRIPE_COUNT" in text, "the zebra has no stripes")
+
+world = (ROOT / "scripts/systems/world_builder.gd").read_text(encoding="utf-8")
+check("_spawn_pedestrian_crossing()" in world, "world_builder.gd places no zebra crossing")
 
 if failures:
     print(f"\n{len(failures)} failure(s)")
