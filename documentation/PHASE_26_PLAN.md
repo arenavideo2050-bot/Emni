@@ -63,3 +63,23 @@ does it steer.
   lane offset, standing on the zebra gives `"pedestrian"`, and the street is put
   back exactly as it was found afterwards.
 * `tests/check_structure.py` gates the constants, the accessors and the zebra.
+
+## Verified (CI)
+
+Green on `f4c0d06` (`test` + `web`):
+
+| what | result |
+|---|---|
+| scripts loaded | **99 files, 0 failures** |
+| unit checks | **907 passed** (2 new Phase 26 suites) |
+| playthrough | **0 failures**, all **32 missions** |
+| pack check | **0 missing** |
+| locale keys | **464** per locale (en + bn) |
+| archive records | **26** |
+| web smoke | PC + phone in Chromium, 0 console errors |
+
+Three fixes on the way, all in the tests rather than the street: a queued police
+car was blocking the green-light check (every other vehicle is now parked out of
+the way first), the watched car had to be put back in its own lane before its
+offset was measured, and the zebra was moved off the junction and now only stops
+traffic that is actually facing it.
