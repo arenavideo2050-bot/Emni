@@ -550,15 +550,21 @@ func _car_ahead(forward: Vector3, distance: float, side: float = 1.0) -> Driveab
 	return best
 
 
-## A zebra crossing with somebody on it, close enough to matter.
+## A zebra crossing with somebody on it, in front of us and close enough.
 func _crossing_blocked() -> bool:
 	if not is_inside_tree():
 		return false
+	var forward := _travel_direction()
 	for node in get_tree().get_nodes_in_group("pedestrian_crossing"):
 		var crossing := node as Node3D
 		if crossing == null or not is_instance_valid(crossing):
 			continue
-		if global_position.distance_to(crossing.global_position) > CROSSING_RANGE:
+		var offset: Vector3 = crossing.global_position - global_position
+		offset.y = 0.0
+		var gap := offset.length()
+		if gap > CROSSING_RANGE or gap < 0.01:
+			continue
+		if forward.dot(offset / gap) < 0.2:
 			continue
 		if crossing.has_method("is_occupied") and bool(crossing.call("is_occupied")):
 			return true

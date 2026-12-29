@@ -1005,7 +1005,7 @@ func _spawn_1971_boat() -> void:
 ## Phase 26: the zebra the traffic actually stops for, on the rickshaw road.
 func _spawn_pedestrian_crossing() -> void:
 	var crossing := PedestrianCrossing.new()
-	crossing.position = Vector3(4.0, 0.02, 3.4)
+	crossing.position = Vector3(-6.0, 0.02, 3.4)
 	crossing.rotation.y = PI * 0.5
 	add_child(crossing)
 

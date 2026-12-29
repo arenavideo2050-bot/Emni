@@ -1405,7 +1405,18 @@ func _check_traffic_rules(game: Node) -> void:
 	await _frames(4)
 	_check(not bool(game.traffic_signal.call("is_red")), "the junction clears")
 	await _frames(10)
-	_check(car.speed > 0.5, "the car pulls away on green")
+	var neighbours := ""
+	for node in get_tree().get_nodes_in_group("vehicle"):
+		var body := node as DriveableVehicle
+		if body == null or body == car:
+			continue
+		var gap: float = body.global_position.distance_to(car.global_position)
+		if gap < 12.0:
+			neighbours += " %s(%.1fm,%.1f)" % [body.name, gap, body.speed]
+	var probe := "speed %.2f reason '%s' lane %.2f over %s near:%s" % [
+		car.speed, str(car.call("yield_reason")), float(car.call("lane_offset")),
+		str(car.call("is_overtaking")), neighbours]
+	_check(car.speed > 0.5, "the car pulls away on green [" + probe + "]")
 	for entry in moved:
 		var body := entry[0] as DriveableVehicle
 		if body != null and is_instance_valid(body):
